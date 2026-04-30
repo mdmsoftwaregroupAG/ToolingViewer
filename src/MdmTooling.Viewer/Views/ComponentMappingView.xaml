@@ -1,0 +1,67 @@
+<UserControl x:Class="MdmTooling.Viewer.Views.ComponentMappingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="380"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <DockPanel Grid.Column="0">
+            <ListBox ItemsSource="{Binding Mapping.Groups}"
+                     SelectedItem="{Binding Mapping.SelectedGroup, Mode=TwoWay}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="●"
+                                       Foreground="{Binding IsMapped, Converter={StaticResource BoolToBrush}, FallbackValue=Red}"
+                                       Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding Display}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <Grid Grid.Column="1" Margin="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="GTC class id:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox Text="{Binding Mapping.GtcGenericClassId, UpdateSourceTrigger=PropertyChanged}" Width="180" Margin="0,0,16,0"/>
+                <TextBlock Text="tool_type:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <ComboBox SelectedItem="{Binding Mapping.ToolType}" Width="140">
+                    <sys:String>tool_item</sys:String>
+                    <sys:String>adaptive_item</sys:String>
+                    <sys:String>assembly</sys:String>
+                </ComboBox>
+            </StackPanel>
+            <TextBlock Grid.Row="1" Text="Map Val1..Val25 → ISO-13399 / PLIB property (ToolComp.Val*):" Margin="0,0,0,6"/>
+            <DataGrid Grid.Row="2"
+                      ItemsSource="{Binding Mapping.Rows}"
+                      AutoGenerateColumns="False">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Slot" Binding="{Binding ValName}" IsReadOnly="True" Width="80"/>
+                    <DataGridTemplateColumn Header="GTC code" Width="*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <ComboBox ItemsSource="{Binding DataContext.Mapping.KnownProperties, RelativeSource={RelativeSource AncestorType=Window}}"
+                                          SelectedValuePath="Code"
+                                          SelectedValue="{Binding PropertyCode, UpdateSourceTrigger=PropertyChanged}"
+                                          IsEditable="True"
+                                          IsTextSearchEnabled="True"
+                                          TextSearch.TextPath="Code"
+                                          DisplayMemberPath="Code"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+    </Grid>
+</UserControl>

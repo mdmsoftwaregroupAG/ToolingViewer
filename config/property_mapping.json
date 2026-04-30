@@ -1,0 +1,845 @@
+{
+  "version": 1,
+  "assembly_mapping": {
+    "description": "Universelle Val→Property-Tabelle für alle ToolAssembly-Records. Aktuell ohne Val-Slots — OAL/DC werden geometrisch aus dem Stacker übernommen (siehe CatalogBuilder.BuildAssemblyProduct), Class-IDs erbt die Assembly vom Cutter-Kind.",
+    "tool_type": "assembly",
+    "axis": "X"
+  },
+  "groups": {
+    "1000:0": {
+      "description": "Wendeschneidplatte ISO — vom Catalog ausgeschlossen, weil ihre Geometrie pre-merged in den Cutter-STP eingebacken wird (siehe AssemblyDetailVm.BuildStepOverrides + StepMerger).",
+      "gtc_generic_class_id": "ITINSRT",
+      "tool_type": "tool_item",
+      "include_in_catalog": false,
+      "value_to_property": {
+        "Val1": "L",
+        "Val2": "LE",
+        "Val3": "IC",
+        "Val4": "S",
+        "Val5": "RE",
+        "Val6": "EPSR",
+        "Val7": "TP"
+      },
+      "dc_val": "Val3",
+      "axis": "X",
+      "auto_detected": false
+    },
+    "75:0": {
+      "description": "Wendeplattenhalter / Feinbohr- / Aufbohrkopf",
+      "tool_type": "tool_item",
+      "oal_val": "Val4",
+      "axis": "X",
+      "auto_detected": false
+    },
+    "29:0": {
+      "description": "Stufenbohrer HSS DIN1897 (Val5=Hauptwinkel, Val6=Sekundärwinkel)",
+      "gtc_generic_class_id": "DRLFIS",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1": "DC",
+        "Val2": "DCBN",
+        "Val3": "LU2",
+        "Val4": "LU",
+        "Val5": "SIG2",
+        "Val6": "SIG",
+        "Val7": "OAL"
+      },
+      "oal_val": "Val7",
+      "dc_val": "Val2",
+      "axis": "X",
+      "auto_detected": false
+    },
+    "101:0": {
+      "description": "Zylindrischer Fräser (NX / SX / MFC) — ER-Spannzangen-Werkzeug. Val7 < 0 = Fase (CHW), Val7 > 0 = Eckenradius (RE)",
+      "gtc_generic_class_id": "MILSQS",
+      "gtc_vendor_class_id": "MILSQS_MZYL01",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1": "DC",
+        "Val2": "APMX",
+        "Val3": "LU",
+        "Val4": "GAMF",
+        "Val5": "OAL",
+        "Val6": "ZEFP",
+        "Val8": "DMM",
+        "Val9": "LF",
+        "Val10": "WT",
+        "Val11": "LS",
+        "Val12": "RPMX",
+        "Val13": "ZEFF",
+        "Val14": "CEDC",
+        "Val15": "NOI"
+      },
+      "conditional_value_to_property": {
+        "Val7": { "positive": "RE", "negative": "CHW" }
+      },
+      "static_properties": {
+        "HAND": "R",
+        "BMC": "H",
+        "MTP": "S"
+      },
+      "oal_val": "Val5",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "ZYL-01",
+          "value_to_property": {
+            "Val1": "DCON",
+            "Val11": "LSC"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "30:0": {
+      "description": "Spiralbohrer HSS/E DIN1897 (Vollbohrer)",
+      "gtc_generic_class_id": "DRLFIS",
+      "gtc_vendor_class_id": "DRLFIS_MZYLA",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1":  "DC",
+        "Val2":  "LU",
+        "Val3":  "APMX",
+        "Val4":  "SIG",
+        "Val5":  "OAL",
+        "Val6":  "NOF",
+        "Val7":  "FHA",
+        "Val10": "DMM;DCON"
+      },
+      "oal_val": "Val5",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "ZYL-A",
+          "value_to_property": {
+            "Val10": "DMM;DCON"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "130:*": {
+      "description": "Messerkopf / Eckfräser / Multifunktionsfräser — alle Sub-Groups. MDM-Labels: Schneidenlänge(APMX), Aussendurchmesser(DCX), Funktionslänge(LF), Winkel a(KAPR).",
+      "gtc_generic_class_id": "MILSQI",
+      "gtc_vendor_class_id": "MILSQI_MFDA22",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1":  "DC",
+        "Val2":  "APMX",
+        "Val3":  "LU",
+        "Val4":  "DCX",
+        "Val5":  "LF;OAL",
+        "Val6":  "ZEFP",
+        "Val11": "RE",
+        "Val16": "ZPSC"
+      },
+      "scoped_properties": {
+        "Val8": { "code": "KAPR", "name_scope": "titp" }
+      },
+      "oal_val": "Val5",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "FDA22",
+          "value_to_property": {}
+        }
+      ],
+      "auto_detected": false
+    },
+    "100:0": {
+      "description": "Schaftfräser (VHM / HSS) — Val7 < 0 = Fase (CHW), Val7 > 0 = Eckenradius (RE)",
+      "gtc_generic_class_id": "MILSQS",
+      "gtc_vendor_class_id": "MILSQS_MZYL01",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1": "DC",
+        "Val2": "APMX",
+        "Val3": "LU",
+        "Val4": "GAMF",
+        "Val5": "OAL",
+        "Val6": "ZEFP",
+        "Val8": "DMM",
+        "Val9": "LF",
+        "Val10": "WT",
+        "Val11": "LS",
+        "Val12": "RPMX",
+        "Val13": "ZEFF",
+        "Val14": "CEDC",
+        "Val15": "NOI"
+      },
+      "conditional_value_to_property": {
+        "Val7": { "positive": "RE", "negative": "CHW" }
+      },
+      "scoped_properties": {
+        "Val20": { "code": "KAPR", "name_scope": "titp" }
+      },
+      "static_properties": {
+        "HAND": "R",
+        "BMC": "H",
+        "MTP": "S",
+        "CCMS": "ZYL01G2000h$07"
+      },
+      "oal_val": "Val5",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "ZYL-01",
+          "value_to_property": {
+            "Val1": "DCON",
+            "Val11": "LSC"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "1:25": {
+      "description": "Weldon-Aufnahme (Flächenspannfutter)",
+      "gtc_generic_class_id": "ADHCYL",
+      "tool_type": "adaptive_item",
+      "value_to_property": {
+        "Val1": "DCON",
+        "Val3": "LF",
+        "Val4": "LB",
+        "Val5": "LBN",
+        "Val6": "OAL",
+        "Val7": "DCX"
+      },
+      "oal_val": "Val6",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "HSKA63",
+          "value_to_property": {},
+          "static_properties": {
+            "DCON": 63,
+            "LSC": 50
+          }
+        },
+        {
+          "side": "workpiece",
+          "connection_code": "ZYL-B",
+          "value_to_property": {
+            "Val1": "DCON"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "1:30": {
+      "description": "Schrumpffutter",
+      "gtc_generic_class_id": "ADPRS",
+      "gtc_vendor_class_id": "ADPRS_MHSKA63_WZYL01",
+      "tool_type": "adaptive_item",
+      "value_to_property": {
+        "Val1": "DCON",
+        "Val3": "LF",
+        "Val4": "BD",
+        "Val6": "OAL"
+      },
+      "static_properties": {
+        "WT": 0,
+        "RPMX": 20000,
+        "BMC": "S",
+        "HAND": "R",
+        "DPC": "1",
+        "BBD": "BD",
+        "CCMS": "HSK01C0630$$$$"
+      },
+      "oal_val": "Val6",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "HSKA63",
+          "value_to_property": {},
+          "static_properties": {
+            "DCON": 63,
+            "LSC": 50
+          }
+        },
+        {
+          "side": "workpiece",
+          "connection_code": "ZYL-01",
+          "value_to_property": {
+            "Val1": "DCON"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "1:32": {
+      "description": "Tribos (Polygon-Spannfutter)",
+      "gtc_generic_class_id": "ADHPOLY",
+      "tool_type": "adaptive_item",
+      "value_to_property": {
+        "Val1": "DCON",
+        "Val3": "LF",
+        "Val4": "LB",
+        "Val5": "LBN",
+        "Val6": "OAL",
+        "Val7": "DCX",
+        "Val8": "BHTA"
+      },
+      "oal_val": "Val6",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "HSKA63",
+          "value_to_property": {},
+          "static_properties": {
+            "DCON": 63,
+            "LSC": 50
+          }
+        },
+        {
+          "side": "workpiece",
+          "connection_code": "ZYL-A",
+          "value_to_property": {
+            "Val1": "DCON"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "4:3": {
+      "description": "Zylinderschraube / Spannschraube (Mechanik) — als reine Schraube vom GTC-Catalog ausgeschlossen, analog Sandvik.",
+      "gtc_generic_class_id": "ADCNUT",
+      "gtc_vendor_class_id": "ADCNUT_SCREW_DEFAULT",
+      "tool_type": "adaptive_item",
+      "include_in_catalog": false,
+      "value_to_property": {
+        "Val1": "DCB",
+        "Val2": "BD",
+        "Val3": "BL"
+      },
+      "dc_val": "Val1",
+      "axis": "X",
+      "auto_detected": false
+    },
+    "3:61": {
+      "description": "Spannmutter / Spannschraube (ER- oder PG-Spannsystem) — Geometrie wird pre-merged in den Halter-STP eingebacken (siehe AssemblyDetailVm.BuildStepOverrides). Aus dem Catalog ausgeschlossen.",
+      "gtc_generic_class_id": "ADCNUT",
+      "gtc_vendor_class_id": "ADCNUT_MSZD02_WSZD02",
+      "tool_type": "adaptive_item",
+      "include_in_catalog": false,
+      "value_to_property": {
+        "Val1": "DCB",
+        "Val2": "BD",
+        "Val3": "LB",
+        "Val4": "LF"
+      },
+      "dc_val": "Val2",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "SZD-02",
+          "value_to_property": {}
+        },
+        {
+          "side": "workpiece",
+          "connection_code": "SZD-02",
+          "value_to_property": {}
+        }
+      ],
+      "auto_detected": false
+    },
+    "3:62": {
+      "description": "Dichtscheibe (Sealing Washer im ER-Spannsystem) — vom Catalog ausgeschlossen, weil ihre Geometrie pre-merged in den Spannmutter-STP eingebacken wird (siehe AssemblyDetailVm.BuildStepOverrides). Mastercam würde sie sonst 4mm vor der Halter-Front platzieren weil die Connection-Codes nicht eindeutig matchen.",
+      "gtc_generic_class_id": "ADSEAL",
+      "tool_type": "adaptive_item",
+      "include_in_catalog": false,
+      "value_to_property": {
+        "Val1": "DCB",
+        "Val2": "BD",
+        "Val3": "LB",
+        "Val4": "LF"
+      },
+      "dc_val": "Val2",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "SZD-02",
+          "value_to_property": {}
+        }
+      ],
+      "auto_detected": false
+    },
+    "3:50": {
+      "description": "Spannzange (PG / ER / Coro) — PG10-Zange-Ø5 etc. Geometrie wird pre-merged in den Halter-STP eingebacken (siehe AssemblyDetailVm.BuildStepOverrides). Aus dem Catalog ausgeschlossen.",
+      "gtc_generic_class_id": "ADPCL",
+      "gtc_vendor_class_id": "ADPCL_MSZD02_WZYL01",
+      "tool_type": "adaptive_item",
+      "include_in_catalog": false,
+      "value_to_property": {
+        "Val1": "DCBN",
+        "Val2": "DCBX",
+        "Val3": "OAL",
+        "Val4": "BD",
+        "Val5": "ZINS",
+        "Val6": "ELMAX",
+        "Val7": "ELMIN"
+      },
+      "oal_val": "Val3",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "SZD-02",
+          "value_to_property": {}
+        },
+        {
+          "side": "workpiece",
+          "connection_code": "ZYL-01",
+          "value_to_property": {
+            "Val1": "DCBN",
+            "Val2": "DCBX"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "1:35": {
+      "description": "Messerkopf-Aufnahme / Kombi-Aufsteckdorn (HSK→FDA-Fräsdorn)",
+      "gtc_generic_class_id": "ADPRS",
+      "gtc_vendor_class_id": "ADPRS_MHSKA63_WFDA22",
+      "tool_type": "adaptive_item",
+      "value_to_property": {
+        "Val1": "DCON",
+        "Val3": "LF",
+        "Val4": "LB",
+        "Val5": "BD",
+        "Val6": "OAL",
+        "Val7": "DCX",
+        "Val8": "AHF"
+      },
+      "oal_val": "Val6",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "HSKA63",
+          "value_to_property": {},
+          "static_properties": {
+            "DCON": 63,
+            "LSC": 50
+          }
+        },
+        {
+          "side": "workpiece",
+          "connection_code": "FDA22",
+          "value_to_property": {
+            "Val1": "DCON"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "1:51": {
+      "description": "PG-Spannzangenhalter (PowerGrip / powRgrip)",
+      "gtc_generic_class_id": "ADHPGSPC",
+      "tool_type": "adaptive_item",
+      "value_to_property": {
+        "Val1": "DCON",
+        "Val2": "DCONMN",
+        "Val3": "LF",
+        "Val4": "LB",
+        "Val5": "BD",
+        "Val6": "OAL",
+        "Val7": "DCX",
+        "Val8": "LBN"
+      },
+      "oal_val": "Val6",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "HSKA63",
+          "value_to_property": {},
+          "static_properties": {
+            "DCON": 63,
+            "LSC": 50
+          }
+        },
+        {
+          "side": "workpiece",
+          "connection_code": "PG25",
+          "value_to_property": {
+            "Val1": "DCON",
+            "Val2": "DCONMN"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "1:100": {
+      "description": "Bohrfutter (Drill Chuck, z.B. Seco D1-13 / HSK-A63)",
+      "gtc_generic_class_id": "ADHCH",
+      "tool_type": "adaptive_item",
+      "value_to_property": {
+        "Val1":  "DCBN",
+        "Val2":  "DCON",
+        "Val3":  "LF",
+        "Val4":  "LB",
+        "Val5":  "BD",
+        "Val6":  "OAL",
+        "Val7":  "DCX",
+        "Val8":  "LBN",
+        "Val9":  "GAMF",
+        "Val10": "LSCMN"
+      },
+      "oal_val": "Val6",
+      "dc_val": "Val2",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "HSKA63",
+          "value_to_property": {},
+          "static_properties": {
+            "DCON": 63,
+            "LSC": 50
+          }
+        },
+        {
+          "side": "workpiece",
+          "connection_code": "ZYL-A",
+          "value_to_property": {
+            "Val1": "DCBN",
+            "Val2": "DCON"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "1:52": {
+      "description": "ER-Spannzangenfutter / Kraftspannfutter (BT/HSK)",
+      "gtc_generic_class_id": "ADPRS",
+      "gtc_vendor_class_id": "ADPRS_MHSKA63_WSZD02",
+      "tool_type": "adaptive_item",
+      "value_to_property": {
+        "Val1": "DCON",
+        "Val2": "DCONMN",
+        "Val3": "LF",
+        "Val4": "LB",
+        "Val5": "BD",
+        "Val6": "OAL",
+        "Val7": "DCX",
+        "Val8": "LBN"
+      },
+      "oal_val": "Val6",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "HSKA63",
+          "value_to_property": {},
+          "static_properties": {
+            "DCON": 63,
+            "LSC": 50
+          }
+        },
+        {
+          "side": "workpiece",
+          "connection_code": "SZD-02",
+          "value_to_property": {
+            "Val1": "DCON",
+            "Val2": "DCONMN"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "1:210": {
+      "description": "ER-Spannzangen-Synchro-Halter (rigid synchron, OHNE axialen Ausgleich) — Beispiel ER20-Halter-Synchro-95.5 (2563.62000): Val1=DCON=13, Val3=LF=90.5, Val4=LB=42, Val5=BD=33.7, Val6=OAL=122.5, Val7=DCX=63.",
+      "gtc_generic_class_id": "ADPRS",
+      "gtc_vendor_class_id": "ADPRS_MHSKA63_WSZD02",
+      "tool_type": "adaptive_item",
+      "value_to_property": {
+        "Val1": "DCON",
+        "Val2": "DCONMN",
+        "Val3": "LF",
+        "Val4": "LB",
+        "Val5": "BD",
+        "Val6": "OAL",
+        "Val7": "DCX"
+      },
+      "oal_val": "Val6",
+      "dc_val": "Val7",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "HSKA63",
+          "value_to_property": {},
+          "static_properties": { "DCON": 63, "LSC": 50 }
+        },
+        {
+          "side": "workpiece",
+          "connection_code": "SZD-02",
+          "value_to_property": {}
+        }
+      ],
+      "auto_detected": false
+    },
+    "2:52": {
+      "description": "Spannzangen-Aufnahme Softsynchro / Gewinde-Ausgleichsfutter (mit axialem Ausgleich) — Beispiel F3150901: Val1=DCON=4.5, Val3=LF=43.5, Val4=LB=20, Val5=BD=20, Val6=OAL=109.5, Val7=DCX=20. Group 2:52 enthält auch Mini-ER, Schnellwechsel- und Varia-Aufnahmen — gleiche Val-Belegung.",
+      "gtc_generic_class_id": "ADPRS",
+      "gtc_vendor_class_id": "ADPRS_MHSKA63_WSZD02",
+      "tool_type": "adaptive_item",
+      "value_to_property": {
+        "Val1": "DCON",
+        "Val2": "DCONMN",
+        "Val3": "LF",
+        "Val4": "LB",
+        "Val5": "BD",
+        "Val6": "OAL",
+        "Val7": "DCX"
+      },
+      "oal_val": "Val6",
+      "dc_val": "Val7",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "HSKA63",
+          "value_to_property": {},
+          "static_properties": { "DCON": 63, "LSC": 50 }
+        },
+        {
+          "side": "workpiece",
+          "connection_code": "SZD-02",
+          "value_to_property": {}
+        }
+      ],
+      "auto_detected": false
+    },
+    "40:0": {
+      "description": "Maschinen-Gewindebohrer DIN1835B (Vierkant-Schaft). Walter EP2051302-M10: Val1=DC=10, Val2=LU=15 (Schneidenlänge/Lc), Val3=APMX=40.652 (Max. Tiefe/Lmax), Val4=TP=1.5, Val5=OAL=100. DL 131100 M10: Val2=26 (thread length), Val3=66.7 (LE — variiert per Hersteller), Val6=ZEFP=3. GTC-Klasse TAPCCYLF mit machine-Connection ZYL-21 (= Tap-Shank, ergibt Vendor MZYL21 nach Sandvik-Konvention).",
+      "gtc_generic_class_id": "TAPCCYLF",
+      "gtc_vendor_class_id": "TAPCCYLF_MZYL21",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1": "DC;TD",
+        "Val2": "LU;LCF;THL",
+        "Val3": "APMX",
+        "Val4": "TP",
+        "Val5": "OAL;LF",
+        "Val6": "ZEFP;NOF"
+      },
+      "oal_val": "Val5",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "ZYL-21",
+          "value_to_property": {
+            "Val1": "DCON"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "41:0": {
+      "description": "Maschinen-Gewindebohrer DIN374 (metrisches ISO-Feingewinde, gleicher Schaft wie DIN1835B). Val-Belegung identisch zu 40:0.",
+      "gtc_generic_class_id": "TAPCCYLF",
+      "gtc_vendor_class_id": "TAPCCYLF_MZYL21",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1": "DC;TD",
+        "Val2": "LU;LCF;THL",
+        "Val3": "APMX",
+        "Val4": "TP",
+        "Val5": "OAL;LF",
+        "Val6": "ZEFP;NOF"
+      },
+      "oal_val": "Val5",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        { "side": "machine", "connection_code": "ZYL-21", "value_to_property": { "Val1": "DCON" } }
+      ],
+      "auto_detected": false
+    },
+    "42:0": {
+      "description": "Maschinen-Gewindebohrer UNF DIN371. Val-Belegung identisch zu 40:0.",
+      "gtc_generic_class_id": "TAPCCYLF",
+      "gtc_vendor_class_id": "TAPCCYLF_MZYL21",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1": "DC;TD",
+        "Val2": "LU;LCF;THL",
+        "Val3": "APMX",
+        "Val4": "TP",
+        "Val5": "OAL;LF",
+        "Val6": "ZEFP;NOF"
+      },
+      "oal_val": "Val5",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        { "side": "machine", "connection_code": "ZYL-21", "value_to_property": { "Val1": "DCON" } }
+      ],
+      "auto_detected": false
+    },
+    "43:0": {
+      "description": "Maschinen-Gewindebohrer (allgemein). Val-Belegung identisch zu 40:0.",
+      "gtc_generic_class_id": "TAPCCYLF",
+      "gtc_vendor_class_id": "TAPCCYLF_MZYL21",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1": "DC;TD",
+        "Val2": "LU;LCF;THL",
+        "Val3": "APMX",
+        "Val4": "TP",
+        "Val5": "OAL;LF",
+        "Val6": "ZEFP;NOF"
+      },
+      "oal_val": "Val5",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        { "side": "machine", "connection_code": "ZYL-21", "value_to_property": { "Val1": "DCON" } }
+      ],
+      "auto_detected": false
+    },
+    "44:0": {
+      "description": "Maschinen-Gewindebohrer DIN5156 (Whitworth/Rohrgewinde). Val-Belegung identisch zu 40:0.",
+      "gtc_generic_class_id": "TAPCCYLF",
+      "gtc_vendor_class_id": "TAPCCYLF_MZYL21",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1": "DC;TD",
+        "Val2": "LU;LCF;THL",
+        "Val3": "APMX",
+        "Val4": "TP",
+        "Val5": "OAL;LF",
+        "Val6": "ZEFP;NOF"
+      },
+      "oal_val": "Val5",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        { "side": "machine", "connection_code": "ZYL-21", "value_to_property": { "Val1": "DCON" } }
+      ],
+      "auto_detected": false
+    },
+    "51:0": {
+      "description": "Gewindeformer / Synchro-Gewindeformer (umformend, keine Späne) — Beispiel PM-Synchro-Gewindeformer M10 (139210 M10): Val1=DC=10, Val2=LU=14, Val3=LE=60, Val4=TP=1.5, Val5=OAL=100, Val6=ZEFP=5 (höhere Stegzahl als bei spanenden Bohrern). GTC-Klasse TAPRCYLF (Tap, Roll-form, CYLindrical, Functional).",
+      "gtc_generic_class_id": "TAPRCYLF",
+      "gtc_vendor_class_id": "TAPRCYLF_MZYL21",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1": "DC;TD",
+        "Val2": "LU;LCF;THL",
+        "Val3": "APMX",
+        "Val4": "TP",
+        "Val5": "OAL;LF",
+        "Val6": "ZEFP;NOF"
+      },
+      "oal_val": "Val5",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        { "side": "machine", "connection_code": "ZYL-21", "value_to_property": { "Val1": "DCON" } }
+      ],
+      "auto_detected": false
+    },
+    "58:0": {
+      "description": "STI-Gewindebohrer (Screw-Thread-Insert / Helicoil-Tap) — übergroßes Gewinde für Gewindeeinsätze. Val-Belegung identisch zu 40:0.",
+      "gtc_generic_class_id": "TAPCCYLF",
+      "gtc_vendor_class_id": "TAPCCYLF_MZYL21",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1": "DC;TD",
+        "Val2": "LU;LCF;THL",
+        "Val3": "APMX",
+        "Val4": "TP",
+        "Val5": "OAL;LF",
+        "Val6": "ZEFP;NOF"
+      },
+      "oal_val": "Val5",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        { "side": "machine", "connection_code": "ZYL-21", "value_to_property": { "Val1": "DCON" } }
+      ],
+      "auto_detected": false
+    },
+    "35:0": {
+      "description": "Wendeplattenbohrer (Indexable Insert Drill, Sandvik-Klasse DRLFIA). Beispiele: DM53 Kaiser-Style 336.653 (Val1=DC=53, Val2=NOI=3 inserts, Val3=LU=160, Val4=KAPR=180, Val5=OAL=252, Val7=DCONMS=25, Val8=BLN=106). CoroDrill 880 (880-D1700L20-03): Val1=17, Val2=6, Val3=72, Val4=180, Val5=119, Val7=0 (Weldon-flat), Val8=54.",
+      "gtc_generic_class_id": "DRLFIA",
+      "gtc_vendor_class_id": "DRLFIA_MZYL01",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1": "DC;DCX",
+        "Val2": "NOI",
+        "Val3": "LU;LCF",
+        "Val4": "KAPR",
+        "Val5": "OAL;LF",
+        "Val6": "DCX",
+        "Val7": "DCONMS",
+        "Val8": "BLN"
+      },
+      "oal_val": "Val5",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        { "side": "machine", "connection_code": "ZYL-01", "value_to_property": { "Val7": "DCON" } }
+      ],
+      "auto_detected": false
+    },
+    "1:40": {
+      "description": "Kaiser-Aufnahme (Heinrich-Kaiser-Bohrer-Halter / Boring/Drill Holder mit HSK-Schaft). Beispiel 324.361: Val1=DCON=36 (workpiece-shank Ø), Val3=LF=70, Val4=LB=39, Val5=BD=63.5, Val6=OAL=102, Val7=DCX=63. Standard-Adapter-Mapping analog 1:35.",
+      "gtc_generic_class_id": "ADPRS",
+      "gtc_vendor_class_id": "ADPRS_MHSKA63_WZYL01",
+      "tool_type": "adaptive_item",
+      "value_to_property": {
+        "Val1": "DCON",
+        "Val2": "DCONMN",
+        "Val3": "LF",
+        "Val4": "LB",
+        "Val5": "BD",
+        "Val6": "OAL",
+        "Val7": "DCX",
+        "Val8": "LBN"
+      },
+      "oal_val": "Val6",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "HSKA63",
+          "value_to_property": {},
+          "static_properties": { "DCON": 63, "LSC": 50 }
+        },
+        {
+          "side": "workpiece",
+          "connection_code": "ZYL-01",
+          "value_to_property": { "Val1": "DCON" }
+        }
+      ],
+      "auto_detected": false
+    }
+  }
+}

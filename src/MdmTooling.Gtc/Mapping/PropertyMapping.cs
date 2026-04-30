@@ -1,0 +1,174 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace MdmTooling.Gtc.Mapping;
+
+/// User-maintained mapping file (property_mapping.json) that tells us
+/// for each ToolGroup (MGroup:SGroup) how to translate Val1..Val25 into
+/// GTC / ISO-13399 property symbols (DC, OAL, KAPR, etc.).
+/// The user fills this in iteratively per group — there is intentionally
+/// no documentation, so we keep it data-driven.
+public class PropertyMappingFile
+{
+    [JsonPropertyName("version")] public int Version { get; set; } = 1;
+
+    /// Component-Mappings — Schlüssel "MGroup:SGroup", gematcht gegen ToolComp.Val*.
+    [JsonPropertyName("groups")]
+    public Dictionary<string, GroupMapping> Groups { get; set; } = new();
+
+    /// Assembly-Mapping — EINE flache Val→Property-Tabelle, gilt universell für
+    /// alle Assemblies (gematcht gegen ToolAssembly.Val*). Im Gegensatz zu den
+    /// Component-Groups ist das KEIN Dictionary nach Group-Key — die Val-Slot-
+    /// Bedeutung in der ToolAssembly-Tabelle ist konsistent über alle Records.
+    [JsonPropertyName("assembly_mapping")]
+    public GroupMapping? AssemblyMapping { get; set; }
+}
+
+public class GroupMapping
+{
+    /// Human-readable note (e.g. "Stufenbohrer HSS DIN1897 90°")
+    [JsonPropertyName("description")] public string? Description { get; set; }
+
+    /// GTC generic class id, e.g. "MILSQS" for square shoulder mills.
+    [JsonPropertyName("gtc_generic_class_id")] public string? GtcGenericClassId { get; set; }
+
+    /// GTC vendor class id, e.g. "ADPRS_MHSKA63_WZYL01" — vendor-specific code
+    /// composed from the generic class id + connection codes per GTC norm.
+    [JsonPropertyName("gtc_vendor_class_id")] public string? GtcVendorClassId { get; set; }
+
+    /// "tool_item" | "adaptive_item" | "assembly"
+    [JsonPropertyName("tool_type")] public string ToolType { get; set; } = "tool_item";
+
+    /// Map from "Val1".."Val25" to ISO-13399 property symbol (e.g. "DC", "OAL", "KAPR").
+    [JsonPropertyName("value_to_property")]
+    public Dictionary<string, string> ValueToProperty { get; set; } = new();
+
+    /// Constant properties per group, e.g. {"BMC":"S","HAND":"R","DPC":"1"}.
+    /// Values may be string, int, or float — emitted verbatim into the product JSON.
+    [JsonPropertyName("static_properties")]
+    public Dictionary<string, object>? StaticProperties { get; set; }
+
+    /// Map from "Val1".."Val25" to a ISO-13399 property with a name_scope, e.g.
+    ///   "Val5": {"code":"KAPR","name_scope":"titp"}
+    /// becomes
+    ///   "KAPR": { "value": <Val5>, "name_scope": "titp" }
+    [JsonPropertyName("scoped_properties")]
+    public Dictionary<string, ScopedPropertyTemplate>? ScopedProperties { get; set; }
+
+    /// Vorzeichen-abhängige Properties — z.B. Schaftfräser-Konvention "Val7 < 0
+    /// = Fase, Val7 > 0 = Eckenradius". GTC will den Wert IMMER positiv haben,
+    /// und Fase vs Radius sind unterschiedliche Properties (CHW vs RE).
+    /// Beispiel:
+    ///   "Val7": { "positive": "RE", "negative": "CHW" }
+    /// → Val7 = +0.5  → "RE": 0.5
+    /// → Val7 = -0.3  → "CHW": 0.3   (absoluter Wert)
+    /// → Val7 = 0     → keine Property emittiert
+    [JsonPropertyName("conditional_value_to_property")]
+    public Dictionary<string, ConditionalProperty>? ConditionalValueToProperty { get; set; }
+
+    /// Optional connection interfaces (machine side, workpiece side)
+    [JsonPropertyName("connection_interfaces")]
+    public List<ConnectionInterfaceTemplate>? ConnectionInterfaces { get; set; }
+
+    // ---- Stack-positioning hints (auto-detectable from bbox correlation) ----
+
+    /// Which Val slot ("Val1".."Val25") holds the Overall Length (OAL)?
+    [JsonPropertyName("oal_val")] public string? OalVal { get; set; }
+
+    /// Which Val slot holds the Functional Length (Auskraglänge)?
+    [JsonPropertyName("lf_val")] public string? LfVal { get; set; }
+
+    /// Which Val slot holds the Length-Shank-Connection (Einstecktiefe)?
+    [JsonPropertyName("lsc_val")] public string? LscVal { get; set; }
+
+    /// Which Val slot holds the Cutting Diameter / main Diameter?
+    [JsonPropertyName("dc_val")] public string? DcVal { get; set; }
+
+    /// Tool axis in the local mesh coordinate system: 'X', 'Y', or 'Z'.
+    [JsonPropertyName("axis")] public string Axis { get; set; } = "X";
+
+    /// True once auto-detected (not user-confirmed yet).
+    [JsonPropertyName("auto_detected")] public bool AutoDetected { get; set; }
+
+    /// Wenn `false`, werden alle Children dieser Group beim Catalog-Export
+    /// übersprungen (kein eigenes Product, nicht in Subsets). Default `true`.
+    /// Nützlich für Mechanik-Teile (Wendeplatten, Schrauben), die nur in MDM
+    /// für die Stückliste/3D-Visualisierung gebraucht werden, aber NICHT als
+    /// eigenständige GTC-Items emittiert werden sollen — analog zu Sandvik.
+    [JsonPropertyName("include_in_catalog")] public bool IncludeInCatalog { get; set; } = true;
+}
+
+public class ConnectionInterfaceTemplate
+{
+    [JsonPropertyName("side")]            public string Side { get; set; } = "machine";
+    [JsonPropertyName("connection_code")] public string ConnectionCode { get; set; } = "";
+    [JsonPropertyName("value_to_property")]
+    public Dictionary<string, string> ValueToProperty { get; set; } = new();
+
+    /// Connection-side constants, e.g. {"DCON":63,"LSC":50} for HSK-A63.
+    [JsonPropertyName("static_properties")]
+    public Dictionary<string, object>? StaticProperties { get; set; }
+}
+
+public class ScopedPropertyTemplate
+{
+    [JsonPropertyName("code")]       public string Code { get; set; } = "";
+    [JsonPropertyName("name_scope")] public string NameScope { get; set; } = "";
+}
+
+public class ConditionalProperty
+{
+    /// Property-Code wenn Val > 0 (z.B. "RE" für Eckenradius).
+    [JsonPropertyName("positive")] public string? Positive { get; set; }
+    /// Property-Code wenn Val < 0 (z.B. "CHW" für Fasen-Breite). Wert wird absolut emittiert.
+    [JsonPropertyName("negative")] public string? Negative { get; set; }
+}
+
+/// Wrapper emitted into the catalog as `{ "value": <num>, "name_scope": "<scope>" }`.
+/// Used so System.Text.Json gives the exact GTC-norm shape for KAPR-like properties.
+public class ScopedValue
+{
+    [JsonPropertyName("value")]      public object? Value { get; set; }
+    [JsonPropertyName("name_scope")] public string NameScope { get; set; } = "";
+}
+
+public static class PropertyMappingLoader
+{
+    private static readonly JsonSerializerOptions Options = new()
+    {
+        WriteIndented = true,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    };
+
+    public static PropertyMappingFile Load(string path)
+    {
+        if (!File.Exists(path)) return new PropertyMappingFile();
+        var json = File.ReadAllText(path);
+        return JsonSerializer.Deserialize<PropertyMappingFile>(json, Options)
+               ?? new PropertyMappingFile();
+    }
+
+    public static void Save(string path, PropertyMappingFile file)
+    {
+        var dir = Path.GetDirectoryName(path);
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+        File.WriteAllText(path, JsonSerializer.Serialize(file, Options));
+    }
+
+    public static GroupMapping? Find(this PropertyMappingFile f, int? mGroup, int? sGroup)
+    {
+        if (mGroup is null) return null;
+        // 1. Exakter Match: "MGroup:SGroup"
+        var exactKey = $"{mGroup}:{sGroup ?? 0}";
+        if (f.Groups.TryGetValue(exactKey, out var exact)) return exact;
+        // 2. Wildcard-Fallback: "MGroup:*" matcht jeden Sub-Group derselben Hauptgruppe.
+        //    Damit kann man "alle 130er gleich behandeln" ohne 130:0, 130:1, 130:2,...
+        //    einzeln zu pflegen.
+        var wildcardKey = $"{mGroup}:*";
+        if (f.Groups.TryGetValue(wildcardKey, out var wc)) return wc;
+        return null;
+    }
+
+    /// Assembly-Mapping — EIN Eintrag, gilt für ALLE Assemblies.
+    public static GroupMapping? FindAssembly(this PropertyMappingFile f) => f.AssemblyMapping;
+}

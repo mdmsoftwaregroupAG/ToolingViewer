@@ -1,0 +1,195 @@
+<Fluent:RibbonWindow x:Class="MdmTooling.Viewer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:MdmTooling.Viewer.ViewModels"
+        xmlns:b="clr-namespace:MdmTooling.Viewer.Behaviors"
+        xmlns:views="clr-namespace:MdmTooling.Viewer.Views"
+        xmlns:Fluent="urn:fluent-ribbon"
+        Title="MDM Tooling GTC-Export"
+        Width="1700" Height="980"
+        Background="#F5F5F7"
+        FontFamily="Segoe UI"
+        b:WindowStatePersistence.Key="main">
+    <Fluent:RibbonWindow.DataContext>
+        <vm:MainVm/>
+    </Fluent:RibbonWindow.DataContext>
+
+    <DockPanel>
+
+        <!-- StatusBar — globaler Status-Stripe. -->
+        <StatusBar DockPanel.Dock="Bottom" Height="28" Background="#0073B7" Foreground="White">
+            <StatusBar.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <DockPanel HorizontalAlignment="Stretch"/>
+                </ItemsPanelTemplate>
+            </StatusBar.ItemsPanel>
+            <StatusBarItem DockPanel.Dock="Left" Padding="12,0">
+                <TextBlock Text="{Binding CurrentWorkspace, StringFormat='Workspace: {0}'}" />
+            </StatusBarItem>
+            <Separator DockPanel.Dock="Left" Background="#3389C7" Margin="0,4"/>
+            <StatusBarItem DockPanel.Dock="Left" Padding="12,0">
+                <TextBlock Text="{Binding List.StatusText}"/>
+            </StatusBarItem>
+            <Separator DockPanel.Dock="Left" Background="#3389C7" Margin="0,4"/>
+            <StatusBarItem DockPanel.Dock="Left" Padding="12,0">
+                <TextBlock Text="{Binding CamList.StatusText}"/>
+            </StatusBarItem>
+            <StatusBarItem DockPanel.Dock="Right" Padding="12,0" HorizontalContentAlignment="Right">
+                <TextBlock Text="{Binding Detail.ExportStatus}" FontWeight="SemiBold"/>
+            </StatusBarItem>
+        </StatusBar>
+
+        <!-- Fluent Ribbon — Tab-Sync per Behavior an MainVm.CurrentWorkspace. -->
+        <Fluent:Ribbon DockPanel.Dock="Top"
+                       b:RibbonWorkspaceBinding.Workspace="{Binding CurrentWorkspace, Mode=TwoWay}">
+            <Fluent:Ribbon.Menu>
+                <Fluent:Backstage Header="Datei" IsOpen="{Binding IsBackstageOpen, Mode=TwoWay}">
+                    <Fluent:BackstageTabControl>
+                        <Fluent:BackstageTabItem Header="Info">
+                            <StackPanel Margin="40,30">
+                                <TextBlock Text="MDM Tooling GTC-Export" FontSize="32" FontWeight="Light"/>
+                                <TextBlock Text="GTC-Export, Werkzeug-Bibliothek, CAM-Werkzeuglisten" Margin="0,8,0,0" Foreground="#666"/>
+                                <Separator Margin="0,20"/>
+                                <TextBlock Text="{Binding Paths.PropertyMapping, StringFormat='Property-Mapping: {0}'}" Foreground="#888"/>
+                                <TextBlock Text="{Binding Paths.MdmDataRoot,    StringFormat='MDM-Data-Root:  {0}'}" Foreground="#888" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Fluent:BackstageTabItem>
+                        <Fluent:Button Header="Komponenten Mapping"
+                                       Command="{Binding ActivateComponentMappingCommand}"
+                                       ToolTip="Property-Mapping für Components bearbeiten"/>
+                        <Fluent:Button Header="Baugruppen Mapping"
+                                       Command="{Binding ActivateAssemblyMappingCommand}"
+                                       ToolTip="Property-Mapping für Assemblies bearbeiten"/>
+                        <Fluent:Button Header="Beenden"
+                                       Command="{Binding ExitCommand}"
+                                       Icon="{StaticResource close-small}"
+                                       LargeIcon="{StaticResource close-large}"/>
+                    </Fluent:BackstageTabControl>
+                </Fluent:Backstage>
+            </Fluent:Ribbon.Menu>
+
+            <!-- CAM-Liste — sichtbar wenn mdm-id gesetzt UND Tool-Workspace aktiv. -->
+            <Fluent:RibbonTabItem Header="{Binding CamList.Header}"
+                                  b:RibbonWorkspaceBinding.TabKey="cam"
+                                  Visibility="{Binding ShowCamListRibbonTab, Converter={StaticResource BoolToVis}}">
+                <Fluent:RibbonGroupBox Header="CAM-Werkzeugliste">
+                    <Fluent:Button Header="Aktualisieren"
+                                   Command="{Binding CamList.RefreshCommand}"
+                                   Size="Large"
+                                   Icon="{StaticResource button-refresh-small}"
+                                   LargeIcon="{StaticResource button-refresh-large}"
+                                   ToolTip="CAM-Werkzeugliste für aktuelle MDM-OP neu aus DB laden"/>
+                    <Fluent:Button Header="STEP-Check"
+                                   Command="{Binding CamList.EvaluateAllCoverageCommand}"
+                                   Size="Middle"
+                                   Icon="{StaticResource check-source-code-small}"
+                                   LargeIcon="{StaticResource check-source-code-large}"
+                                   ToolTip="STEP/DXF-Coverage für alle Tools prüfen"/>
+                </Fluent:RibbonGroupBox>
+                <Fluent:RibbonGroupBox Header="Aktive Auswahl">
+                    <Fluent:Button Header="GTC Export"
+                                   Command="{Binding Detail.ExportGtcCommand}"
+                                   Size="Large"
+                                   Icon="{StaticResource data-export-small}"
+                                   LargeIcon="{StaticResource data-export-large}"
+                                   ToolTip="GTC-Paket für aktuell selektiertes Tool exportieren"/>
+                </Fluent:RibbonGroupBox>
+            </Fluent:RibbonTabItem>
+
+            <!-- Komponenten Mapping — kontextueller Tab. -->
+            <Fluent:RibbonTabItem Header="Komponenten Mapping"
+                                  b:RibbonWorkspaceBinding.TabKey="component-mapping"
+                                  Visibility="{Binding IsComponentMappingActive, Converter={StaticResource BoolToVis}}">
+                <Fluent:RibbonGroupBox Header="Mapping">
+                    <Fluent:Button Header="Speichern"
+                                   Command="{Binding Mapping.SaveCommand}"
+                                   Size="Large"
+                                   Icon="{StaticResource save-filled-small}"
+                                   LargeIcon="{StaticResource save-filled-large}"
+                                   ToolTip="Mapping für aktuell selektierte Gruppe speichern"/>
+                    <Fluent:Button Header="Reload"
+                                   Command="{Binding Mapping.LoadCommand}"
+                                   Size="Middle"
+                                   Icon="{StaticResource button-refresh-small}"
+                                   LargeIcon="{StaticResource button-refresh-large}"
+                                   ToolTip="Groups + PLIB von Disk neu laden"/>
+                </Fluent:RibbonGroupBox>
+                <Fluent:RibbonGroupBox Header="Ansicht">
+                    <Fluent:Button Header="Zurück"
+                                   Command="{Binding ReturnToBrowserCommand}"
+                                   Size="Large"
+                                   Icon="{StaticResource close-small}"
+                                   LargeIcon="{StaticResource close-large}"
+                                   ToolTip="Mapping-Editor verlassen, zurück zum Tool-Workspace"/>
+                </Fluent:RibbonGroupBox>
+            </Fluent:RibbonTabItem>
+
+            <!-- Baugruppen Mapping — kontextueller Tab. -->
+            <Fluent:RibbonTabItem Header="Baugruppen Mapping"
+                                  b:RibbonWorkspaceBinding.TabKey="assembly-mapping"
+                                  Visibility="{Binding IsAssemblyMappingActive, Converter={StaticResource BoolToVis}}">
+                <Fluent:RibbonGroupBox Header="Mapping">
+                    <Fluent:Button Header="Speichern"
+                                   Command="{Binding AsmMapping.SaveCommand}"
+                                   Size="Large"
+                                   Icon="{StaticResource save-filled-small}"
+                                   LargeIcon="{StaticResource save-filled-large}"
+                                   ToolTip="Assembly-Mapping speichern"/>
+                    <Fluent:Button Header="Reload"
+                                   Command="{Binding AsmMapping.LoadCommand}"
+                                   Size="Middle"
+                                   Icon="{StaticResource button-refresh-small}"
+                                   LargeIcon="{StaticResource button-refresh-large}"
+                                   ToolTip="Assembly-Mapping von Disk neu laden"/>
+                </Fluent:RibbonGroupBox>
+                <Fluent:RibbonGroupBox Header="Ansicht">
+                    <Fluent:Button Header="Zurück"
+                                   Command="{Binding ReturnToBrowserCommand}"
+                                   Size="Large"
+                                   Icon="{StaticResource close-small}"
+                                   LargeIcon="{StaticResource close-large}"
+                                   ToolTip="Mapping-Editor verlassen, zurück zum Tool-Workspace"/>
+                </Fluent:RibbonGroupBox>
+            </Fluent:RibbonTabItem>
+
+            <!-- Bibliothek — Tool-Workspace. -->
+            <Fluent:RibbonTabItem Header="Bibliothek"
+                                  b:RibbonWorkspaceBinding.TabKey="browser"
+                                  Visibility="{Binding ShowBrowserRibbonTab, Converter={StaticResource BoolToVis}}">
+                <Fluent:RibbonGroupBox Header="Assembly-Liste">
+                    <Fluent:Button Header="Reload"
+                                   Command="{Binding List.LoadCommand}"
+                                   Size="Large"
+                                   Icon="{StaticResource button-refresh-small}"
+                                   LargeIcon="{StaticResource button-refresh-large}"
+                                   ToolTip="Komplette Assembly-Liste neu aus DB laden"/>
+                    <Fluent:Button Header="STEP-Check"
+                                   Command="{Binding List.EvaluateAllCoverageCommand}"
+                                   Size="Middle"
+                                   Icon="{StaticResource check-source-code-small}"
+                                   LargeIcon="{StaticResource check-source-code-large}"
+                                   ToolTip="STEP/DXF-Coverage für alle Assemblies prüfen"/>
+                </Fluent:RibbonGroupBox>
+                <Fluent:RibbonGroupBox Header="Aktive Auswahl">
+                    <Fluent:Button Header="GTC Export"
+                                   Command="{Binding Detail.ExportGtcCommand}"
+                                   Size="Large"
+                                   Icon="{StaticResource data-export-small}"
+                                   LargeIcon="{StaticResource data-export-large}"
+                                   ToolTip="GTC-Paket für aktuell selektierte Assembly exportieren"/>
+                </Fluent:RibbonGroupBox>
+            </Fluent:RibbonTabItem>
+
+        </Fluent:Ribbon>
+
+        <!-- Workspace-Container — drei UserControls, einer pro Top-Level-Workspace.
+             Der Tool-Workspace existiert ueber die gesamte App-Lebensdauer und teilt
+             sich ein einziges Viewport-Paar zwischen CAM-Liste und Browser — die
+             Visual3D-Items behalten immer denselben Parent. -->
+        <Grid>
+            <views:ToolWorkspaceView      Visibility="{Binding IsToolWorkspace,          Converter={StaticResource BoolToVis}}"/>
+            <views:ComponentMappingView   Visibility="{Binding IsComponentMappingActive, Converter={StaticResource BoolToVis}}"/>
+            <views:AssemblyMappingView    Visibility="{Binding IsAssemblyMappingActive,  Converter={StaticResource BoolToVis}}"/>
+        </Grid>
+    </DockPanel>
+</Fluent:RibbonWindow>

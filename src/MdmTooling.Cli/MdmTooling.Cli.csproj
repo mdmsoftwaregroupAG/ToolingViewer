@@ -1,0 +1,41 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\MdmTooling.Core\MdmTooling.Core.csproj" />
+    <ProjectReference Include="..\MdmTooling.Data\MdmTooling.Data.csproj" />
+    <ProjectReference Include="..\MdmTooling.Gtc\MdmTooling.Gtc.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.0" />
+    <PackageReference Include="System.CommandLine" Version="2.0.0-beta4.22272.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\config\appsettings.json" Link="config\appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\..\config\property_mapping.json" Link="config\property_mapping.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!-- GTC-Converter-DLL + PLIB-Registry direkt neben die EXE kopieren. -->
+    <None Include="C:\Temp\GTC\build\Release\mdm_gtcparser.dll" Condition="Exists('C:\Temp\GTC\build\Release\mdm_gtcparser.dll')">
+      <Link>mdm_gtcparser.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="C:\Temp\GTC\registry\plib_property_registry.json" Condition="Exists('C:\Temp\GTC\registry\plib_property_registry.json')">
+      <Link>plib_property_registry.json</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

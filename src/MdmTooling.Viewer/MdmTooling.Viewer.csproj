@@ -1,0 +1,49 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\MdmTooling.Core\MdmTooling.Core.csproj" />
+    <ProjectReference Include="..\MdmTooling.Data\MdmTooling.Data.csproj" />
+    <ProjectReference Include="..\MdmTooling.Gtc\MdmTooling.Gtc.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Fluent.Ribbon" Version="11.0.2" />
+    <PackageReference Include="HelixToolkit.Wpf" Version="3.1.2" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="9.0.0" />
+    <PackageReference Include="netDxf" Version="2023.11.10" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Seed-Files: werden in Debug/Release/Publish neben die EXE kopiert und  -->
+    <!-- beim ersten Start nach {NET_PATH}\Tooling\ migriert (Self-Seeding,     -->
+    <!-- siehe AppPaths.ResolvePreferTooling).                                  -->
+    <None Include="..\..\config\property_mapping.json" Link="config\property_mapping.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <!-- GTC-Converter-DLL bleibt dauerhaft neben der EXE (Windows-DLL-     -->
+    <!-- Search-Path); die PLIB-Registry wird beim ersten Start nach        -->
+    <!-- Tooling geseedet.                                                  -->
+    <None Include="C:\Temp\GTC\build\Release\mdm_gtcparser.dll" Condition="Exists('C:\Temp\GTC\build\Release\mdm_gtcparser.dll')">
+      <Link>mdm_gtcparser.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Include="C:\Temp\GTC\registry\plib_property_registry.json" Condition="Exists('C:\Temp\GTC\registry\plib_property_registry.json')">
+      <Link>config\plib_property_registry.json</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+</Project>

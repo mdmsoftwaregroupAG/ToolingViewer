@@ -1,0 +1,37 @@
+<UserControl x:Class="MdmTooling.Viewer.Views.AssemblyMappingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+            <TextBlock Text="GTC class id (optional):" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBox Text="{Binding AsmMapping.GtcGenericClassId, UpdateSourceTrigger=PropertyChanged}" Width="180"/>
+        </StackPanel>
+        <TextBlock Grid.Row="1" Margin="0,0,0,6"
+                   Text="Map Val1..Val25 → ISO-13399 / PLIB property (gilt für ALLE ToolAssembly-Records):"/>
+        <DataGrid Grid.Row="2"
+                  ItemsSource="{Binding AsmMapping.Rows}"
+                  AutoGenerateColumns="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Slot" Binding="{Binding ValName}" IsReadOnly="True" Width="80"/>
+                <DataGridTemplateColumn Header="GTC code" Width="*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <ComboBox ItemsSource="{Binding DataContext.AsmMapping.KnownProperties, RelativeSource={RelativeSource AncestorType=Window}}"
+                                      SelectedValuePath="Code"
+                                      SelectedValue="{Binding PropertyCode, UpdateSourceTrigger=PropertyChanged}"
+                                      IsEditable="True"
+                                      IsTextSearchEnabled="True"
+                                      TextSearch.TextPath="Code"
+                                      DisplayMemberPath="Code"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>
