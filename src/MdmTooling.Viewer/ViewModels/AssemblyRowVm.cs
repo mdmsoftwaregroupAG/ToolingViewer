@@ -14,6 +14,12 @@ public partial class AssemblyRowVm : ObservableObject
     [ObservableProperty] private int childrenWithDxf;
     [ObservableProperty] private bool coverageEvaluated;
 
+    /// Drei-Zustand: null = noch nicht evaluiert, true = alle Children im Mapping
+    /// gefunden (gruen), false = mindestens ein Child hat keinen Mapping-Eintrag
+    /// in property_mapping.json (rot). Wird im selben Coverage-Lauf gesetzt wie
+    /// STEP/DXF.
+    [ObservableProperty] private bool? mappingComplete;
+
     /// CAM-Liste-Felder (nur belegt wenn die Zeile aus Tool_NcLists stammt).
     [ObservableProperty] private int? camTNo;
     [ObservableProperty] private int? camIndexNo;
@@ -33,6 +39,19 @@ public partial class AssemblyRowVm : ObservableObject
 
     public string DxfCoverageText
         => CoverageEvaluated ? $"{ChildrenWithDxf}/{ChildrenCount}" : "...";
+
+    /// Punkt-Char fuer die Map-Spalte. „…" solange noch nicht ausgewertet,
+    /// sonst „●" (Farbe wird per DataTrigger im XAML gesteuert).
+    public string MappingDot
+        => MappingComplete is null ? "..." : "●";
+
+    /// Tooltip-Text fuer die Map-Spalte — laesst sich in der Liste hovern.
+    public string MappingTooltip => MappingComplete switch
+    {
+        true  => "Alle Komponenten im property_mapping.json eingetragen.",
+        false => "Mindestens eine Komponente fehlt im property_mapping.json.",
+        _     => "Mapping-Status noch nicht ausgewertet — Coverage-Lauf starten."
+    };
 
     public bool MatchesFilter(string? text)
     {
@@ -55,5 +74,11 @@ public partial class AssemblyRowVm : ObservableObject
     {
         OnPropertyChanged(nameof(CoverageText));
         OnPropertyChanged(nameof(DxfCoverageText));
+    }
+
+    partial void OnMappingCompleteChanged(bool? value)
+    {
+        OnPropertyChanged(nameof(MappingDot));
+        OnPropertyChanged(nameof(MappingTooltip));
     }
 }

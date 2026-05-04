@@ -42,8 +42,8 @@ public static class DxfRenderer
         foreach (var line in doc.Entities.Lines)
         {
             var pts = GetBucket(buckets, layerSet, LayerOf(line), ResolveColor(line));
-            pts.Add(new Point3D(line.StartPoint.X, 0, line.StartPoint.Y));
-            pts.Add(new Point3D(line.EndPoint.X,   0, line.EndPoint.Y));
+            pts.Add(new Point3D(line.StartPoint.X, line.StartPoint.Y, 0));
+            pts.Add(new Point3D(line.EndPoint.X,   line.EndPoint.Y,   0));
         }
         foreach (var c in doc.Entities.Circles)
             AddArc(GetBucket(buckets, layerSet, LayerOf(c), ResolveColor(c)),
@@ -57,13 +57,13 @@ public static class DxfRenderer
             var v = pl.Vertexes;
             for (int i = 0; i < v.Count - 1; i++)
             {
-                pts.Add(new Point3D(v[i].Position.X,     0, v[i].Position.Y));
-                pts.Add(new Point3D(v[i + 1].Position.X, 0, v[i + 1].Position.Y));
+                pts.Add(new Point3D(v[i].Position.X,     v[i].Position.Y,     0));
+                pts.Add(new Point3D(v[i + 1].Position.X, v[i + 1].Position.Y, 0));
             }
             if (pl.IsClosed && v.Count > 1)
             {
-                pts.Add(new Point3D(v[^1].Position.X, 0, v[^1].Position.Y));
-                pts.Add(new Point3D(v[0].Position.X,  0, v[0].Position.Y));
+                pts.Add(new Point3D(v[^1].Position.X, v[^1].Position.Y, 0));
+                pts.Add(new Point3D(v[0].Position.X,  v[0].Position.Y,  0));
             }
         }
         foreach (var sp in doc.Entities.Splines)
@@ -74,8 +74,8 @@ public static class DxfRenderer
                 var sampled = sp.PolygonalVertexes(ArcSegments);
                 for (int i = 0; i < sampled.Count - 1; i++)
                 {
-                    pts.Add(new Point3D(sampled[i].X,     0, sampled[i].Y));
-                    pts.Add(new Point3D(sampled[i + 1].X, 0, sampled[i + 1].Y));
+                    pts.Add(new Point3D(sampled[i].X,     sampled[i].Y,     0));
+                    pts.Add(new Point3D(sampled[i + 1].X, sampled[i + 1].Y, 0));
                 }
             }
             catch { }
@@ -112,10 +112,11 @@ public static class DxfRenderer
 
     /// Baut Visual3D aus geparsten Daten — gefiltert auf sichtbare Layer.
     /// `visibleLayers == null` → alle Layer sichtbar.
-    /// `yOffset` schiebt die gesamte Zeichnung entlang der Y-Achse — für die R-Ansicht
-    /// (Kamera schaut +Y) bewirkt ein NEGATIVER Offset, dass die DXF-Linien VOR dem
-    /// Mesh liegen und nicht von dessen Oberfläche verdeckt werden.
-    public static Visual3D? BuildVisual(DxfData data, IReadOnlySet<string>? visibleLayers = null, double yOffset = 0)
+    /// `zOffset` schiebt die gesamte Zeichnung entlang der Z-Achse — fuer die
+    /// U-Ansicht (Kamera schaut +Z) bewirkt ein NEGATIVER Offset, dass die
+    /// DXF-Linien VOR dem Mesh liegen und nicht von dessen Oberflaeche
+    /// verdeckt werden.
+    public static Visual3D? BuildVisual(DxfData data, IReadOnlySet<string>? visibleLayers = null, double zOffset = 0)
     {
         if (data.LineGroups.Count == 0 && data.Texts.Count == 0) return null;
 
@@ -127,14 +128,14 @@ public static class DxfRenderer
             if (g.Points.Count == 0) continue;
 
             Point3DCollection pts;
-            if (yOffset == 0)
+            if (zOffset == 0)
             {
                 pts = g.Points;
             }
             else
             {
                 pts = new Point3DCollection(g.Points.Count);
-                foreach (var p in g.Points) pts.Add(new Point3D(p.X, p.Y + yOffset, p.Z));
+                foreach (var p in g.Points) pts.Add(new Point3D(p.X, p.Y, p.Z + zOffset));
             }
 
             root.Children.Add(new LinesVisual3D
@@ -151,7 +152,7 @@ public static class DxfRenderer
             root.Children.Add(new BillboardTextVisual3D
             {
                 Text = t.Text,
-                Position = new Point3D(t.X, yOffset, t.Y),
+                Position = new Point3D(t.X, t.Y, zOffset),
                 FontSize = Math.Max(9, t.Height * 2.0),
                 Foreground = new SolidColorBrush(t.Color),
             });
@@ -200,8 +201,8 @@ public static class DxfRenderer
             double a = (startDeg + sweep * i / seg) * Math.PI / 180;
             double x = cx + r * Math.Cos(a);
             double y = cy + r * Math.Sin(a);
-            pts.Add(new Point3D(prevX, 0, prevY));
-            pts.Add(new Point3D(x,     0, y));
+            pts.Add(new Point3D(prevX, prevY, 0));
+            pts.Add(new Point3D(x,     y,     0));
             prevX = x;
             prevY = y;
         }

@@ -10,6 +10,7 @@
                 <ResourceDictionary Source="pack://application:,,,/Fluent;component/Themes/Generic.xaml"/>
                 <ResourceDictionary Source="Icons/icons.large.xaml"/>
                 <ResourceDictionary Source="Icons/icons.small.xaml"/>
+                <ResourceDictionary Source="Resources/ViewIcons.xaml"/>
                 <ResourceDictionary Source="Resources/CommonStyles.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <svc:BoolToBrushConverter x:Key="BoolToBrush"/>

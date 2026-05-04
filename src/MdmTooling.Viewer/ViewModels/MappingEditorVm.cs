@@ -47,7 +47,7 @@ public partial class MappingEditorVm : ObservableObject
     [RelayCommand]
     public async Task LoadAsync()
     {
-        StatusText = "Loading...";
+        StatusText = "Lade ...";
 
         if (File.Exists(_paths.PlibRegistry))
         {
@@ -58,7 +58,7 @@ public partial class MappingEditorVm : ObservableObject
                 foreach (var p in _registry.Properties.OrderBy(x => x.Code))
                     KnownProperties.Add(p);
             }
-            catch (Exception ex) { StatusText = "PLIB load failed: " + ex.Message; }
+            catch (Exception ex) { StatusText = "PLIB-Ladevorgang fehlgeschlagen: " + ex.Message; }
         }
 
         _file = PropertyMappingLoader.Load(_paths.PropertyMapping);
@@ -100,7 +100,7 @@ public partial class MappingEditorVm : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusText = "DB error: " + ex.Message;
+            StatusText = "DB-Fehler: " + ex.Message;
             return;
         }
 
@@ -161,7 +161,7 @@ public partial class MappingEditorVm : ObservableObject
             }
             _file.AssemblyMapping = asm;
             PropertyMappingLoader.Save(_paths.PropertyMapping, _file);
-            StatusText = $"Saved assembly_mapping → {asm.ValueToProperty.Count} slots gemappt.";
+            StatusText = $"assembly_mapping gespeichert → {asm.ValueToProperty.Count} Slots gemappt.";
             return;
         }
 
@@ -182,7 +182,7 @@ public partial class MappingEditorVm : ObservableObject
         }
         PropertyMappingLoader.Save(_paths.PropertyMapping, _file);
         SelectedGroup.IsMapped = true;
-        StatusText = $"Saved {key} → {g.ValueToProperty.Count} mappings.";
+        StatusText = $"{key} gespeichert → {g.ValueToProperty.Count} Mappings.";
     }
 }
 

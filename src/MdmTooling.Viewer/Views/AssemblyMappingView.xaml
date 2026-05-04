@@ -8,17 +8,17 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
-            <TextBlock Text="GTC class id (optional):" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBlock Text="GTC-Klassen-ID (optional):" VerticalAlignment="Center" Margin="0,0,6,0"/>
             <TextBox Text="{Binding AsmMapping.GtcGenericClassId, UpdateSourceTrigger=PropertyChanged}" Width="180"/>
         </StackPanel>
         <TextBlock Grid.Row="1" Margin="0,0,0,6"
-                   Text="Map Val1..Val25 → ISO-13399 / PLIB property (gilt für ALLE ToolAssembly-Records):"/>
+                   Text="Val1..Val25 → ISO-13399 / PLIB-Property zuordnen (gilt für ALLE ToolAssembly-Records):"/>
         <DataGrid Grid.Row="2"
                   ItemsSource="{Binding AsmMapping.Rows}"
                   AutoGenerateColumns="False">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Slot" Binding="{Binding ValName}" IsReadOnly="True" Width="80"/>
-                <DataGridTemplateColumn Header="GTC code" Width="*">
+                <DataGridTemplateColumn Header="GTC-Code" Width="*">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <ComboBox ItemsSource="{Binding DataContext.AsmMapping.KnownProperties, RelativeSource={RelativeSource AncestorType=Window}}"

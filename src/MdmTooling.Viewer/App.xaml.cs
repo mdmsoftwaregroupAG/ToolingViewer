@@ -168,7 +168,7 @@ public partial class App : Application
     {
         MessageBox.Show(
             $"{e.Exception.GetType().Name}: {e.Exception.Message}\n\n{e.Exception.StackTrace}",
-            "Unhandled UI exception",
+            "Unbehandelte UI-Ausnahme",
             MessageBoxButton.OK,
             MessageBoxImage.Error);
         e.Handled = true;
@@ -179,7 +179,7 @@ public partial class App : Application
         if (e.ExceptionObject is Exception ex)
             MessageBox.Show(
                 $"{ex.GetType().Name}: {ex.Message}\n\n{ex.StackTrace}",
-                "Unhandled exception",
+                "Unbehandelte Ausnahme",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
     }

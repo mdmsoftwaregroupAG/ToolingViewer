@@ -14,6 +14,10 @@
         <vm:MainVm/>
     </Fluent:RibbonWindow.DataContext>
 
+    <Fluent:RibbonWindow.InputBindings>
+        <KeyBinding Key="F9" Command="{Binding ToggleOriginCommand}"/>
+    </Fluent:RibbonWindow.InputBindings>
+
     <DockPanel>
 
         <!-- StatusBar — globaler Status-Stripe. -->
@@ -107,7 +111,7 @@
                                    Icon="{StaticResource save-filled-small}"
                                    LargeIcon="{StaticResource save-filled-large}"
                                    ToolTip="Mapping für aktuell selektierte Gruppe speichern"/>
-                    <Fluent:Button Header="Reload"
+                    <Fluent:Button Header="Neu laden"
                                    Command="{Binding Mapping.LoadCommand}"
                                    Size="Middle"
                                    Icon="{StaticResource button-refresh-small}"
@@ -135,7 +139,7 @@
                                    Icon="{StaticResource save-filled-small}"
                                    LargeIcon="{StaticResource save-filled-large}"
                                    ToolTip="Assembly-Mapping speichern"/>
-                    <Fluent:Button Header="Reload"
+                    <Fluent:Button Header="Neu laden"
                                    Command="{Binding AsmMapping.LoadCommand}"
                                    Size="Middle"
                                    Icon="{StaticResource button-refresh-small}"
@@ -157,7 +161,7 @@
                                   b:RibbonWorkspaceBinding.TabKey="browser"
                                   Visibility="{Binding ShowBrowserRibbonTab, Converter={StaticResource BoolToVis}}">
                 <Fluent:RibbonGroupBox Header="Assembly-Liste">
-                    <Fluent:Button Header="Reload"
+                    <Fluent:Button Header="Neu laden"
                                    Command="{Binding List.LoadCommand}"
                                    Size="Large"
                                    Icon="{StaticResource button-refresh-small}"

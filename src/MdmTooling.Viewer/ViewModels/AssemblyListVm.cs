@@ -4,6 +4,7 @@ using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MdmTooling.Data.Repositories;
+using MdmTooling.Gtc.Mapping;
 using MdmTooling.Viewer.Services;
 
 namespace MdmTooling.Viewer.ViewModels;
@@ -12,6 +13,7 @@ public partial class AssemblyListVm : ObservableObject
 {
     private readonly Func<AssemblyRepository> _repoFactory;
     private readonly PartFileResolver _resolver;
+    private readonly AppPaths _paths;
 
     public ObservableCollection<AssemblyRowVm> All { get; } = new();
     public ICollectionView View { get; }
@@ -20,10 +22,11 @@ public partial class AssemblyListVm : ObservableObject
     [ObservableProperty] private string searchText = "";
     [ObservableProperty] private string statusText = "";
 
-    public AssemblyListVm(Func<AssemblyRepository> repoFactory, PartFileResolver resolver)
+    public AssemblyListVm(Func<AssemblyRepository> repoFactory, PartFileResolver resolver, AppPaths paths)
     {
         _repoFactory = repoFactory;
         _resolver = resolver;
+        _paths = paths;
         View = CollectionViewSource.GetDefaultView(All);
         View.Filter = o => o is AssemblyRowVm r && r.MatchesFilter(SearchText);
     }
@@ -33,14 +36,14 @@ public partial class AssemblyListVm : ObservableObject
     [RelayCommand]
     public async Task LoadAsync()
     {
-        StatusText = "Loading...";
+        StatusText = "Lade ...";
         try
         {
             var repo = _repoFactory();
             var rows = await repo.ListAsync();
             All.Clear();
             foreach (var r in rows) All.Add(new AssemblyRowVm(r));
-            StatusText = $"{All.Count} assemblies loaded.";
+            StatusText = $"{All.Count} Baugruppen geladen.";
 
             // Auto-Select erste Zeile — Detail-Panel und Viewport laden direkt
             // ohne User-Klick. PropertyChanged-Hook in MainVm triggert
@@ -50,7 +53,7 @@ public partial class AssemblyListVm : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusText = "DB error: " + ex.Message;
+            StatusText = "DB-Fehler: " + ex.Message;
         }
     }
 
@@ -59,7 +62,13 @@ public partial class AssemblyListVm : ObservableObject
     [RelayCommand]
     public async Task EvaluateAllCoverageAsync()
     {
-        StatusText = "Evaluating STEP coverage...";
+        StatusText = "Werte STEP-Abdeckung aus ...";
+        // Mapping einmal pro Lauf laden — beim Coverage-Check fuer jede Row
+        // werden alle Children gegen das Mapping geprueft.
+        PropertyMappingFile mapping;
+        try { mapping = PropertyMappingLoader.Load(_paths.PropertyMapping); }
+        catch { mapping = new PropertyMappingFile(); }
+
         int done = 0;
         foreach (var row in All)
         {
@@ -71,6 +80,7 @@ public partial class AssemblyListVm : ObservableObject
                 row.ChildrenCount = loaded.Children.Count;
                 row.ChildrenWithStep = loaded.Children.Count(c => _resolver.FindStepFile(c.CompId) != null);
                 row.ChildrenWithDxf = loaded.Children.Count(c => _resolver.FindDxf(c.CompId) != null);
+                row.MappingComplete = AreAllChildrenMapped(loaded.Children, mapping);
                 row.CoverageEvaluated = true;
             }
             catch
@@ -79,10 +89,29 @@ public partial class AssemblyListVm : ObservableObject
             }
             done++;
             if (done % 5 == 0)
-                StatusText = $"Evaluated {done}/{All.Count} ...";
+                StatusText = $"{done}/{All.Count} ausgewertet ...";
         }
         int stepFull = All.Count(r => r.ChildrenWithStep == r.ChildrenCount && r.ChildrenCount > 0);
         int dxfFull  = All.Count(r => r.ChildrenWithDxf == r.ChildrenCount && r.ChildrenCount > 0);
-        StatusText = $"STEP: {stepFull}/{All.Count} komplett   |   DXF: {dxfFull}/{All.Count} komplett";
+        int mapFull  = All.Count(r => r.MappingComplete == true);
+        StatusText = $"STEP: {stepFull}/{All.Count} komplett   |   DXF: {dxfFull}/{All.Count} komplett   |   Map: {mapFull}/{All.Count} komplett";
+    }
+
+    /// True, wenn jedes Child des Assemblies ein Mapping in property_mapping.json
+    /// hat (Exact-Match `Group:Sub` oder Wildcard `Group:*`). Wendeplatten-1000:0
+    /// und include_in_catalog=false-Eintraege zaehlen als gemappt — sie haben
+    /// einen Eintrag, sind nur vom Catalog ausgeschlossen.
+    private static bool AreAllChildrenMapped(
+        IReadOnlyList<MdmTooling.Data.Repositories.AssemblyChildRow> children,
+        PropertyMappingFile mapping)
+    {
+        foreach (var c in children)
+        {
+            var gm = mapping.Find(c.GroupNo, c.SubGroup);
+            if (gm is null && c.Component is not null)
+                gm = mapping.Find(c.Component.GroupId, c.Component.SubGroup);
+            if (gm is null) return false;
+        }
+        return true;
     }
 }

@@ -19,6 +19,13 @@
          umgelegt werden, sonst greift der PanGesture2-Default = MiddleClick und
          ueberschreibt unser Rotate. -->
     <Style TargetType="{x:Type h:HelixViewport3D}">
+        <!-- Trackball: Rotation immer relativ zur Camera. Horizontal-Maus
+             pivotiert um Camera-Up, vertikal-Maus um Camera-Right —
+             unabhaengig von der aktuellen Sicht (Front/Top/Iso/...). Im
+             Default-Turntable-Mode wuerde horizontal-Maus immer um die
+             Welt-Up-Achse rotieren, was in Top-View zu "spinning-in-plane"
+             fuehrt. -->
+        <Setter Property="CameraRotationMode" Value="Trackball"/>
         <Setter Property="RotateGesture">
             <Setter.Value>
                 <MouseGesture MouseAction="MiddleClick"/>
@@ -34,6 +41,19 @@
                 <MouseGesture MouseAction="MiddleClick" Modifiers="Control"/>
             </Setter.Value>
         </Setter>
+        <!-- ViewCube-Labels = deutsche Initialen (V/H/O/U/L/R).
+             Achtung: HelixToolkit's Cube hat seine intern als "Front" benannte
+             Face auf der WORLD +X-Achse — das ist in unserer Welt-Konvention
+             aber "Rechts" (Camera bei +X). Damit beim Klick auf die Cube-Face
+             dieselbe Camera-Position wie das gleichnamige Kontextmenue-Item
+             rauskommt, ist V/R und H/L gegenueber den FrontText/RightText-
+             Properties getauscht. -->
+        <Setter Property="ViewCubeFrontText"  Value="R"/>  <!-- physical +X = "Rechts" -->
+        <Setter Property="ViewCubeBackText"   Value="L"/>  <!-- physical -X = "Links" -->
+        <Setter Property="ViewCubeTopText"    Value="O"/>  <!-- +Z = "Oben" -->
+        <Setter Property="ViewCubeBottomText" Value="U"/>  <!-- -Z = "Unten" -->
+        <Setter Property="ViewCubeLeftText"   Value="H"/>  <!-- physical +Y = "Hinten" -->
+        <Setter Property="ViewCubeRightText"  Value="V"/>  <!-- physical -Y = "Vorne" -->
     </Style>
 
     <Style x:Key="SectionHeader" TargetType="TextBlock">

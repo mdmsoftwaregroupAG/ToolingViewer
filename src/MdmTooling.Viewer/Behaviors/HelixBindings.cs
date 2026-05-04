@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media.Media3D;
 using System.Windows.Threading;
 using HelixToolkit.Wpf;
@@ -10,17 +11,21 @@ namespace MdmTooling.Viewer.Behaviors;
 
 /// Attached behavior: mirrors an <see cref="IList"/> of <see cref="Visual3D"/>
 /// (typically an <see cref="System.Collections.ObjectModel.ObservableCollection{Visual3D}"/>)
-/// onto a <see cref="HelixViewport3D"/>'s Children collection. Add / Remove /
-/// Reset are propagated; on every change a deferred ZoomExtents() runs at
-/// ContextIdle priority so the camera frames the new geometry.
+/// onto a <see cref="HelixViewport3D"/>'s Children collection.
+///
+/// Camera-Reset wird AUSSCHLIESSLICH bei initialer Bindung und bei
+/// <see cref="NotifyCollectionChangedAction.Reset"/> ausgeloest — In-place
+/// Add/Remove/Replace lassen die User-Kamera unangetastet, damit Toggles wie
+/// Show3D, ShowDxf, ShowDimension oder DXF-Layer den Zoom-/Rotationszustand
+/// nicht zerschiessen.
 ///
 /// XAML:
 ///     &lt;h:HelixViewport3D b:HelixBindings.ItemsSource="{Binding Detail.SceneItems}" .../&gt;
 ///
-/// The viewport itself stays a single, persistent visual tree node — Visual3D
-/// items therefore only have ONE parent for their entire lifetime, which
-/// avoids the "Specified Visual is already a child of another Visual"
-/// exception we used to hit when migrating items between two viewport pairs.
+/// Der Viewport bleibt ein einziger, persistenter Visual-Tree-Knoten — Visual3D
+/// items haben damit nur EINEN Parent fuer ihre gesamte Lebenszeit, was die
+/// "Specified Visual is already a child of another Visual"-Exception vermeidet,
+/// die beim Migrieren zwischen zwei Viewport-Paaren aufgetreten ist.
 public static class HelixBindings
 {
     public static readonly DependencyProperty ItemsSourceProperty =
@@ -44,6 +49,26 @@ public static class HelixBindings
             typeof(NotifyCollectionChangedEventHandler),
             typeof(HelixBindings),
             new PropertyMetadata(null));
+
+    /// Marker damit der PreviewMouseWheel-Handler nur einmal pro Viewport
+    /// registriert wird, auch wenn OnItemsSourceChanged mehrfach feuert.
+    private static readonly DependencyProperty WheelGuardAttachedProperty =
+        DependencyProperty.RegisterAttached(
+            "WheelGuardAttached",
+            typeof(bool),
+            typeof(HelixBindings),
+            new PropertyMetadata(false));
+
+    /// Markiert "Kamera muss bei naechster Gelegenheit auf die Szene neu
+    /// geframed werden". Wird von OnItemsSourceChanged + Reset gesetzt; Adds
+    /// re-triggern dann TryFrame, sobald der Viewport Inhalt hat. So
+    /// ueberlebt das Framing async DB-Loads (Clear -&gt; await -&gt; viele Adds).
+    private static readonly DependencyProperty PendingFrameProperty =
+        DependencyProperty.RegisterAttached(
+            "PendingFrame",
+            typeof(bool),
+            typeof(HelixBindings),
+            new PropertyMetadata(false));
 
     private static void OnItemsSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -70,8 +95,26 @@ public static class HelixBindings
                 notify.CollectionChanged += h;
             }
 
-            DeferZoomAndOrient(viewport);
+            AttachWheelGuard(viewport);
+            RequestFrame(viewport);
         }
+    }
+
+    /// Insurance Policy gegen ZoomExtents-Animations-Lock: Vor jedem Wheel-
+    /// Event etwaige Width-Animation entfernen. Deckt auch Pfade ab, die wir
+    /// nicht selbst kontrollieren (z.B. <c>ZoomExtentsWhenLoaded</c> oder
+    /// Helix-interne ZoomExtents-Aufrufe). Tunnel-Phase damit auch wir
+    /// drankommen bevor HelixToolkit's CameraController den Wheel verarbeitet.
+    private static void AttachWheelGuard(HelixViewport3D viewport)
+    {
+        if ((bool)viewport.GetValue(WheelGuardAttachedProperty)) return;
+        viewport.PreviewMouseWheel += OnViewportPreviewMouseWheel;
+        viewport.SetValue(WheelGuardAttachedProperty, true);
+    }
+
+    private static void OnViewportPreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (sender is HelixViewport3D vp) ClearOrthographicWidthAnimation(vp);
     }
 
     private static void Sync(HelixViewport3D viewport, IList list, NotifyCollectionChangedEventArgs args)
@@ -82,6 +125,10 @@ public static class HelixBindings
                 if (args.NewItems != null)
                     foreach (var item in args.NewItems)
                         if (item is Visual3D v) TryAdd(viewport, v);
+                // Wenn ein vorheriger Reset/Bind ein Frame angefordert hat, der
+                // aber auf leerem Viewport gelaufen ist, jetzt nachholen.
+                if ((bool)viewport.GetValue(PendingFrameProperty))
+                    ScheduleTryFrame(viewport);
                 break;
 
             case NotifyCollectionChangedAction.Remove:
@@ -103,9 +150,9 @@ public static class HelixBindings
                 viewport.Children.Clear();
                 foreach (var item in list)
                     if (item is Visual3D v) TryAdd(viewport, v);
+                RequestFrame(viewport);
                 break;
         }
-        DeferZoomAndOrient(viewport);
     }
 
     private static void TryAdd(HelixViewport3D viewport, Visual3D v)
@@ -145,31 +192,118 @@ public static class HelixBindings
     {
         if (sender is ButtonBase btn && GetFitAllTarget(btn) is HelixViewport3D vp)
         {
-            try { vp.ZoomExtents(200); }
+            try
+            {
+                // Fit All = "Reset auf Default" — Kamera zurueck auf U-Face
+                // und auf Szene zoomen. Damit ist Fit-All ein verlaesslicher
+                // Reset-Knopf und nicht nur ein Zoom-Reset.
+                ApplyDefaultView(vp);
+                vp.ZoomExtents(0);
+                ClearOrthographicWidthAnimation(vp);
+            }
             catch { /* leerer Viewport / Camera nicht init — best-effort */ }
         }
     }
 
-    /// Sets a stable side-view (R-face of the navigation cube) and runs
-    /// ZoomExtents at ContextIdle so layout has settled. Without the deferral
-    /// the very first frame can ZoomExtents on a zero-size viewport, leaving
-    /// the camera misplaced and the model invisible.
-    private static void DeferZoomAndOrient(HelixViewport3D viewport)
+    /// Default-Ansicht = "Oben"-Face (Top-View): Camera bei +Z, schaut runter.
+    /// Initial-Frame und nach Item-Wechsel zeigt der Viewport von oben auf
+    /// das Bauteil. Die UpDirection ist +Y damit die XY-Welt-Ebene (DXF +
+    /// Bemassung) frontal sichtbar ist. Per Cube oder Kontextmenue kann man
+    /// jederzeit auf andere Sichten wechseln.
+    private static void ApplyDefaultView(HelixViewport3D viewport)
     {
-        viewport.Dispatcher.BeginInvoke(new Action(() =>
+        if (viewport.Camera is not ProjectionCamera cam) return;
+        cam.Position      = new Point3D(0, 0, 1000);
+        cam.LookDirection = new Vector3D(0, 0, -1000);
+        cam.UpDirection   = new Vector3D(0, 1, 0);
+    }
+
+    /// Setzt eine Standard-CAD-Ansicht (Front/Back/Top/Bottom/Left/Right/Iso)
+    /// auf den uebergebenen Viewport und framed die Szene anschliessend neu.
+    /// Wird vom Kontext-Menue im <c>ToolWorkspaceView</c> genutzt.
+    public static void ApplyCameraView(HelixViewport3D vp, string view)
+    {
+        if (vp.Camera is not ProjectionCamera cam) return;
+
+        const double D = 1000.0;
+        Point3D pos;
+        Vector3D look;
+        Vector3D up;
+
+        switch (view)
         {
-            try
-            {
-                if (viewport.Camera is ProjectionCamera cam)
-                {
-                    cam.Position      = new Point3D(0, -1000, 0);
-                    cam.LookDirection = new Vector3D(0, 1000, 0);
-                    cam.UpDirection   = new Vector3D(0, 0, 1);
-                }
-                viewport.UpdateLayout();
-                viewport.ZoomExtents(0);
-            }
-            catch { /* best-effort */ }
-        }), DispatcherPriority.ContextIdle);
+            case "front":  pos = new Point3D( 0, -D,  0); look = new Vector3D( 0,  D,  0); up = new Vector3D(0, 0, 1); break;
+            case "back":   pos = new Point3D( 0,  D,  0); look = new Vector3D( 0, -D,  0); up = new Vector3D(0, 0, 1); break;
+            case "top":    pos = new Point3D( 0,  0,  D); look = new Vector3D( 0,  0, -D); up = new Vector3D(0, 1, 0); break;
+            case "bottom": pos = new Point3D( 0,  0, -D); look = new Vector3D( 0,  0,  D); up = new Vector3D(0, 1, 0); break;
+            case "left":   pos = new Point3D(-D,  0,  0); look = new Vector3D( D,  0,  0); up = new Vector3D(0, 0, 1); break;
+            case "right":  pos = new Point3D( D,  0,  0); look = new Vector3D(-D,  0,  0); up = new Vector3D(0, 0, 1); break;
+            case "iso":    pos = new Point3D( D, -D,  D); look = new Vector3D(-D,  D, -D); up = new Vector3D(0, 0, 1); break;
+            default: return;
+        }
+
+        cam.Position      = pos;
+        cam.LookDirection = look;
+        cam.UpDirection   = up;
+
+        try
+        {
+            vp.UpdateLayout();
+            vp.ZoomExtents(0);
+            ClearOrthographicWidthAnimation(vp);
+        }
+        catch { /* leerer Viewport / Camera nicht init — best-effort */ }
+    }
+
+    /// HelixToolkit's <c>ZoomExtents</c> setzt bei OrthographicCamera eine WPF-
+    /// Animation auf <see cref="OrthographicCamera.WidthProperty"/>. Default ist
+    /// <see cref="FillBehavior.HoldEnd"/> — nach Ablauf bleibt die Animation
+    /// als Hold am Property kleben und ueberschattet jedes nachfolgende
+    /// <c>Width = ...</c> (Wheel-Zoom). Wir entfernen die Animation explizit
+    /// und uebernehmen den aktuellen Wert als Local-Value, damit Wheel-Zoom
+    /// wieder durchgreift.
+    private static void ClearOrthographicWidthAnimation(HelixViewport3D vp)
+    {
+        if (vp.Camera is not OrthographicCamera ortho) return;
+        var current = ortho.Width;
+        ortho.BeginAnimation(OrthographicCamera.WidthProperty, null);
+        ortho.Width = current;
+    }
+
+    /// Markiert den Viewport als "framing pending" und plant einen TryFrame-
+    /// Versuch bei naechstem ContextIdle ein. Falls der Viewport zu dem
+    /// Zeitpunkt noch leer ist (Clear -&gt; await -&gt; Adds), bleibt das Flag
+    /// gesetzt und der naechste Add-Event triggert einen erneuten Versuch.
+    private static void RequestFrame(HelixViewport3D viewport)
+    {
+        viewport.SetValue(PendingFrameProperty, true);
+        ScheduleTryFrame(viewport);
+    }
+
+    private static void ScheduleTryFrame(HelixViewport3D viewport)
+    {
+        viewport.Dispatcher.BeginInvoke(new Action(() => TryFrame(viewport)),
+            DispatcherPriority.ContextIdle);
+    }
+
+    /// Setzt eine stabile Side-View (R-face des Navigations-Cube) und ruft
+    /// ZoomExtents — aber nur wenn der Viewport bereits Inhalt hat. Auf einem
+    /// leeren Viewport (z.B. zwischen Clear() und nachfolgenden Adds) wuerde
+    /// ZoomExtents die Kamera in einen ungueltigen Zustand bringen; in dem
+    /// Fall lassen wir das Flag stehen und versuchen es beim naechsten Add
+    /// erneut.
+    private static void TryFrame(HelixViewport3D viewport)
+    {
+        if (!(bool)viewport.GetValue(PendingFrameProperty)) return;
+        if (viewport.Children.Count == 0) return;
+        try
+        {
+            ApplyDefaultView(viewport);
+            viewport.UpdateLayout();
+            viewport.ZoomExtents(0);
+            ClearOrthographicWidthAnimation(viewport);
+            viewport.SetValue(PendingFrameProperty, false);
+        }
+        catch { /* best-effort */ }
     }
 }

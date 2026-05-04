@@ -6,42 +6,59 @@ namespace MdmTooling.Viewer.Services;
 /// CAD-Style Beleuchtung + Materialien fuer das WPF-3D-Backend von HelixToolkit.
 ///
 /// Helix's Default <c>SunLight</c> ist nur eine DirectionalLight + schwacher
-/// Ambient — wirkt deshalb flach. Hier ein 3-Punkt-Rig (Key + Fill + Rim)
-/// plus dezenter Ambient, das den typischen Inventor/SolidWorks-Look erzeugt.
+/// Ambient — wirkt deshalb flach. Hier ein 6-Punkt-Octahedron-Rig, sodass
+/// das Modell aus jeder Sichtrichtung gut sichtbar bleibt — auch nach
+/// Rotationen oder bei Anwahl der Bottom/Back/Right-Ansichten ueber das
+/// Kontextmenue. Top-Licht waermer + heller fuer dezente Tiefen-Information.
 /// Plus Metal-Material mit hoher Specular-Power fuer Halter/Wendeplatten —
 /// werden damit zu poliertem Stahl statt mattem Plastik.
 public static class LightingHelper
 {
-    /// 3-Punkt-Lighting-Rig + Ambient. Key vorne-oben (warmweiss), Fill von der
-    /// gegenueberliegenden Seite gedaempft (kuehlweiss), Rim von hinten unten
-    /// fuer Kantenglanz, plus weicher Ambient damit Schatten nicht pechschwarz
-    /// werden. Vektoren sind in Welt-Koordinaten — Z ist "oben", Y ist
+    /// 6-Punkt-Octahedron-Lighting + dezenter Ambient. Pro Hauptachse
+    /// (±X, ±Y, ±Z) ein <see cref="DirectionalLight"/>; bei jeder Modell-/
+    /// Kamera-Orientierung ist mindestens ein Licht der Sicht-Normalen
+    /// vollstaendig zugewandt — damit gibt es keine pechschwarzen Rueck-
+    /// seiten mehr.
+    ///
+    /// Die sechs Direktional-Helligkeiten sind bewusst eng aufeinander
+    /// abgestimmt (Summen-RGB 305..330), damit eine reine Top-Face nicht
+    /// dramatisch heller leuchtet als eine Bottom- oder Side-Face — Faces
+    /// liegen alle bei ~470..505 inkl. Ambient. Das +Z-Top-Licht behaelt
+    /// einen leichten Warm-Tint, das -Z-Bottom einen leichten Kuehl-Tint,
+    /// damit "oben/unten" trotz egalisierter Helligkeit optisch
+    /// unterscheidbar bleibt und der Look nicht in flaches Studio-Licht
+    /// kippt. Vektoren sind in Welt-Koordinaten — Z ist "oben", Y ist
     /// "Werkzeug-Achse" (vom Halter zum Schneidteil).
     public static ModelVisual3D CreateCadLightRig()
     {
         var group = new Model3DGroup();
 
-        // Key light: warmweiss, von vorne-oben-links — definiert Hauptkontur.
-        // Da WPF-Lichter additiv summieren, bleibt Key bewusst unter 100 % damit
-        // die Summe Key+Fill+Rim+Ambient nicht auf >100 % blueht.
+        // +Z (top): leicht warmweiss als Key-Licht. Frueher dominant
+        // (RGB 155/145/130) — jetzt nur noch ~10% ueber Side-Niveau,
+        // sodass eine Top-Face nicht ausbrennt.
         group.Children.Add(new DirectionalLight(
-            Color.FromRgb(170, 165, 155),
-            new Vector3D(-0.4, -0.6, -0.7)));
+            Color.FromRgb(115, 110, 105), new Vector3D(0, 0, -1)));
 
-        // Fill light: kuehlweiss, von der anderen Seite, gedaempft — hellt die
-        // Schattenseite auf, ohne den Key zu uebertoenen.
+        // -Z (bottom): leicht kuehler Fill, jetzt deutlich heller (frueher
+        // 65/70/80). So bleiben Unterseiten beim Rotieren / "Unten"-View
+        // klar lesbar, ohne den Top-Bottom-Kontrast komplett platt-
+        // zumachen.
         group.Children.Add(new DirectionalLight(
-            Color.FromRgb(80, 85, 95),
-            new Vector3D(0.7, 0.3, -0.4)));
+            Color.FromRgb(95, 100, 110), new Vector3D(0, 0, 1)));
 
-        // Rim light: leicht kuehler Akzent von hinten-unten — zeichnet die
-        // Silhouette nach, laesst Wendeplatten/Schneiden vom Hintergrund abheben.
-        group.Children.Add(new DirectionalLight(
-            Color.FromRgb(95, 100, 115),
-            new Vector3D(0.2, 0.8, 0.5)));
+        // ±X / ±Y: neutralweisse Seiten-Lichter. Summieren sich an
+        // Diagonal-Flaechen (kein flacher Look), beleuchten aber achsen-
+        // aligned Side-Faces ohne Schwarzfall.
+        var sideColor = Color.FromRgb(105, 105, 110);
+        group.Children.Add(new DirectionalLight(sideColor, new Vector3D(-1, 0, 0)));
+        group.Children.Add(new DirectionalLight(sideColor, new Vector3D( 1, 0, 0)));
+        group.Children.Add(new DirectionalLight(sideColor, new Vector3D(0, -1, 0)));
+        group.Children.Add(new DirectionalLight(sideColor, new Vector3D(0,  1, 0)));
 
-        // Ambient: ~22 % Grau — verhindert komplett schwarze Schatten ohne
-        // den Specular-Effekt zu plaetten.
+        // Ambient als gleichmaessiger Floor — minimal hochgezogen
+        // (frueher 40/40/45). Hilft Diagonal- und Ueberhang-Bereiche
+        // zwischen den Direktional-Polen, ohne Specular-Highlights flach
+        // zu waschen.
         group.Children.Add(new AmbientLight(Color.FromRgb(55, 55, 60)));
 
         return new ModelVisual3D { Content = group };

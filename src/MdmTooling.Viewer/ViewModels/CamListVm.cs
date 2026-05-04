@@ -4,6 +4,7 @@ using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MdmTooling.Data.Repositories;
+using MdmTooling.Gtc.Mapping;
 using MdmTooling.Viewer.Services;
 
 namespace MdmTooling.Viewer.ViewModels;
@@ -16,6 +17,7 @@ public partial class CamListVm : ObservableObject
 {
     private readonly Func<AssemblyRepository> _repoFactory;
     private readonly PartFileResolver _resolver;
+    private readonly AppPaths _paths;
 
     public ObservableCollection<AssemblyRowVm> All { get; } = new();
     public ICollectionView View { get; }
@@ -27,10 +29,11 @@ public partial class CamListVm : ObservableObject
 
     public string Header => OpNo is { } n ? $"CAM-Liste (MDM-OP {n})" : "CAM-Liste";
 
-    public CamListVm(Func<AssemblyRepository> repoFactory, PartFileResolver resolver)
+    public CamListVm(Func<AssemblyRepository> repoFactory, PartFileResolver resolver, AppPaths paths)
     {
         _repoFactory = repoFactory;
         _resolver = resolver;
+        _paths = paths;
         View = CollectionViewSource.GetDefaultView(All);
         View.Filter = o => o is AssemblyRowVm r && r.MatchesFilter(SearchText);
     }
@@ -85,7 +88,7 @@ public partial class CamListVm : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusText = "DB error: " + ex.Message;
+            StatusText = "DB-Fehler: " + ex.Message;
         }
     }
 
@@ -94,7 +97,12 @@ public partial class CamListVm : ObservableObject
     public async Task EvaluateAllCoverageAsync()
     {
         if (All.Count == 0) return;
-        StatusText = "Evaluating STEP coverage...";
+        StatusText = "Werte STEP-Abdeckung aus ...";
+        // Mapping einmal pro Lauf laden — gleiche Logik wie AssemblyListVm.
+        PropertyMappingFile mapping;
+        try { mapping = PropertyMappingLoader.Load(_paths.PropertyMapping); }
+        catch { mapping = new PropertyMappingFile(); }
+
         int done = 0;
         foreach (var row in All)
         {
@@ -106,13 +114,31 @@ public partial class CamListVm : ObservableObject
                 row.ChildrenCount = loaded.Children.Count;
                 row.ChildrenWithStep = loaded.Children.Count(c => _resolver.FindStepFile(c.CompId) != null);
                 row.ChildrenWithDxf = loaded.Children.Count(c => _resolver.FindDxf(c.CompId) != null);
+                row.MappingComplete = AreAllChildrenMapped(loaded.Children, mapping);
                 row.CoverageEvaluated = true;
             }
             catch { row.CoverageEvaluated = true; }
             done++;
             if (done % 5 == 0)
-                StatusText = $"Evaluated {done}/{All.Count} ...";
+                StatusText = $"{done}/{All.Count} ausgewertet ...";
         }
-        StatusText = $"MDM-OP {OpNo}: {All.Count} Tools, STEP/DXF-Check fertig.";
+        StatusText = $"MDM-OP {OpNo}: {All.Count} Tools, STEP/DXF/Mapping-Check fertig.";
+    }
+
+    /// True wenn jedes Child ein Mapping in property_mapping.json hat. Identisch
+    /// zu AssemblyListVm.AreAllChildrenMapped — bewusste Code-Duplikation, weil
+    /// die zwei Listen-VMs ansonsten unabhaengig laufen.
+    private static bool AreAllChildrenMapped(
+        IReadOnlyList<MdmTooling.Data.Repositories.AssemblyChildRow> children,
+        PropertyMappingFile mapping)
+    {
+        foreach (var c in children)
+        {
+            var gm = mapping.Find(c.GroupNo, c.SubGroup);
+            if (gm is null && c.Component is not null)
+                gm = mapping.Find(c.Component.GroupId, c.Component.SubGroup);
+            if (gm is null) return false;
+        }
+        return true;
     }
 }

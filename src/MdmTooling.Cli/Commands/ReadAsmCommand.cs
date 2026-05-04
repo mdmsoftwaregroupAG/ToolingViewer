@@ -37,6 +37,20 @@ public static class ReadAsmCommand
             var c = doc.Children[i];
             Console.WriteLine();
             Console.WriteLine($"=== Child [{i + 1}] {c.PartNumber}  @0x{c.Offset:X4}  ({c.Floats.Count} floats) ===");
+            if (c.BackInterface is { } bi)
+                Console.WriteLine($"    BackInterface  : ({bi.X:F4}, {bi.Y:F4}, {bi.Z:F4})");
+            if (c.FrontInterface is { } fi)
+                Console.WriteLine($"    FrontInterface : ({fi.X:F4}, {fi.Y:F4}, {fi.Z:F4})");
+            if (c.Bbox is { } bb)
+                Console.WriteLine($"    Bbox           : ({bb.MinX:F4}, {bb.MinY:F4}, {bb.MinZ:F4}) → ({bb.MaxX:F4}, {bb.MaxY:F4}, {bb.MaxZ:F4})");
+            if (c.MountPosition is { } mp)
+                Console.WriteLine($"    MountPosition  : ({mp.X:F4}, {mp.Y:F4}, {mp.Z:F4})");
+            if (c.MountRotAngleZ.HasValue)
+                Console.WriteLine($"    MountRotAngleZ : {c.MountRotAngleZ:F4}");
+            if (c.MountPlaneAngle.HasValue)
+                Console.WriteLine($"    MountPlaneAngle: {c.MountPlaneAngle:F4}");
+            if (c.MountTiltAngleX.HasValue)
+                Console.WriteLine($"    MountTiltAngleX: {c.MountTiltAngleX:F4}");
             for (int j = 0; j < c.Floats.Count; j++)
             {
                 Console.WriteLine($"  [{j,3}] {c.Floats[j],15:F4}");

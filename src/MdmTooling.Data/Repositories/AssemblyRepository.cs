@@ -6,7 +6,8 @@ namespace MdmTooling.Data.Repositories;
 public sealed record AssemblyWithChildren(
     ToolAssembly Assembly,
     IReadOnlyList<AssemblyChildRow> Children,
-    IReadOnlyList<ToolMountInsert> MountInserts);
+    IReadOnlyList<ToolMountInsert> MountInserts,
+    IReadOnlyDictionary<int, string> Vendors);
 
 public sealed record AssemblyChildRow(
     int PosIndex,
@@ -92,13 +93,23 @@ public class AssemblyRepository
             compMap.TryGetValue(c.CompId.Trim(), out var comp) ? comp : null
         )).ToList();
 
-        // Collect every Mount-Insert row whose host (Manufact_ID) is the assembly itself
-        // OR any of its children. Wendeplatten (GroupId=1000) get positioned via these.
+        // Collect every Mount-Insert row whose host (Manufact_ID) matches anything
+        // in the assembly's identifier space. Wendeplatten (GroupId=1000) get
+        // positioned via these. <see cref="ToolMountInsert.Manufact_ID"/> kann
+        // entweder den ToolComps-Manufact_ID-Wert ("00038390") ODER den Design-
+        // Code ("PDJNL2525M11") halten — beobachtet bei Drehmeissel-Haltern wo
+        // das Edit-Form den Design-Code als Identifier benutzt. Wir nehmen
+        // beide in den Suchsatz auf.
         var hostIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             asm.Manufact_ID.Trim(),
         };
         foreach (var c in children) hostIds.Add(c.CompId.Trim());
+        foreach (var comp in comps)
+        {
+            if (!string.IsNullOrWhiteSpace(comp.Design))
+                hostIds.Add(comp.Design.Trim());
+        }
         // Also add the bare id without "ASM " prefix
         var bare = asm.Manufact_ID.Trim();
         if (bare.StartsWith("ASM ", StringComparison.OrdinalIgnoreCase))
@@ -108,6 +119,18 @@ public class AssemblyRepository
             .Where(m => hostIds.Contains(m.Manufact_ID.Trim()))
             .ToListAsync(ct);
 
-        return new AssemblyWithChildren(asm, children, mountInserts);
+        // Vendor-Map: jeder Manuf_Code aus Assembly + Children → ToolVendor.VendorName
+        // (nchar(36) → trimmen). Nur die in diesem Assembly tatsaechlich genutzten
+        // VendorIDs werden geladen — keine Full-Table-Scan.
+        var manufCodes = new HashSet<int> { asm.Manuf_Code };
+        foreach (var c in comps) manufCodes.Add(c.Manuf_Code);
+        var vendorRows = await _db.ToolVendors.AsNoTracking()
+            .Where(v => manufCodes.Contains(v.VendorID))
+            .ToListAsync(ct);
+        var vendors = vendorRows.ToDictionary(
+            v => v.VendorID,
+            v => v.VendorName.Trim());
+
+        return new AssemblyWithChildren(asm, children, mountInserts, vendors);
     }
 }

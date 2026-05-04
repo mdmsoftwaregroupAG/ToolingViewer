@@ -40,8 +40,8 @@ public partial class ChildRowVm : ObservableObject
     [ObservableProperty] private double rotYDeg;
     [ObservableProperty] private double rotZDeg;
 
-    public string StepIndicator => HasStep ? "OK" : "missing";
-    public string MeshIndicator => HasMesh ? "OK" : "missing";
-    public string DxfIndicator => HasDxf ? "OK" : "missing";
+    public string StepIndicator => HasStep ? "OK" : "fehlt";
+    public string MeshIndicator => HasMesh ? "OK" : "fehlt";
+    public string DxfIndicator => HasDxf ? "OK" : "fehlt";
     public string SourceIndicator => FromAsmBuild ? "AsmBuild" : "DB";
 }

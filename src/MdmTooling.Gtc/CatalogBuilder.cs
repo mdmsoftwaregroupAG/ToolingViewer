@@ -140,7 +140,7 @@ public class CatalogBuilder
                             ?? _mapping.Find(child.Component.GroupId, child.Component.SubGroup);
             if (childMapping is { IncludeInCatalog: false }) continue;
 
-            var p = BuildComponentProduct(child.Component, child, stack);
+            var p = BuildComponentProduct(child.Component, child, stack, input.Vendors);
 
             // ER-/PG-Halter-Override: Halter ist ein adaptive_item-Aufnahmeklasse
             // (ADPRS, ADHPGSPC etc.), und es gibt eine gefilterte Spannzange im
@@ -211,7 +211,7 @@ public class CatalogBuilder
         }
 
         // 2. Top-level assembly
-        var asmProduct = BuildAssemblyProduct(asm, asmGroup, input.Children, stack);
+        var asmProduct = BuildAssemblyProduct(asm, asmGroup, input.Children, stack, input.Vendors);
         catalog.Products.Add(asmProduct);
 
         // 3. Subsets
@@ -233,7 +233,8 @@ public class CatalogBuilder
         return catalog;
     }
 
-    private Product BuildComponentProduct(ToolComp comp, AssemblyChildRow child, StackerOutput? stack)
+    private Product BuildComponentProduct(ToolComp comp, AssemblyChildRow child, StackerOutput? stack,
+                                          IReadOnlyDictionary<int, string> vendors)
     {
         // ToolAsmComps.GroupNo is sometimes null (especially for the cutting
         // tool itself), but ToolComps.GroupId/SubGroup is the authoritative
@@ -247,6 +248,7 @@ public class CatalogBuilder
             ProductId   = compId,
             OrderCode   = compId,
             Designation = (comp.Description ?? comp.Manufact_ID).Trim(),
+            Manufacturer = ResolveVendorName(comp.Manuf_Code, vendors),
             ToolType    = groupMapping?.ToolType ?? "tool_item",
             GtcGenericClassId = groupMapping?.GtcGenericClassId,
             GtcVendorClassId  = ResolveVendorClassId(groupMapping),
@@ -254,23 +256,34 @@ public class CatalogBuilder
             Effectivity = new Effectivity(),
         };
 
+        // ClampMe-basierter Override: innerhalb derselben Group:Sub gibt es
+        // mechanisch unterschiedliche Tool-Varianten (z.B. 130:2 = Face-Mill
+        // mit Arbor (ClampMe=ZYLB22) UND Einschraubfräser (ClampMe=M12)).
+        // Beide brauchen unterschiedlichen connection_code + vendor_class_id.
+        var clampOverride = ResolveClampMeOverride(groupMapping, comp.ClampMe);
+
+        if (clampOverride?.GtcVendorClassId is { Length: > 0 } overrideVendorClass)
+            p.GtcVendorClassId = overrideVendorClass;
+
         ApplyValueMapping(p.Properties, groupMapping, comp.GetVal);
         ApplyConditionalValueMapping(p.Properties, groupMapping, comp.GetVal);
         ApplyScopedProperties(p.Properties, groupMapping, comp.GetVal);
         ApplyStaticProperties(p.Properties, groupMapping?.StaticProperties);
-        ApplyConnectionInterfaces(p, groupMapping, comp.GetVal);
+        ApplyConnectionInterfaces(p, groupMapping, comp.GetVal, clampOverride);
         p.AxisPlacements = BuildComponentAxisPlacements(compId, p.ToolType, p.GtcGenericClassId, stack, p.Properties);
 
         return p;
     }
 
-    private Product BuildAssemblyProduct(ToolAssembly asm, GroupMapping? mapping, IReadOnlyList<AssemblyChildRow> children, StackerOutput? stack)
+    private Product BuildAssemblyProduct(ToolAssembly asm, GroupMapping? mapping, IReadOnlyList<AssemblyChildRow> children, StackerOutput? stack,
+                                         IReadOnlyDictionary<int, string> vendors)
     {
         var asmId = asm.Manufact_ID.Trim();
         var p = new Product
         {
             ProductId   = asmId,
             Designation = (asm.Description ?? asmId).Trim(),
+            Manufacturer = ResolveVendorName(asm.Manuf_Code, vendors),
             ToolType    = "assembly",
             GtcGenericClassId = mapping?.GtcGenericClassId,
             // Sandvik-Konvention: Assembly-Produkt hat KEIN vendor_class_id — nur die
@@ -367,7 +380,7 @@ public class CatalogBuilder
         // Zusätzlich LGTA (vendor-spez. Tool Length Gauge Adjustment) emittieren —
         // das ist der Wert den Mastercam/CoroPlus als „Tool Projection" anzeigt.
         // Ohne LGTA fällt Mastercam auf die OAL des Schneidwerkzeug-Kindes zurück.
-        var holderLf = ResolveHolderLf(children);
+        var holderLf = ResolveHolderLf(children, stack);
         if (holderLf > 0 && p.Properties.TryGetValue("OAL", out var oalObj))
         {
             var oal = ToDouble(oalObj, 0);
@@ -430,7 +443,7 @@ public class CatalogBuilder
         return 0;
     }
 
-    private double ResolveHolderLf(IReadOnlyList<AssemblyChildRow> children)
+    private double ResolveHolderLf(IReadOnlyList<AssemblyChildRow> children, StackerOutput? stack)
     {
         // Hauptaufnahme = adaptive_item mit höchstem PosIndex, das KEIN koaxiales
         // Zubehör (ADCNUT-Schraube, ADSEAL-Dichtscheibe) ist und nicht via
@@ -463,6 +476,19 @@ public class CatalogBuilder
             if (!int.TryParse(valKey.AsSpan(3), out var idx)) continue;
             var v = holder.Row.Component.GetVal(idx);
             if (v is not null) { holderLf = v.Value; break; }
+        }
+        // Mesh-Fallback: wenn der LF-Val-Slot in der DB leer/0 ist (oder das
+        // Mapping ihn nicht trifft), aus der Halter-Bbox ableiten — der
+        // Halter-Mesh-Origin sitzt per MDM-Konvention auf der Gauge-Line, damit
+        // ist bbox.MaxX = X-Position der Front-Face = LF. Ohne diesen Fallback
+        // emittiert der Catalog kein Assembly.LF/LGTA, und MC zeigt als
+        // „Tool Projection" den cutter.LF statt der echten Projection
+        // (= OAL_Assembly − holder.LF).
+        if (holderLf <= 0 && stack?.Bboxes != null)
+        {
+            var compId = holder.Row.Component.Manufact_ID.Trim();
+            if (stack.Bboxes.TryGetValue(compId, out var bb) && bb.MaxX > 0)
+                holderLf = bb.MaxX;
         }
         if (holderLf <= 0) return 0;
 
@@ -626,6 +652,33 @@ public class CatalogBuilder
         return Math.Round(v, 4);
     }
 
+    /// ClampMe-basierter Override-Lookup: liefert den passenden Override-Block
+    /// fuer den ToolComp-ClampMe-Wert (case-insensitive Trim-Match) oder null
+    /// wenn das Mapping keine Overrides definiert oder ClampMe nicht matcht.
+    private static ClampMeOverride? ResolveClampMeOverride(GroupMapping? gm, string? clampMe)
+    {
+        if (gm?.ClampMeOverrides is null) return null;
+        if (string.IsNullOrWhiteSpace(clampMe)) return null;
+        var key = clampMe.Trim();
+        foreach (var (k, v) in gm.ClampMeOverrides)
+        {
+            if (string.Equals(k.Trim(), key, StringComparison.OrdinalIgnoreCase))
+                return v;
+        }
+        return null;
+    }
+
+    /// Hersteller-Name aus der ToolVendor-Tabelle via Manuf_Code. Liefert null
+    /// wenn der Code 0 ist (Default-/Unset-Wert) oder nicht in der Vendor-Map
+    /// gefunden — dann wird kein Manufacturer-Feld in den Catalog emittiert.
+    private static string? ResolveVendorName(int manufCode, IReadOnlyDictionary<int, string> vendors)
+    {
+        if (manufCode <= 0) return null;
+        if (!vendors.TryGetValue(manufCode, out var name)) return null;
+        var trimmed = name.Trim();
+        return string.IsNullOrEmpty(trimmed) ? null : trimmed;
+    }
+
     /// Vendor-Class-Id: aus Mapping wenn gesetzt, sonst Fallback auf
     /// "{generic_class_id}_DEFAULT" — der GTC-Converter erwartet ein nicht-leeres Feld.
     private static string ResolveVendorClassId(GroupMapping? gm)
@@ -720,16 +773,27 @@ public class CatalogBuilder
         }
     }
 
-    private static void ApplyConnectionInterfaces(Product p, GroupMapping? mapping, Func<int, float?> getVal)
+    private static void ApplyConnectionInterfaces(Product p, GroupMapping? mapping, Func<int, float?> getVal,
+                                                  ClampMeOverride? clampOverride = null)
     {
         if (mapping?.ConnectionInterfaces is null) return;
         p.ConnectionInterfaces = new();
         foreach (var iface in mapping.ConnectionInterfaces)
         {
+            // Machine-Side Connection-Code-Override per ClampMe (siehe
+            // GroupMapping.ClampMeOverrides). Greift nur fuer side="machine"
+            // — workpiece-Side bleibt unveraendert weil sie tool-intrinsisch
+            // ist (z.B. die Insert-Schnittstelle des Eckmesserkopfes).
+            string connectionCode = iface.ConnectionCode;
+            if (clampOverride?.MachineConnectionCode is { Length: > 0 } overrideCode
+                && string.Equals(iface.Side, "machine", StringComparison.OrdinalIgnoreCase))
+            {
+                connectionCode = overrideCode;
+            }
             var ci = new ConnectionInterface
             {
                 Side = iface.Side,
-                ConnectionCode = iface.ConnectionCode,
+                ConnectionCode = connectionCode,
             };
             ApplyValueMapping(ci.Properties, new GroupMapping { ValueToProperty = iface.ValueToProperty }, getVal);
             ApplyStaticProperties(ci.Properties, iface.StaticProperties);

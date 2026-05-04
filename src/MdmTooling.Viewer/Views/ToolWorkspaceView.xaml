@@ -24,17 +24,35 @@
                               SelectedItem="{Binding CamList.SelectedRow, Mode=TwoWay}"
                               AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="T"           Binding="{Binding CamTNo}"           Width="35"/>
-                            <DataGridTextColumn Header="ID"          Binding="{Binding CamOrderNo}"       Width="60"/>
-                            <DataGridTextColumn Header="Description" Binding="{Binding Description}"      Width="*"/>
-                            <DataGridTextColumn Header="STEP"        Binding="{Binding CoverageText}"     Width="55"/>
-                            <DataGridTextColumn Header="DXF"         Binding="{Binding DxfCoverageText}"  Width="55"/>
+                            <DataGridTextColumn Header="T"            Binding="{Binding CamTNo}"           Width="35"/>
+                            <DataGridTextColumn Header="ID"           Binding="{Binding CamOrderNo}"       Width="60"/>
+                            <DataGridTextColumn Header="Beschreibung" Binding="{Binding Description}"      Width="*"/>
+                            <DataGridTextColumn Header="STEP"         Binding="{Binding CoverageText}"     Width="55"/>
+                            <DataGridTextColumn Header="DXF"          Binding="{Binding DxfCoverageText}"  Width="55"/>
+                            <DataGridTextColumn Header="Mapping"      Binding="{Binding MappingDot}"       Width="40">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                        <Setter Property="FontSize" Value="14"/>
+                                        <Setter Property="Foreground" Value="#888"/>
+                                        <Setter Property="ToolTip" Value="{Binding MappingTooltip}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding MappingComplete}" Value="True">
+                                                <Setter Property="Foreground" Value="#21A06A"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding MappingComplete}" Value="False">
+                                                <Setter Property="Foreground" Value="#C0382B"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
 
                 <DockPanel Visibility="{Binding IsBrowserActive, Converter={StaticResource BoolToVis}}">
-                    <TextBlock DockPanel.Dock="Top" Text="ASSEMBLIES" Style="{StaticResource SectionHeader}"/>
+                    <TextBlock DockPanel.Dock="Top" Text="BAUGRUPPEN" Style="{StaticResource SectionHeader}"/>
                     <TextBox DockPanel.Dock="Top" Margin="0,0,0,6"
                              Text="{Binding List.SearchText, UpdateSourceTrigger=PropertyChanged}"
                              Padding="4,3"
@@ -44,10 +62,28 @@
                               SelectedItem="{Binding List.SelectedRow, Mode=TwoWay}"
                               AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*"/>
-                            <DataGridTextColumn Header="Group"       Binding="{Binding Group}"      Width="55"/>
-                            <DataGridTextColumn Header="STEP"        Binding="{Binding CoverageText}"    Width="55"/>
-                            <DataGridTextColumn Header="DXF"         Binding="{Binding DxfCoverageText}" Width="55"/>
+                            <DataGridTextColumn Header="Beschreibung" Binding="{Binding Description}" Width="*"/>
+                            <DataGridTextColumn Header="Gruppe"        Binding="{Binding Group}"      Width="55"/>
+                            <DataGridTextColumn Header="STEP"          Binding="{Binding CoverageText}"    Width="55"/>
+                            <DataGridTextColumn Header="DXF"           Binding="{Binding DxfCoverageText}" Width="55"/>
+                            <DataGridTextColumn Header="Mapping"       Binding="{Binding MappingDot}"      Width="40">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                        <Setter Property="FontSize" Value="14"/>
+                                        <Setter Property="Foreground" Value="#888"/>
+                                        <Setter Property="ToolTip" Value="{Binding MappingTooltip}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding MappingComplete}" Value="True">
+                                                <Setter Property="Foreground" Value="#21A06A"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding MappingComplete}" Value="False">
+                                                <Setter Property="Foreground" Value="#C0382B"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -87,24 +123,123 @@
                 <Border Grid.Column="0" Style="{StaticResource Card}">
                     <DockPanel LastChildFill="True">
                         <Border DockPanel.Dock="Top" Background="#F0F2F5" Padding="10,6" BorderBrush="#DDD" BorderThickness="0,0,0,1">
-                            <TextBlock Text="ASSEMBLY" Style="{StaticResource SectionHeader}" Margin="0"/>
+                            <TextBlock Text="BAUGRUPPE" Style="{StaticResource SectionHeader}" Margin="0"/>
                         </Border>
                         <Grid>
                             <h:HelixViewport3D x:Name="AsmViewport"
                                                b:HelixBindings.ItemsSource="{Binding Detail.SceneItems}"
+                                               b:HoverHighlightBehavior.IsEnabled="True"
+                                               b:HoverHighlightBehavior.ClickCommand="{Binding Detail.SelectChildByVisualCommand}"
+                                               b:HoverHighlightBehavior.HoverCommand="{Binding Detail.UpdateHoverByVisualCommand}"
                                                ShowCoordinateSystem="True"
                                                ZoomExtentsWhenLoaded="True"
                                                Orthographic="True"
                                                RotateAroundMouseDownPoint="True"
                                                ZoomAroundMouseDownPoint="True"
-                                               Background="{StaticResource ViewportGradient}"/>
+                                               Background="{StaticResource ViewportGradient}">
+                                <h:HelixViewport3D.ContextMenu>
+                                    <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                        <MenuItem Header="Oben"   Click="OnSetView_Click" Tag="top">
+                                            <MenuItem.Icon><Image Source="{StaticResource view-3d-top-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Vorne"  Click="OnSetView_Click" Tag="front">
+                                            <MenuItem.Icon><Image Source="{StaticResource view-3d-front-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Rechts" Click="OnSetView_Click" Tag="right">
+                                            <MenuItem.Icon><Image Source="{StaticResource view-3d-right-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Unten"  Click="OnSetView_Click" Tag="bottom">
+                                            <MenuItem.Icon><Image Source="{StaticResource view-3d-bottom-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Hinten" Click="OnSetView_Click" Tag="back">
+                                            <MenuItem.Icon><Image Source="{StaticResource view-3d-back-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Links"  Click="OnSetView_Click" Tag="left">
+                                            <MenuItem.Icon><Image Source="{StaticResource view-3d-left-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Iso"    Click="OnSetView_Click" Tag="iso">
+                                            <MenuItem.Icon><Image Source="{StaticResource mode-3d-isometric-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator/>
+                                        <MenuItem Header="Schnitt">
+                                            <MenuItem Header="Aus"     Click="OnSetSection_Click" Tag="none"/>
+                                            <Separator/>
+                                            <MenuItem Header="X-Ebene" Click="OnSetSection_Click" Tag="x"/>
+                                            <MenuItem Header="Y-Ebene" Click="OnSetSection_Click" Tag="y"/>
+                                            <MenuItem Header="Z-Ebene" Click="OnSetSection_Click" Tag="z"/>
+                                        </MenuItem>
+                                        <Separator/>
+                                        <MenuItem Header="Transparent" IsCheckable="True"
+                                                  IsChecked="{Binding Detail.IsTransparent}"/>
+                                        <MenuItem Header="Randkurven" IsCheckable="True"
+                                                  IsChecked="{Binding Detail.ShowEdges}"/>
+                                        <MenuItem Header="Nullpunkt-Kreuz" IsCheckable="True" InputGestureText="F9"
+                                                  IsChecked="{Binding Detail.ShowOrigin}"/>
+                                    </ContextMenu>
+                                </h:HelixViewport3D.ContextMenu>
+                            </h:HelixViewport3D>
+                            <!-- Hover-Karte: erscheint an Mausposition wenn der Cursor ueber
+                                 einer Komponente schwebt. Inhalt aus Detail.HoverInfo (Title +
+                                 Subtitle + gemappte Properties). IsOpen toggelt von false→true
+                                 bei jedem Component-Wechsel, damit das Popup sich an der neuen
+                                 Mausposition repositioniert. -->
+                            <Popup IsOpen="{Binding Detail.IsHoverInfoOpen, Mode=OneWay}"
+                                   Placement="Mouse"
+                                   AllowsTransparency="True"
+                                   HorizontalOffset="14" VerticalOffset="14">
+                                <Border Background="#FAFAFAFA" BorderBrush="#777" BorderThickness="1"
+                                        CornerRadius="3" Padding="10,8">
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="#444" BlurRadius="6" ShadowDepth="2" Opacity="0.4"/>
+                                    </Border.Effect>
+                                    <StackPanel MinWidth="220" MaxWidth="360">
+                                        <TextBlock Text="{Binding Detail.HoverInfo.Title}"
+                                                   FontWeight="SemiBold" FontSize="13"
+                                                   TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding Detail.HoverInfo.Subtitle}"
+                                                   Foreground="#888" FontSize="11"
+                                                   Margin="0,2,0,6"/>
+                                        <ItemsControl ItemsSource="{Binding Detail.HoverInfo.Properties}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,1">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="80"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="{Binding Code}"
+                                                                   Foreground="#444" FontWeight="SemiBold"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Value}"
+                                                                   Margin="8,0,0,0"/>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </Popup>
+                            <Border Background="#D0FFFFFF" BorderBrush="#777" BorderThickness="1" CornerRadius="3"
+                                    HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                                    Margin="0,0,0,16" Padding="10,4"
+                                    Visibility="{Binding Detail.IsSectionActive, Converter={StaticResource BoolToVis}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Schnitt" Margin="0,0,8,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                    <Slider Width="220" Minimum="0" Maximum="1"
+                                            Value="{Binding Detail.SectionPosition, Mode=TwoWay}"
+                                            VerticalAlignment="Center"
+                                            IsMoveToPointEnabled="True"/>
+                                    <CheckBox Content="Transparent" Margin="10,0,0,0" VerticalAlignment="Center"
+                                              ToolTip="Schnittflaeche halbtransparent — Schraffur bleibt als Markierung sichtbar"
+                                              IsChecked="{Binding Detail.SectionTransparent}"/>
+                                </StackPanel>
+                            </Border>
                             <StackPanel Orientation="Horizontal"
                                         HorizontalAlignment="Right" VerticalAlignment="Top"
                                         Margin="10">
                                 <Button Style="{StaticResource RoundOverlayButton}"
                                         b:HelixBindings.FitAllTarget="{Binding ElementName=AsmViewport}"
                                         Margin="0,0,8,0"
-                                        ToolTip="Auf gesamte Szene zoomen (Fit All)">
+                                        ToolTip="Auf gesamte Szene zoomen">
                                     <Path Stroke="#222" StrokeThickness="1.6"
                                           StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                           StrokeLineJoin="Round" Fill="Transparent"
@@ -112,8 +247,16 @@
                                           Data="M 0 5 L 0 0 L 5 0  M 11 0 L 16 0 L 16 5  M 16 11 L 16 16 L 11 16  M 5 16 L 0 16 L 0 11"/>
                                 </Button>
                                 <ToggleButton Style="{StaticResource RoundOverlayToggle}"
+                                              IsChecked="{Binding Detail.ShowOrigin}"
+                                              Margin="0,0,8,0"
+                                              ToolTip="Nullpunkt-Kreuz ein/aus (F9)">
+                                    <Path Stroke="#222" StrokeThickness="1.4"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                          Data="M 9 1 L 9 17  M 1 9 L 17 9  M 3 3 L 15 15  M 3 15 L 15 3"/>
+                                </ToggleButton>
+                                <ToggleButton Style="{StaticResource RoundOverlayToggle}"
                                               IsChecked="{Binding Detail.ShowDimension}"
-                                              ToolTip="Bemaßung ein/aus (Assembly)">
+                                              ToolTip="Bemaßung ein/aus (Baugruppe)">
                                     <Path Stroke="#222" StrokeThickness="1.5"
                                           StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                           Data="M 2 4 L 2 18  M 22 4 L 22 18  M 3 11 L 21 11  M 3 11 L 7 8  M 3 11 L 7 14  M 21 11 L 17 8  M 21 11 L 17 14"/>
@@ -129,24 +272,81 @@
                 <Border Grid.Column="2" Style="{StaticResource Card}">
                     <DockPanel LastChildFill="True">
                         <Border DockPanel.Dock="Top" Background="#F0F2F5" Padding="10,6" BorderBrush="#DDD" BorderThickness="0,0,0,1">
-                            <TextBlock Text="COMPONENT" Style="{StaticResource SectionHeader}" Margin="0"/>
+                            <TextBlock Text="BAUTEIL" Style="{StaticResource SectionHeader}" Margin="0"/>
                         </Border>
                         <Grid>
                             <h:HelixViewport3D x:Name="CompViewport"
                                                b:HelixBindings.ItemsSource="{Binding Component.SceneItems}"
+                                               b:HoverHighlightBehavior.IsEnabled="True"
                                                ShowCoordinateSystem="True"
                                                ZoomExtentsWhenLoaded="True"
                                                Orthographic="True"
                                                RotateAroundMouseDownPoint="True"
                                                ZoomAroundMouseDownPoint="True"
-                                               Background="{StaticResource ViewportGradient}"/>
+                                               Background="{StaticResource ViewportGradient}">
+                                <h:HelixViewport3D.ContextMenu>
+                                    <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                        <MenuItem Header="Oben"   Click="OnSetView_Click" Tag="top">
+                                            <MenuItem.Icon><Image Source="{StaticResource view-3d-top-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Vorne"  Click="OnSetView_Click" Tag="front">
+                                            <MenuItem.Icon><Image Source="{StaticResource view-3d-front-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Rechts" Click="OnSetView_Click" Tag="right">
+                                            <MenuItem.Icon><Image Source="{StaticResource view-3d-right-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Unten"  Click="OnSetView_Click" Tag="bottom">
+                                            <MenuItem.Icon><Image Source="{StaticResource view-3d-bottom-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Hinten" Click="OnSetView_Click" Tag="back">
+                                            <MenuItem.Icon><Image Source="{StaticResource view-3d-back-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Links"  Click="OnSetView_Click" Tag="left">
+                                            <MenuItem.Icon><Image Source="{StaticResource view-3d-left-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Iso"    Click="OnSetView_Click" Tag="iso">
+                                            <MenuItem.Icon><Image Source="{StaticResource mode-3d-isometric-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator/>
+                                        <MenuItem Header="Schnitt">
+                                            <MenuItem Header="Aus"     Click="OnSetSection_Click" Tag="none"/>
+                                            <Separator/>
+                                            <MenuItem Header="X-Ebene" Click="OnSetSection_Click" Tag="x"/>
+                                            <MenuItem Header="Y-Ebene" Click="OnSetSection_Click" Tag="y"/>
+                                            <MenuItem Header="Z-Ebene" Click="OnSetSection_Click" Tag="z"/>
+                                        </MenuItem>
+                                        <Separator/>
+                                        <MenuItem Header="Transparent" IsCheckable="True"
+                                                  IsChecked="{Binding Component.IsTransparent}"/>
+                                        <MenuItem Header="Randkurven" IsCheckable="True"
+                                                  IsChecked="{Binding Component.ShowEdges}"/>
+                                        <MenuItem Header="Nullpunkt-Kreuz" IsCheckable="True" InputGestureText="F9"
+                                                  IsChecked="{Binding Component.ShowOrigin}"/>
+                                    </ContextMenu>
+                                </h:HelixViewport3D.ContextMenu>
+                            </h:HelixViewport3D>
+                            <Border Background="#D0FFFFFF" BorderBrush="#777" BorderThickness="1" CornerRadius="3"
+                                    HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                                    Margin="0,0,0,16" Padding="10,4"
+                                    Visibility="{Binding Component.IsSectionActive, Converter={StaticResource BoolToVis}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Schnitt" Margin="0,0,8,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                    <Slider Width="220" Minimum="0" Maximum="1"
+                                            Value="{Binding Component.SectionPosition, Mode=TwoWay}"
+                                            VerticalAlignment="Center"
+                                            IsMoveToPointEnabled="True"/>
+                                    <CheckBox Content="Transparent" Margin="10,0,0,0" VerticalAlignment="Center"
+                                              ToolTip="Schnittflaeche halbtransparent — Schraffur bleibt als Markierung sichtbar"
+                                              IsChecked="{Binding Component.SectionTransparent}"/>
+                                </StackPanel>
+                            </Border>
                             <StackPanel Orientation="Horizontal"
                                         HorizontalAlignment="Right" VerticalAlignment="Top"
                                         Margin="10">
                                 <Button Style="{StaticResource RoundOverlayButton}"
                                         b:HelixBindings.FitAllTarget="{Binding ElementName=CompViewport}"
                                         Margin="0,0,8,0"
-                                        ToolTip="Auf gesamte Szene zoomen (Fit All)">
+                                        ToolTip="Auf gesamte Szene zoomen">
                                     <Path Stroke="#222" StrokeThickness="1.6"
                                           StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                           StrokeLineJoin="Round" Fill="Transparent"
@@ -207,8 +407,16 @@
                                     </Border>
                                 </Popup>
                                 <ToggleButton Style="{StaticResource RoundOverlayToggle}"
+                                              IsChecked="{Binding Component.ShowOrigin}"
+                                              Margin="0,0,8,0"
+                                              ToolTip="Nullpunkt-Kreuz ein/aus (F9)">
+                                    <Path Stroke="#222" StrokeThickness="1.4"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                          Data="M 9 1 L 9 17  M 1 9 L 17 9  M 3 3 L 15 15  M 3 15 L 15 3"/>
+                                </ToggleButton>
+                                <ToggleButton Style="{StaticResource RoundOverlayToggle}"
                                               IsChecked="{Binding Component.ShowDimension}"
-                                              ToolTip="Bemaßung ein/aus (Component)">
+                                              ToolTip="Bemaßung ein/aus (Bauteil)">
                                     <Path Stroke="#222" StrokeThickness="1.5"
                                           StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                           Data="M 2 4 L 2 18  M 22 4 L 22 18  M 3 11 L 21 11  M 3 11 L 7 8  M 3 11 L 7 14  M 21 11 L 17 8  M 21 11 L 17 14"/>
@@ -224,20 +432,20 @@
             <Border Grid.Row="3" Style="{StaticResource Card}" Padding="0">
                 <DockPanel>
                     <Border DockPanel.Dock="Top" Background="#F0F2F5" Padding="10,6" BorderBrush="#DDD" BorderThickness="0,0,0,1">
-                        <TextBlock Text="CHILDREN  (eine Zeile selektieren → Component-Viewer rechts)"
+                        <TextBlock Text="BAUTEILE  (eine Zeile selektieren → Bauteil-Viewer rechts)"
                                    Style="{StaticResource SectionHeader}" Margin="0"/>
                     </Border>
                     <DataGrid ItemsSource="{Binding Detail.Children}"
                               SelectedItem="{Binding Detail.SelectedChild, Mode=TwoWay}"
                               AutoGenerateColumns="False" SelectionMode="Single">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Pos"        Binding="{Binding PosIndex}"      IsReadOnly="True" Width="40"/>
-                            <DataGridTextColumn Header="Component"  Binding="{Binding CompId}"        IsReadOnly="True" Width="150"/>
-                            <DataGridTextColumn Header="Copy"       Binding="{Binding Copy}"          IsReadOnly="True" Width="45"/>
-                            <DataGridTextColumn Header="Source"     Binding="{Binding SourceIndicator}" IsReadOnly="True" Width="70"/>
-                            <DataGridTextColumn Header="Group"      Binding="{Binding GroupNo}"       IsReadOnly="True" Width="50"/>
-                            <DataGridTextColumn Header="Sub"        Binding="{Binding SubGroup}"      IsReadOnly="True" Width="50"/>
-                            <DataGridTextColumn Header="Description" Binding="{Binding Description}"  IsReadOnly="True" Width="*"/>
+                            <DataGridTextColumn Header="Pos"          Binding="{Binding PosIndex}"      IsReadOnly="True" Width="40"/>
+                            <DataGridTextColumn Header="Bauteil"      Binding="{Binding CompId}"        IsReadOnly="True" Width="150"/>
+                            <DataGridTextColumn Header="Kopie"        Binding="{Binding Copy}"          IsReadOnly="True" Width="45"/>
+                            <DataGridTextColumn Header="Quelle"       Binding="{Binding SourceIndicator}" IsReadOnly="True" Width="70"/>
+                            <DataGridTextColumn Header="Gruppe"       Binding="{Binding GroupNo}"       IsReadOnly="True" Width="50"/>
+                            <DataGridTextColumn Header="Untergr."     Binding="{Binding SubGroup}"      IsReadOnly="True" Width="50"/>
+                            <DataGridTextColumn Header="Beschreibung" Binding="{Binding Description}"   IsReadOnly="True" Width="*"/>
                             <DataGridTextColumn Header="X"    Binding="{Binding TranslateX, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Width="65"/>
                             <DataGridTextColumn Header="Y"    Binding="{Binding TranslateY, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Width="65"/>
                             <DataGridTextColumn Header="Z"    Binding="{Binding TranslateZ, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Width="65"/>

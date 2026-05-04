@@ -11,6 +11,7 @@ public class MdmDbContext : DbContext
     public DbSet<ToolGroup> ToolGroups => Set<ToolGroup>();
     public DbSet<ToolMountInsert> ToolMountInserts => Set<ToolMountInsert>();
     public DbSet<ToolNcList> ToolNcLists => Set<ToolNcList>();
+    public DbSet<ToolVendor> ToolVendors => Set<ToolVendor>();
 
     public MdmDbContext(DbContextOptions<MdmDbContext> options) : base(options) { }
 

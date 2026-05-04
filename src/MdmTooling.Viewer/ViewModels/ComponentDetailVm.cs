@@ -25,9 +25,18 @@ public partial class ComponentDetailVm : ObservableObject
     [ObservableProperty] private bool showDimension = true;
     [ObservableProperty] private bool showDxf = true;
     [ObservableProperty] private bool show3D = true;
-    [ObservableProperty] private bool showOrigin;
+    [ObservableProperty] private bool showOrigin = true;
+    [ObservableProperty] private bool isTransparent;
+    [ObservableProperty] private bool showEdges = true;
+    [ObservableProperty] private SectionMode sectionMode;
+    [ObservableProperty] private double sectionPosition = 0.5;
+    [ObservableProperty] private bool sectionTransparent;
     [ObservableProperty] private bool hasContent;
     [ObservableProperty] private bool hasDxf;
+
+    public bool IsSectionActive => SectionMode != SectionMode.None;
+
+    private readonly SceneVisualState _visualState = new();
 
     private string? _dxfPath;
     private DxfData? _dxfData;
@@ -43,7 +52,7 @@ public partial class ComponentDetailVm : ObservableObject
     private double _elMaxValue;       // Einspannlänge max (ELMAX) — Spannzange
     private double _elMinValue;       // Einspannlänge min (ELMIN) — Spannzange
     private double _compTotalLen;
-    private double _lfValue;          // Nominallänge (LF aus Component-Mapping)
+    private double _lfValue;          // Nominallänge (LF) — nur fuer adaptive_items
     private double _helixValue;       // Spiralwinkel (HELIX)
     private double _dcValue;          // Hauptdurchmesser (DC)
     private double _dcPilotValue;     // Pilotdurchmesser (DCBN) — separat sichtbar
@@ -57,6 +66,10 @@ public partial class ComponentDetailVm : ObservableObject
     private double _kaprValue;        // KAPR = Anstellwinkel (Eckmesserkopf etc.)
     private double _zpscValue;        // ZPSC = Z-Pos. Schraube
     private double _zefpValue;        // ZEFP = Zähnezahl (informativ)
+    private double _reValue;          // RE = Eckenradius (positiv-Zweig von Val7 conditional)
+    private double _chwValue;         // CHW = Fasen-Breite (negativ-Zweig von Val7 conditional)
+    private string? _gtcClassId;      // Aktuelle gtc_generic_class_id — fuer MC-konsistente Beschriftung
+    private bool _isToolItem;         // tool_type == "tool_item" — unterdrueckt Schaft-Bemaßung bei Haltern
     private double _bboxMinX, _bboxMaxX;
     private double _radialExtent;
     private ModelVisual3D? _dimensionVisual;
@@ -73,6 +86,7 @@ public partial class ComponentDetailVm : ObservableObject
         _dxfVisual = null;
         _dxfData = null;
         _originVisual = null;
+        _visualState.Reset();
         // Bestehende Layer-Toggles abmelden, sonst feuert IsVisible-PropChanged in den
         // alten Einträgen weiter und ruft UpdateDxfVisual mit veralteten Daten auf.
         foreach (var lt in DxfLayers) lt.PropertyChanged -= OnLayerToggleChanged;
@@ -84,6 +98,9 @@ public partial class ComponentDetailVm : ObservableObject
         _dcValue = _dcPilotValue = _dcMinValue = _dcMaxValue = _bdValue = _dcxValue = _dmmValue = 0;
         _sigValue = _sig2Value = _helixValue = 0;
         _kaprValue = _zpscValue = _zefpValue = 0;
+        _reValue = _chwValue = 0;
+        _gtcClassId = null;
+        _isToolItem = false;
         _bboxMinX = _bboxMaxX = _radialExtent = 0;
 
         if (child is null)
@@ -146,6 +163,9 @@ public partial class ComponentDetailVm : ObservableObject
                 if (mapping.Groups.TryGetValue(compKey, out var compGm))
                 {
                     var vals = ExtractComponentVals(comp);
+                    _gtcClassId = compGm.GtcGenericClassId;
+                    _isToolItem = string.Equals(compGm.ToolType, "tool_item",
+                                      StringComparison.OrdinalIgnoreCase);
                     _cuttingLen   = ResolveByPropertyName(compGm, vals, "LU")   ?? 0;
                     _stage1Len    = ResolveByPropertyName(compGm, vals, "LU2")  ?? 0;
                     // GTC-Standard: APMX = Max. Schnitttiefe (Bohrer/Fräser).
@@ -155,7 +175,14 @@ public partial class ComponentDetailVm : ObservableObject
                     _elMaxValue   = ResolveByPropertyName(compGm, vals, "ELMAX") ?? 0;
                     _elMinValue   = ResolveByPropertyName(compGm, vals, "ELMIN") ?? 0;
                     _compTotalLen = ResolveByPropertyName(compGm, vals, "OAL")   ?? 0;
-                    _lfValue      = ResolveByPropertyName(compGm, vals, "LF")  ?? 0;
+                    // Nominallänge LF — nur fuer adaptive_items (Halter / Adapter)
+                    // anzeigen. Bei tool_items (Schneiden) hat LF teils fragwuer-
+                    // dige Werte (z.B. P8207503: Val9=6) und ueberschneidet sich
+                    // semantisch mit OAL — deshalb dort unterdruecken.
+                    _lfValue      = string.Equals(compGm.ToolType, "adaptive_item",
+                                          StringComparison.OrdinalIgnoreCase)
+                                    ? ResolveByPropertyName(compGm, vals, "LF") ?? 0
+                                    : 0;
                     _dcValue      = ResolveByPropertyName(compGm, vals, "DC")  ?? 0;
                     _dcPilotValue = ResolveByPropertyName(compGm, vals, "DCBN") ?? 0;
                     _dcMinValue   = _dcPilotValue > 0 ? _dcPilotValue
@@ -170,19 +197,58 @@ public partial class ComponentDetailVm : ObservableObject
                                   ?? ResolveByPropertyName(compGm, vals, "KAPR") ?? 0;
                     _zpscValue    = ResolveByPropertyName(compGm, vals, "ZPSC") ?? 0;
                     _zefpValue    = ResolveByPropertyName(compGm, vals, "ZEFP") ?? 0;
-                    _dmmValue     = ResolveByPropertyName(compGm, vals, "DMM") ?? 0;
+                    // Schaft-Durchmesser nur fuer tool_items (Cutter/Drills/Taps),
+                    // NICHT fuer adaptive_items (Halter/Adapter) — sonst wuerde
+                    // bei einem HSK-A63-Halter dessen DCON=63 als "Schaft 63 mm"
+                    // fehlbeschriftet, weil Halter ein machine-Connection-DCON
+                    // tragen ohne selbst einen Werkzeug-Schaft zu haben.
+                    // Bei tool_items: bevorzugt machine-side DCON, Fallback DMM.
+                    _dmmValue     = _isToolItem
+                                    ? (ResolveConnectionPropertyValue(compGm, vals, "machine", "DCON")
+                                       ?? ResolveByPropertyName(compGm, vals, "DMM") ?? 0)
+                                    : 0;
                     _sigValue     = ResolveByPropertyName(compGm, vals, "SIG")   ?? 0;
                     _sig2Value    = ResolveByPropertyName(compGm, vals, "SIG2")  ?? 0;
                     // GTC-Standard: FHA = Drallwinkel/Helix angle. Fallback "HELIX" für Legacy.
                     _helixValue   = ResolveByPropertyName(compGm, vals, "FHA")
                                   ?? ResolveByPropertyName(compGm, vals, "HELIX") ?? 0;
+                    // Eckenradius (RE) / Fase (CHW) sind ein vorzeichen-abhaengiges
+                    // Pair auf demselben Val-Slot (typisch Val7 fuer Schaftfraeser /
+                    // Eckradiusfraeser): Val7>0 → RE, Val7<0 → CHW (immer als
+                    // positiver Betrag emittiert). Genau einer von beiden ist >0.
+                    var cond = ResolveConditionalValue(compGm, vals);
+                    if (cond is { } c)
+                    {
+                        if (string.Equals(c.Code, "RE", StringComparison.OrdinalIgnoreCase))
+                            _reValue = c.Value;
+                        else if (string.Equals(c.Code, "CHW", StringComparison.OrdinalIgnoreCase))
+                            _chwValue = c.Value;
+                    }
                 }
             }
+
+            // Schaft-Ø Mesh-Fallback: wenn weder DMM (value_to_property) noch
+            // DCON (machine-Connection-Interface) gepflegt sind, geometrisch
+            // aus dem Mesh ableiten — max. radiale Ausdehnung sqrt(y²+z²) der
+            // Vertices im linken X-Slice (Schaft-Ende bei MinX). Greift fuer
+            // Drills wo Val10 in der DB leer ist. Nur fuer tool_items —
+            // Halter haben keinen Schaft im Werkzeug-Sinn.
+            if (_isToolItem && _dmmValue <= 0)
+                _dmmValue = DeriveShankDiameter(doc);
 
             UpdateDimensionVisual();
             UpdateDxfVisual();
 
             SceneItems.Add(LightingHelper.CreateCadLightRig());
+
+            // Sticky-Preferences (Transparenz / Randkurven / Schnitt / Nullpunkt)
+            // auf die frisch gebaute Szene re-applyen — sonst geht z.B. das
+            // Nullpunkt-Kreuz beim Item-Wechsel verloren.
+            if (IsTransparent) _visualState.ApplyTransparency(SceneItems, true);
+            if (!ShowEdges) _visualState.ApplyEdgeVisibility(SceneItems, false);
+            if (SectionMode != SectionMode.None) ReapplySection();
+            UpdateOriginVisual();
+
             HasContent = true;
         }
         catch
@@ -195,6 +261,20 @@ public partial class ComponentDetailVm : ObservableObject
     partial void OnShowDimensionChanged(bool value) => UpdateDimensionVisual();
     partial void OnShowDxfChanged(bool value) => UpdateDxfVisual();
     partial void OnShowOriginChanged(bool value) => UpdateOriginVisual();
+    partial void OnIsTransparentChanged(bool value) => _visualState.ApplyTransparency(SceneItems, value);
+    partial void OnShowEdgesChanged(bool value) => _visualState.ApplyEdgeVisibility(SceneItems, value);
+
+    partial void OnSectionModeChanged(SectionMode value)
+    {
+        OnPropertyChanged(nameof(IsSectionActive));
+        ReapplySection();
+    }
+
+    partial void OnSectionPositionChanged(double value) => ReapplySection();
+    partial void OnSectionTransparentChanged(bool value) => ReapplySection();
+
+    private void ReapplySection() =>
+        _visualState.ApplySection(SceneItems, SectionMode, SectionPosition, SectionTransparent);
 
     partial void OnShow3DChanged(bool value)
     {
@@ -251,26 +331,32 @@ public partial class ComponentDetailVm : ObservableObject
         double arrowDiam = Math.Max(0.5, arrowLen * 0.35);
 
         // ─── Axiale Maße sammeln, nach Länge sortieren (längstes außen) ───
+        // Beschriftung folgt ISO-13399 / PLIB-Property-Codes — kompakt und
+        // tool-typ-unabhaengig. LU bleibt LU egal ob Bohrer oder Fraeser;
+        // die fruehere MC-aligned doppelte Beschriftungs-Konvention
+        // (LU↔APMX getauscht je nach gtc_generic_class_id) ist hier nicht
+        // mehr noetig, weil der Code direkt das Property identifiziert.
         var axials = new List<(double XStart, double XEnd, string Label, double Length)>();
         if (_compTotalLen > 0)
-            axials.Add((_bboxMinX, _bboxMinX + _compTotalLen, $"Gesamtlänge {_compTotalLen:F2} mm", _compTotalLen));
-        // Nominallänge nur anzeigen wenn sie sich VON der Gesamtlänge unterscheidet
-        // (bei Bauteilen wie Taps ist LF == OAL — kein zweiter redundanter Bemaßungs-Pfeil).
+            axials.Add((_bboxMinX, _bboxMinX + _compTotalLen, $"OAL  {_compTotalLen:F2} mm", _compTotalLen));
+        // LF — Nominallänge bei adaptive_item-Komponenten (Halter / Adapter),
+        // ab Bbox-Origin nach +X gemessen (= Gauge-Line bis Front-Face). Nur
+        // wenn != OAL, sonst doppelte Bemaßung.
         if (_lfValue > 0 && Math.Abs(_lfValue - _compTotalLen) > 0.01)
-            axials.Add((0, _lfValue, $"Nominallänge {_lfValue:F2} mm", _lfValue));
+            axials.Add((0, _lfValue, $"LF  {_lfValue:F2} mm", _lfValue));
         if (_cuttingLen > 0)
-            axials.Add((_bboxMaxX - _cuttingLen, _bboxMaxX, $"Schneidenlänge {_cuttingLen:F2} mm", _cuttingLen));
+            axials.Add((_bboxMaxX - _cuttingLen, _bboxMaxX, $"LU  {_cuttingLen:F2} mm", _cuttingLen));
         if (_stage1Len > 0)
-            axials.Add((_bboxMaxX - _stage1Len, _bboxMaxX, $"Länge erste Stufe {_stage1Len:F2} mm", _stage1Len));
+            axials.Add((_bboxMaxX - _stage1Len, _bboxMaxX, $"LU2  {_stage1Len:F2} mm", _stage1Len));
         if (_lmaxValue > 0)
-            axials.Add((_bboxMaxX - _lmaxValue, _bboxMaxX, $"Max. Tiefe {_lmaxValue:F2} mm", _lmaxValue));
+            axials.Add((_bboxMaxX - _lmaxValue, _bboxMaxX, $"APMX  {_lmaxValue:F2} mm", _lmaxValue));
         if (_elMaxValue > 0)
-            axials.Add((_bboxMaxX - _elMaxValue, _bboxMaxX, $"Einspannlänge max {_elMaxValue:F2} mm", _elMaxValue));
+            axials.Add((_bboxMaxX - _elMaxValue, _bboxMaxX, $"ELMAX  {_elMaxValue:F2} mm", _elMaxValue));
         if (_elMinValue > 0)
-            axials.Add((_bboxMaxX - _elMinValue, _bboxMaxX, $"Einspannlänge min {_elMinValue:F2} mm", _elMinValue));
-        // Z-Pos. Schraube — vom Bauteil-Origin in +X gemessen.
+            axials.Add((_bboxMaxX - _elMinValue, _bboxMaxX, $"ELMIN  {_elMinValue:F2} mm", _elMinValue));
+        // ZPSC — Z-Pos. Schraube, vom Bauteil-Origin in +X gemessen.
         if (_zpscValue > 0)
-            axials.Add((_bboxMinX, _bboxMinX + _zpscValue, $"Z-Pos. Schraube {_zpscValue:F2} mm", _zpscValue));
+            axials.Add((_bboxMinX, _bboxMinX + _zpscValue, $"ZPSC  {_zpscValue:F2} mm", _zpscValue));
         // Längstes zuerst in der Liste — bekommt aber den HÖCHSTEN Z (außen).
         axials.Sort((a, b) => b.Length.CompareTo(a.Length));
 
@@ -285,42 +371,46 @@ public partial class ComponentDetailVm : ObservableObject
         }
 
         // ─── Durchmesser-Maße sammeln, nach Wert sortieren, in X gestaffelt ───
+        // DC bleibt das pure "Ø<wert>" — Hauptdurchmesser ist in CAD-
+        // Zeichnungen Default; alle weiteren Durchmesser bekommen ihren
+        // ISO-Code als Prefix damit klar ist welcher Wert gemeint ist.
         var dias = new List<(double Dia, string Label)>();
         if (_dcValue > 0)
         {
             dias.Add((_dcValue, $"Ø{_dcValue:F2} mm"));
             if (_dcPilotValue > 0 && Math.Abs(_dcPilotValue - _dcValue) > 1e-3)
-                dias.Add((_dcPilotValue, $"Ø{_dcPilotValue:F2} mm (Pilot)"));
+                dias.Add((_dcPilotValue, $"DCBN  Ø{_dcPilotValue:F2} mm"));
         }
         else if (_dcMinValue > 0 && _dcMaxValue > _dcMinValue + 1e-3)
         {
             // Bohrfutter / ER-Spannzangenfutter mit echtem Bereich.
-            dias.Add((_dcMaxValue, $"Ø{_dcMinValue:F2} – {_dcMaxValue:F2} mm"));
+            dias.Add((_dcMaxValue, $"DCON  Ø{_dcMinValue:F2}–{_dcMaxValue:F2} mm"));
         }
         else if (_dcMaxValue > 0)
         {
             // Min == Max (z.B. PG-Spannzange, fester Spann-Ø) → einzelner Wert.
-            dias.Add((_dcMaxValue, $"Ø{_dcMaxValue:F2} mm"));
+            dias.Add((_dcMaxValue, $"DCON  Ø{_dcMaxValue:F2} mm"));
         }
         else if (_dcMinValue > 0)
         {
-            dias.Add((_dcMinValue, $"Ø{_dcMinValue:F2} mm"));
+            dias.Add((_dcMinValue, $"DCON  Ø{_dcMinValue:F2} mm"));
         }
 
-        // Außendurchmesser BD (Spannzange-Body, Halter-Body etc.) — separat mit Suffix.
+        // BD (Spannzange-Body, Halter-Body etc.) — Aussendurchmesser.
         if (_bdValue > 0)
-            dias.Add((_bdValue, $"Ø{_bdValue:F2} mm (Außen)"));
-        // DCX = explizit anderer Aussendurchmesser (Eckmesserkopf, Sonderfall ≠ DC).
+            dias.Add((_bdValue, $"BD  Ø{_bdValue:F2} mm"));
+        // DCX = expliziter zweiter Aussendurchmesser (Eckmesserkopf, ≠ DC).
         if (_dcxValue > 0 && Math.Abs(_dcxValue - _dcValue) > 1e-3)
-            dias.Add((_dcxValue, $"Ø{_dcxValue:F2} mm (Außen)"));
+            dias.Add((_dcxValue, $"DCX  Ø{_dcxValue:F2} mm"));
 
-        // Schaftdurchmesser DMM (Bohrer / Fräser) — separat AM SCHAFT-ENDE links rendern,
-        // damit es nicht mit den Schneid-Durchmessern auf der rechten Seite kollidiert.
+        // DMM — Schaftdurchmesser (Bohrer / Fräser), separat AM SCHAFT-ENDE
+        // links gerendert damit es nicht mit den Schneid-Durchmessern auf
+        // der rechten Seite kollidiert.
         if (_dmmValue > 0)
         {
             double xShank = _bboxMinX - arrowLen * 2;
             Visual3DHelpers.AddDiameterDim(root, xShank, _dmmValue,
-                $"Ø{_dmmValue:F2} mm (Schaft)", arrowLen, arrowDiam);
+                $"DMM  Ø{_dmmValue:F2} mm", arrowLen, arrowDiam);
         }
         // Kleinster zuerst → links neben dem Werkzeug, größerer weiter außen rechts.
         dias.Sort((a, b) => a.Dia.CompareTo(b.Dia));
@@ -334,12 +424,17 @@ public partial class ComponentDetailVm : ObservableObject
         }
 
         // ─── Winkel-Annotationen UNTER dem Werkzeug (negative Z), gestapelt ───
+        // Eckenradius (RE) und Fase (CHW) sind technisch Längen, werden aber im
+        // selben Annotation-Stack als reine Text-Label gerendert (zu klein für
+        // sinnvolle Pfeil-Bemaßung am Schneideneck).
         var angles = new List<(double Value, string Label)>();
-        if (_sigValue > 0)   angles.Add((_sigValue,   $"Spitzenwinkel {_sigValue:F0}°"));
-        if (_sig2Value > 0)  angles.Add((_sig2Value,  $"Sekundärwinkel {_sig2Value:F0}°"));
-        if (_helixValue > 0) angles.Add((_helixValue, $"Spiralwinkel {_helixValue:F0}°"));
-        if (_kaprValue > 0)  angles.Add((_kaprValue,  $"Anstellwinkel {_kaprValue:F0}°"));
-        if (_zefpValue > 0)  angles.Add((_zefpValue,  $"Zähnezahl {_zefpValue:F0}"));
+        if (_sigValue > 0)   angles.Add((_sigValue,   $"SIG  {_sigValue:F0}°"));
+        if (_sig2Value > 0)  angles.Add((_sig2Value,  $"SIG2  {_sig2Value:F0}°"));
+        if (_helixValue > 0) angles.Add((_helixValue, $"FHA  {_helixValue:F0}°"));
+        if (_kaprValue > 0)  angles.Add((_kaprValue,  $"KAPR  {_kaprValue:F0}°"));
+        if (_reValue > 0)    angles.Add((_reValue,    $"RE  {_reValue:F2} mm"));
+        if (_chwValue > 0)   angles.Add((_chwValue,   $"CHW  {_chwValue:F2} mm"));
+        if (_zefpValue > 0)  angles.Add((_zefpValue,  $"ZEFP  {_zefpValue:F0}"));
         angles.Sort((a, b) => b.Value.CompareTo(a.Value));
         for (int i = 0; i < angles.Count; i++)
             AddAngleLabel(root, _bboxMaxX, -(_radialExtent + 8 + i * 12), angles[i].Label);
@@ -350,13 +445,16 @@ public partial class ComponentDetailVm : ObservableObject
 
     private static void AddAngleLabel(ModelVisual3D root, double x, double z, string text)
     {
+        // Bemassungs-Plane = XY-Welt-Ebene (Z=0). Der historische "z"-Parameter
+        // bezeichnet den senkrechten Offset zur Werkzeug-Achse — landet auf
+        // der Y-Komponente in der neuen Display-Ebene.
         root.Children.Add(new BillboardTextVisual3D
         {
-            Position = new Point3D(x, 0, z),
+            Position = new Point3D(x, z, 0),
             Text = text,
             Foreground = System.Windows.Media.Brushes.Black,
-            FontSize = 14,
-            FontWeight = System.Windows.FontWeights.SemiBold,
+            FontSize = 13,
+            FontWeight = System.Windows.FontWeights.Normal,
         });
     }
 
@@ -399,6 +497,88 @@ public partial class ComponentDetailVm : ObservableObject
         {
             if (string.Equals(scoped.Code, propName, StringComparison.OrdinalIgnoreCase))
                 return ResolveValSlot(slot, vals);
+        }
+        return null;
+    }
+
+    /// Misst den Schaft-Ø geometrisch aus dem Mesh als 2 × max. radiale
+    /// Ausdehnung sqrt(y²+z²) der Vertices im linken X-Slice (= Schaft-Ende
+    /// bei MinX, weil MDM-Konvention Tip→MaxX, Maschine→MinX). Slice-Breite
+    /// = min(10% der X-Länge, 5 mm) — schmal genug damit der Cutter-Body
+    /// nicht miterfasst wird, aber breit genug um genug Vertices auf der
+    /// Schaft-Mantelfläche zu haben. Wird als Fallback genutzt wenn weder
+    /// DMM noch DCON im Mapping gepflegt sind.
+    /// Internal damit AssemblyDetailVm dieselbe Logik vor dem GTC-Export
+    /// wiederverwenden kann (siehe PatchMissingShankDiameters).
+    internal static double DeriveShankDiameter(MdmTooling.Core.Models.MdmPrtDocument doc)
+    {
+        var bb = doc.BoundingBox;
+        double xLen = bb.MaxX - bb.MinX;
+        if (xLen <= 0) return 0;
+        double sliceEnd = bb.MinX + Math.Min(xLen * 0.1, 5.0);
+
+        double maxRSqr = 0;
+        void Sample(MdmTooling.Core.Models.MeshData? m)
+        {
+            if (m is null) return;
+            var pos = m.Positions;
+            for (int i = 0; i + 2 < pos.Length; i += 3)
+            {
+                double x = pos[i];
+                if (x > sliceEnd) continue;
+                double y = pos[i + 1];
+                double z = pos[i + 2];
+                double r2 = y * y + z * z;
+                if (r2 > maxRSqr) maxRSqr = r2;
+            }
+        }
+
+        if (doc.Bodies != null && doc.Bodies.Count > 0)
+            foreach (var body in doc.Bodies) Sample(body.Mesh);
+        else
+            Sample(doc.Mesh);
+
+        return Math.Sqrt(maxRSqr) * 2.0;
+    }
+
+    /// Liest den vorzeichen-abhaengig zugeordneten Property-Wert aus
+    /// `conditional_value_to_property` — typisch fuer Val7 bei Fraesern
+    /// (Val7>0 → RE/Eckenradius, Val7<0 → CHW/Fase). Liefert (Code, |Wert|)
+    /// fuer den ersten matchenden Slot, oder null wenn nichts greift.
+    private static (string Code, double Value)? ResolveConditionalValue(
+        GroupMapping gm, IReadOnlyList<float?> vals)
+    {
+        if (gm.ConditionalValueToProperty == null) return null;
+        foreach (var (slot, cond) in gm.ConditionalValueToProperty)
+        {
+            var v = ResolveValSlot(slot, vals);
+            if (v is null || v == 0) continue;
+            var code = v > 0 ? cond.Positive : cond.Negative;
+            if (string.IsNullOrEmpty(code)) continue;
+            return (code!, Math.Abs(v.Value));
+        }
+        return null;
+    }
+
+    /// Liest einen Property-Wert aus einem connection_interface mit gegebener Seite
+    /// ("machine" oder "workpiece"). Fuer 101:0 z.B. liefert das Val1=DCON aus dem
+    /// machine-Interface — der Schaft-Ø, der in das ER-Spannfutter geht.
+    private static double? ResolveConnectionPropertyValue(
+        GroupMapping gm, IReadOnlyList<float?> vals, string side, string propName)
+    {
+        if (gm.ConnectionInterfaces == null) return null;
+        foreach (var iface in gm.ConnectionInterfaces)
+        {
+            if (!string.Equals(iface.Side, side, StringComparison.OrdinalIgnoreCase)) continue;
+            foreach (var kv in iface.ValueToProperty)
+            {
+                foreach (var code in kv.Value.Split(';',
+                             StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    if (string.Equals(code, propName, StringComparison.OrdinalIgnoreCase))
+                        return ResolveValSlot(kv.Key, vals);
+                }
+            }
         }
         return null;
     }

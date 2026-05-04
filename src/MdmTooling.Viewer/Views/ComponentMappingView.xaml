@@ -32,22 +32,22 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
-                <TextBlock Text="GTC class id:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBlock Text="GTC-Klassen-ID:" VerticalAlignment="Center" Margin="0,0,6,0"/>
                 <TextBox Text="{Binding Mapping.GtcGenericClassId, UpdateSourceTrigger=PropertyChanged}" Width="180" Margin="0,0,16,0"/>
-                <TextBlock Text="tool_type:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBlock Text="Werkzeug-Typ:" VerticalAlignment="Center" Margin="0,0,6,0"/>
                 <ComboBox SelectedItem="{Binding Mapping.ToolType}" Width="140">
                     <sys:String>tool_item</sys:String>
                     <sys:String>adaptive_item</sys:String>
                     <sys:String>assembly</sys:String>
                 </ComboBox>
             </StackPanel>
-            <TextBlock Grid.Row="1" Text="Map Val1..Val25 → ISO-13399 / PLIB property (ToolComp.Val*):" Margin="0,0,0,6"/>
+            <TextBlock Grid.Row="1" Text="Val1..Val25 → ISO-13399 / PLIB-Property zuordnen (ToolComp.Val*):" Margin="0,0,0,6"/>
             <DataGrid Grid.Row="2"
                       ItemsSource="{Binding Mapping.Rows}"
                       AutoGenerateColumns="False">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Slot" Binding="{Binding ValName}" IsReadOnly="True" Width="80"/>
-                    <DataGridTemplateColumn Header="GTC code" Width="*">
+                    <DataGridTemplateColumn Header="GTC-Code" Width="*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <ComboBox ItemsSource="{Binding DataContext.Mapping.KnownProperties, RelativeSource={RelativeSource AncestorType=Window}}"

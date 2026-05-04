@@ -96,6 +96,31 @@ public class GroupMapping
     /// für die Stückliste/3D-Visualisierung gebraucht werden, aber NICHT als
     /// eigenständige GTC-Items emittiert werden sollen — analog zu Sandvik.
     [JsonPropertyName("include_in_catalog")] public bool IncludeInCatalog { get; set; } = true;
+
+    /// ClampMe-basierte Overrides — innerhalb derselben (Group:Sub) gibt es
+    /// Tool-Varianten, die mechanisch unterschiedliche Connection-Schnittstellen
+    /// haben (z.B. 130:2 enthält Multifunktionsfräser MIT Face-Mill-Arbor
+    /// (ClampMe=ZYLB22) UND Eckmesserkopf-Einschraubfräser (ClampMe=M12).
+    /// Beide unterscheiden sich nicht durch Group/Sub, sondern durch
+    /// `ToolComps.ClampMe`. Hier kann pro ClampMe-Wert ein Override-Block
+    /// stehen, der gtc_vendor_class_id und/oder den machine-Connection-Code
+    /// auf den realen Wert anpasst. Skip wenn ClampMe leer oder kein Match.
+    [JsonPropertyName("clamp_me_overrides")]
+    public Dictionary<string, ClampMeOverride>? ClampMeOverrides { get; set; }
+}
+
+/// Tool-Varianten innerhalb derselben Group:Sub, unterschieden via
+/// <c>ToolComps.ClampMe</c>. Greift in <c>CatalogBuilder</c> nach den
+/// Default-Werten aus <c>GroupMapping</c>.
+public class ClampMeOverride
+{
+    /// Override für gtc_vendor_class_id (z.B. "MILSQI_MZYL10" statt "MILSQI_MFDA22").
+    [JsonPropertyName("gtc_vendor_class_id")]
+    public string? GtcVendorClassId { get; set; }
+
+    /// Override für den machine-Connection-Code (z.B. "ZYL-10" statt "FDA22").
+    [JsonPropertyName("machine_connection_code")]
+    public string? MachineConnectionCode { get; set; }
 }
 
 public class ConnectionInterfaceTemplate

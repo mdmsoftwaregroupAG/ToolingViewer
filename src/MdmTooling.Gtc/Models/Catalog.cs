@@ -41,6 +41,9 @@ public class Product
     [JsonPropertyName("product_id")]           public string ProductId { get; set; } = "";
     [JsonPropertyName("order_code")]           public string? OrderCode { get; set; }
     [JsonPropertyName("designation")]          public string? Designation { get; set; }
+    /// Hersteller-Name pro Produkt (entspricht Sandvik p21 ORGANIZATION mit
+    /// Rolle „id owner"). Wird aus ToolVendor.VendorName via Manuf_Code aufgeloest.
+    [JsonPropertyName("manufacturer")]         public string? Manufacturer { get; set; }
     [JsonPropertyName("gtc_generic_class_id")] public string? GtcGenericClassId { get; set; }
     [JsonPropertyName("gtc_vendor_class_id")]  public string? GtcVendorClassId { get; set; }
     [JsonPropertyName("generic_version")]      public string GenericVersion { get; set; } = "1.7";

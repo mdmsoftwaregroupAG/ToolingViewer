@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.RegularExpressions;
 using MdmTooling.Core.Models;
 using MdmTooling.Data.Entities;
@@ -94,7 +95,18 @@ public sealed class AssemblyStacker
     ///       transform[component].X = Cumulative_X
     ///       Cumulative_X += ToolComps[component].Val3
     ///   - Wendeplatten (Group 1000) → ToolMountInsert relative to their host's transform.
-    public IReadOnlyList<ChildPlacement> Place(IEnumerable<ChildInput> childrenSeq)
+    public IReadOnlyList<ChildPlacement> Place(IEnumerable<ChildInput> childrenSeq) =>
+        Place(childrenSeq, null);
+
+    /// Variant mit externem Cross-Offset-Override pro CompId. Wird nach der
+    /// algorithmischen Stack-Platzierung auf <c>transforms</c> angewandt
+    /// (Y/Z additiv), BEVOR die Wendeplatten platziert werden — so werden
+    /// Wendeplatten relativ zum korrigierten Halter-Transform positioniert.
+    /// Quelle der Offsets: <c>.AsmBuild</c>-Datei mit Cross-Offset-Daten
+    /// fuer Drehmeissel-Halter (PDJNL etc.).
+    public IReadOnlyList<ChildPlacement> Place(
+        IEnumerable<ChildInput> childrenSeq,
+        IReadOnlyDictionary<string, (float Y, float Z)>? crossOffsets)
     {
         var children = childrenSeq.OrderBy(c => c.PosIndex).ToList();
         if (children.Count == 0) return Array.Empty<ChildPlacement>();
@@ -130,6 +142,43 @@ public sealed class AssemblyStacker
         // Cumulative cursor: starts at the holder's nominal length (Val3 from ToolComps).
         float holderNomLen = NominalLength(holder);
         float cumulative = holderNomLen;
+
+        // ZEFP ("Zaehnezahl" / Anzahl Schneiden) — wenn ein Child >= 2 hat, wird
+        // der Plattenhalter (Group 75) entsprechend N-fach um die Werkzeug-
+        // achse rotiert kopiert (360°/N Step-Winkel). Beispiel Schruppkopf
+        // SW148-203CKB6 (Group 5:5) mit Val8=ZEFP=2 → zwei Plattenhalter um
+        // 180° versetzt. Aufgeloest via property_mapping.json `value_to_property`.
+        // Damit eine Gruppe Multi-Copy ausloesen kann, muss ihr Mapping einen
+        // expliziten ZEFP-Slot deklarieren — kein Val-Slot-Heuristik-Fallback,
+        // sonst entstehen False Positives durch zufaellig kleine Float-Werte.
+        Debug.WriteLine($"[Stacker] ===== Place start =====");
+        Debug.WriteLine($"[Stacker] Children count: {children.Count}");
+        foreach (var c in children)
+        {
+            int valCount = c.Vals?.Count ?? 0;
+            string vals = c.Vals != null
+                ? string.Join(",", c.Vals.Take(10).Select(v => v?.ToString("F2") ?? "-"))
+                : "null";
+            Debug.WriteLine($"[Stacker]   Child {c.CompId.Trim()} G{c.GroupId}/{c.SubGroup} PosIdx{c.PosIndex} Vals(0..9)=[{vals}] (total={valCount})");
+        }
+        Debug.WriteLine($"[Stacker] Mapping groups loaded: {_mapping.Groups.Count}");
+        Debug.WriteLine($"[Stacker] Mapping has '5:5'? {_mapping.Groups.ContainsKey("5:5")}");
+        if (_mapping.Groups.TryGetValue("5:5", out var gm55))
+            Debug.WriteLine($"[Stacker]   5:5 ValueToProperty: {string.Join(", ", gm55.ValueToProperty.Select(kv => $"{kv.Key}={kv.Value}"))}");
+
+        int multiCopyCount = 1;
+        foreach (var c in children)
+        {
+            float zefp = ResolvePropertyValue(c, "ZEFP");
+            Debug.WriteLine($"[Stacker]   ZEFP-Lookup {c.CompId.Trim()} (G{c.GroupId}/{c.SubGroup}) → {zefp}");
+            if (zefp >= 2)
+            {
+                multiCopyCount = (int)zefp;
+                Debug.WriteLine($"[Stacker]   → multiCopyCount = {multiCopyCount}");
+                break;
+            }
+        }
+        Debug.WriteLine($"[Stacker] Final multiCopyCount = {multiCopyCount}");
 
         // Process all non-holder, non-Wendeplatte components in decreasing PosIndex order
         // (Halter-side first, tool last) so we can stack outward from the machine side.
@@ -213,7 +262,38 @@ public sealed class AssemblyStacker
                     anchorPos += spannzangeZins;
             }
             else if (toolUsesOal)
+            {
                 anchorPos = oal - GetAxisMax(c.Bbox, axis);
+
+                // OAL-Gap-Schließung: wenn der DB-OAL (oal_val) groesser ist als
+                // die Cumulative-Mesh-Summe (= Holder.LF + sum(extension.LF)), sitzt
+                // das Tool weiter vorn als die Mesh-Geometrie der vorherigen Stack-
+                // Items reicht. Beispiel ASM 142643;1: Val5=140 vs. 95+33+4.55=132.55
+                // → Tool an X=135.45, Verlängerungs-Tip an X=128 → 7.45 mm Spalt.
+                // Wir schliessen den Spalt rueckwaerts, indem alle bereits in diesem
+                // Loop platzierten non-tool/non-insert Stack-Items um genau diese
+                // Differenz nach vorn geschoben werden. Holder bleibt fix bei X=0
+                // (sitzt am Spindel-Gauge). Coaxiale Items sind eh in coaxialDeferred
+                // und werden spaeter platziert.
+                float gap = anchorPos - cumulative;
+                if (gap > 1e-3f)
+                {
+                    foreach (var prev in stackComponents)
+                    {
+                        if (ReferenceEquals(prev, c)) break;
+                        if (IsCoaxialChild(prev)) continue;
+                        if (IsAnchoredAlong(prev.Bbox, axis)) continue;
+                        if (prev.GroupId == 3) continue; // ER-Inserts ueberspringen
+                        var prevId = prev.CompId.Trim();
+                        if (!transforms.TryGetValue(prevId, out var tp)) continue;
+                        float dx = (axis == "X") ? gap : 0;
+                        float dy = (axis == "Y") ? gap : 0;
+                        float dz = (axis == "Z") ? gap : 0;
+                        transforms[prevId] = (tp.tx + dx, tp.ty + dy, tp.tz + dz, tp.rx, tp.ry, tp.rz);
+                    }
+                    cumulative = anchorPos;
+                }
+            }
             else
                 anchorPos = cumulative;
 
@@ -236,7 +316,36 @@ public sealed class AssemblyStacker
                 ty = (axis == "Y") ? anchorPos : 0;
                 tz = (axis == "Z") ? anchorPos : 0;
             }
-            transforms[c.CompId.Trim()] = (tx, ty, tz, 0, 0, 0);
+            // Multi-Copy bei Plattenhalter (Group 75): wenn ZEFP >= 2 vorhanden,
+            // werden N Kopien um die Werkzeugachse (X) im 360°/N-Step rotiert.
+            // Cross-Translation (ty, tz) wird mit dem Step-Winkel mit-rotiert,
+            // damit die Kopien geometrisch symmetrisch um die Tool-Axis sitzen.
+            if (multiCopyCount > 1 && c.GroupId == 75)
+            {
+                float stepDeg = 360f / multiCopyCount;
+                Debug.WriteLine($"[Stacker] Multi-copy Plattenhalter {c.CompId.Trim()}: {multiCopyCount} Kopien, step={stepDeg}°, base=({tx:F2},{ty:F2},{tz:F2})");
+                for (int i = 0; i < multiCopyCount; i++)
+                {
+                    float angDeg = i * stepDeg;
+                    double rad = angDeg * Math.PI / 180.0;
+                    double cosA = Math.Cos(rad);
+                    double sinA = Math.Sin(rad);
+                    double rotTy = ty * cosA - tz * sinA;
+                    double rotTz = ty * sinA + tz * cosA;
+
+                    string copyId = i == 0
+                        ? c.CompId.Trim()
+                        : $"{c.CompId.Trim()}#{i + 1}";
+                    transforms[copyId] = (tx, (float)rotTy, (float)rotTz, angDeg, 0, 0);
+                    Debug.WriteLine($"[Stacker]   → {copyId}: ({tx:F2},{rotTy:F2},{rotTz:F2}) RotX={angDeg}°");
+                }
+            }
+            else
+            {
+                transforms[c.CompId.Trim()] = (tx, ty, tz, 0, 0, 0);
+                if (c.GroupId == 75)
+                    Debug.WriteLine($"[Stacker] Plattenhalter {c.CompId.Trim()} single-copy (multiCopyCount={multiCopyCount}, GroupId={c.GroupId})");
+            }
 
             if (!isInsert)
                 cumulative += NominalLength(c);
@@ -291,6 +400,39 @@ public sealed class AssemblyStacker
             transforms[c.CompId.Trim()] = (ctx2, cty2, ctz2, 0, 0, 0);
         }
 
+        // External Cross-Offset-Override (z.B. aus .AsmBuild-Datei): vor dem
+        // finalen Placement-Build auf transforms anwenden, damit auch
+        // Wendeplatten (die transforms[host] lesen) den korrigierten
+        // Halter-Transform sehen.
+        if (crossOffsets != null && crossOffsets.Count > 0)
+        {
+            var keys = transforms.Keys.ToList();
+            foreach (var key in keys)
+            {
+                // Multi-Copy-Kopien haben Suffix "#N" — fuer den Lookup aber
+                // den Bare-CompId verwenden, damit alle Kopien den Cross-
+                // Offset bekommen.
+                string baseKey = key;
+                int hashIdx = baseKey.IndexOf('#');
+                if (hashIdx > 0) baseKey = baseKey.Substring(0, hashIdx);
+                if (crossOffsets.TryGetValue(baseKey, out var off))
+                {
+                    var t = transforms[key];
+                    // Wenn diese transforms-Zeile bereits einen RotX hat (Multi-
+                    // Copy-Kopie #N), muss der Cross-Offset um denselben Winkel
+                    // mitrotiert werden — sonst landen alle Kopien auf demselben
+                    // (Y, Z)-Punkt und nur die Rotation ist verschieden, was
+                    // Visuals voneinander wegfliegen laesst.
+                    double rad = t.rx * Math.PI / 180.0;
+                    double cosA = Math.Cos(rad);
+                    double sinA = Math.Sin(rad);
+                    double rotOffY = off.Y * cosA - off.Z * sinA;
+                    double rotOffZ = off.Y * sinA + off.Z * cosA;
+                    transforms[key] = (t.tx, t.ty + (float)rotOffY, t.tz + (float)rotOffZ, t.rx, t.ry, t.rz);
+                }
+            }
+        }
+
         // Now build the placement list in the original PosIndex order.
         var result = new List<ChildPlacement>();
         foreach (var c in children)
@@ -307,7 +449,16 @@ public sealed class AssemblyStacker
                 if (mi != null)
                 {
                     var hostId = mi.Manufact_ID.Trim();
-                    transforms.TryGetValue(hostId, out var host);
+                    // Alle Host-Kopien sammeln (multi-copy Plattenhalter haben
+                    // <hostId>, <hostId>#2, ...). Pro Host-Kopie wird die
+                    // Wendeplatte (oder deren eigene Amount-Kopien) platziert
+                    // — dadurch sitzt auf jedem Plattenhalter eine Wendeplatte.
+                    var hostCopies = transforms
+                        .Where(kv => string.Equals(kv.Key, hostId, StringComparison.OrdinalIgnoreCase)
+                                  || kv.Key.StartsWith(hostId + "#", StringComparison.OrdinalIgnoreCase))
+                        .Select(kv => kv.Value)
+                        .ToList();
+                    if (hostCopies.Count == 0) hostCopies.Add((0f, 0f, 0f, 0f, 0f, 0f));
                     float mx = (float)(mi.PositionZ ?? 0);
                     float my = (float)(mi.PositionX ?? 0);
                     float mz = (float)(mi.PositionY ?? 0);
@@ -337,38 +488,82 @@ public sealed class AssemblyStacker
                     //     → Rotation um MDM.Z
                     float kippY = (float)(mi.CopyZAngle ?? 0);  // SQL-Schema-Misnomer
 
-                    for (int i = 0; i < amount; i++)
+                    int totalIdx = 0;
+                    int hostCopyCount = hostCopies.Count;
+                    foreach (var host in hostCopies)
                     {
-                        float indexAngleDeg = startAngle + i * stepAngle;
-                        double rad = indexAngleDeg * Math.PI / 180.0;
-                        double cosA = Math.Cos(rad);
-                        double sinA = Math.Sin(rad);
+                        for (int i = 0; i < amount; i++)
+                        {
+                            // Index-Winkel um die Werkzeugachse: kombiniert Host-
+                            // Rotation (Plattenhalter-Kopie via ZEFP) + Wendeplatte-
+                            // Eigenrotation (Amount via RotAngleZ). Beide sind
+                            // Rotationen um MDM.X = additiv kommutativ.
+                            float indexAngleDeg = host.rx + startAngle + i * stepAngle;
+                            double rad = indexAngleDeg * Math.PI / 180.0;
+                            double cosA = Math.Cos(rad);
+                            double sinA = Math.Sin(rad);
 
-                        // Rotate the (my, mz) cross-section vector around X.
-                        double rotY = my * cosA - mz * sinA;
-                        double rotZ = my * sinA + mz * cosA;
+                            // Rotate the (my, mz) cross-section vector around X.
+                            double rotY = my * cosA - mz * sinA;
+                            double rotZ = my * sinA + mz * cosA;
 
-                        float ftx = host.tx + mx;
-                        float fty = host.ty + (float)rotY;
-                        float ftz = host.tz + (float)rotZ;
+                            float ftx = host.tx + mx;
+                            float fty = host.ty + (float)rotY;
+                            float ftz = host.tz + (float)rotZ;
 
-                        string copyId = (amount > 1) ? $"{c.CompId.Trim()}#{i + 1}" : c.CompId;
-                        result.Add(new ChildPlacement(
-                            c.PosIndex, copyId, ftx, fty, ftz,
-                            indexAngleDeg,          // RotX (um Werkzeugachse, per Kopie)
-                            kippY,                  // RotY = Kippwinkel(Y)
-                            tilt + rotXY,           // RotZ = Kippwinkel(X) + Winkel(Plane)
-                            length, axis, false, true));
+                            // Eindeutige CopyId fuer multi-host und/oder multi-amount.
+                            string copyId = (hostCopyCount * amount > 1)
+                                ? $"{c.CompId.Trim()}#{totalIdx + 1}"
+                                : c.CompId;
+                            totalIdx++;
+
+                            if (amount == 1)
+                            {
+                                // Single-Wendeplatte pro Host (Drehstahl, einzelne
+                                // Klemmplatte, oder ein Wendeplatten-pro-Plattenhalter
+                                // bei multi-host): direktes Form↔MDM Achsen-Mapping.
+                                result.Add(new ChildPlacement(
+                                    c.PosIndex, copyId, ftx, fty, ftz,
+                                    tilt + host.rx,             // RotX = Tilt + Host-Rotation
+                                    startAngle + stepAngle,     // RotY = StartAngleZ + RotAngleZ
+                                    rotXY + kippY,              // RotZ = Plane + KippY
+                                    length, axis, false, true));
+                            }
+                            else
+                            {
+                                // Multi-Copy Wendeplatten-Fraeser (z.B. AXD4000):
+                                // RotAngleZ als Step-Winkel zwischen Kopien.
+                                result.Add(new ChildPlacement(
+                                    c.PosIndex, copyId, ftx, fty, ftz,
+                                    indexAngleDeg,          // RotX = Host + Index-Winkel
+                                    kippY,                  // RotY = Kippwinkel(Y)
+                                    tilt + rotXY,           // RotZ = Kippwinkel(X) + Plane
+                                    length, axis, false, true));
+                            }
+                        }
                     }
                     continue;
                 }
             }
 
-            if (transforms.TryGetValue(c.CompId.Trim(), out var pre))
+            // Multi-Copy-Komponenten (Plattenhalter mit ZEFP) haben mehrere
+            // transforms-Eintraege: <compId>, <compId>#2, <compId>#3, ...
+            // Wir geben fuer jede Kopie einen ChildPlacement aus.
+            var compIdTrim = c.CompId.Trim();
+            var copies = transforms
+                .Where(kv => string.Equals(kv.Key, compIdTrim, StringComparison.OrdinalIgnoreCase)
+                          || kv.Key.StartsWith(compIdTrim + "#", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            if (copies.Count > 0)
             {
-                result.Add(new ChildPlacement(
-                    c.PosIndex, c.CompId, pre.tx, pre.ty, pre.tz,
-                    pre.rx, pre.ry, pre.rz, length, axis, false, false));
+                if (copies.Count > 1)
+                    Debug.WriteLine($"[Stacker] Final placement {compIdTrim}: {copies.Count} Kopien werden emittiert");
+                foreach (var (key, pre) in copies)
+                {
+                    result.Add(new ChildPlacement(
+                        c.PosIndex, key, pre.tx, pre.ty, pre.tz,
+                        pre.rx, pre.ry, pre.rz, length, axis, false, false));
+                }
                 continue;
             }
 
@@ -494,14 +689,22 @@ public sealed class AssemblyStacker
             child.CompId,
         };
 
+        // Pattern kann je nach Form-Belegung in <c>MatchInsert</c> ODER
+        // <c>Describe</c> liegen — wir testen beide Spalten als Wildcard-
+        // Pattern. So matchen Eintraege wo das Form-Feld "WP.Bez." in
+        // einer der beiden Spalten landet (DB-Schema dokumentiert die
+        // Zuordnung leider nicht eindeutig).
         foreach (var mi in _mountInserts)
         {
-            if (string.IsNullOrWhiteSpace(mi.MatchInsert)) continue;
-            var pattern = WildcardToRegex(mi.MatchInsert.Trim());
-            foreach (var cand in candidates)
+            foreach (var raw in new[] { mi.MatchInsert, mi.Describe })
             {
-                if (string.IsNullOrWhiteSpace(cand)) continue;
-                if (pattern.IsMatch(cand)) return mi;
+                if (string.IsNullOrWhiteSpace(raw)) continue;
+                var pattern = WildcardToRegex(raw.Trim());
+                foreach (var cand in candidates)
+                {
+                    if (string.IsNullOrWhiteSpace(cand)) continue;
+                    if (pattern.IsMatch(cand)) return mi;
+                }
             }
         }
         return null;
@@ -509,13 +712,18 @@ public sealed class AssemblyStacker
 
     private static Regex WildcardToRegex(string pattern)
     {
-        // "TC**1102**" → "TC.*1102.*"
-        // Convert glob "**" / "*" / "?" tokens to regex.
+        // "DNM*1104**" → "DNM.*1104.*"
+        // CAD-Tool-Konvention: das Pattern wird "anywhere in string" gesucht,
+        // NICHT als full-match. Beispiel: Pattern "DNM*1104**" soll auf
+        // Description "Wendeplatte DNMG110404E-3J" matchen — mit ^...$ Anchor
+        // wuerde das fehlschlagen weil die Description nicht mit "DNM"
+        // beginnt. Ohne Anchor matcht der Pattern als Substring-mit-Wildcards
+        // ueberall im Kandidat.
         var escaped = Regex.Escape(pattern)
             .Replace("\\*\\*", ".*")
             .Replace("\\*",   ".*")
             .Replace("\\?",   ".");
-        return new Regex("^" + escaped + "$", RegexOptions.IgnoreCase);
+        return new Regex(escaped, RegexOptions.IgnoreCase);
     }
 
     private static double NormalizeAngle(double? angleDeg)

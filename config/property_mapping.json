@@ -6,8 +6,8 @@
     "axis": "X"
   },
   "groups": {
-    "1000:0": {
-      "description": "Wendeschneidplatte ISO — vom Catalog ausgeschlossen, weil ihre Geometrie pre-merged in den Cutter-STP eingebacken wird (siehe AssemblyDetailVm.BuildStepOverrides + StepMerger).",
+    "1000:*": {
+      "description": "Wendeschneidplatte ISO (alle Sub-Groups: 0/1/10) — vom Catalog ausgeschlossen, weil ihre Geometrie pre-merged in den Cutter-STP eingebacken wird (siehe AssemblyDetailVm.BuildStepOverrides + StepMerger). Sub=10 z.B. fuer XDGX-/XDHT-Inserts (Multifunktionsfräser, Eckmesserkopf).",
       "gtc_generic_class_id": "ITINSRT",
       "tool_type": "tool_item",
       "include_in_catalog": false,
@@ -28,6 +28,15 @@
       "description": "Wendeplattenhalter / Feinbohr- / Aufbohrkopf",
       "tool_type": "tool_item",
       "oal_val": "Val4",
+      "axis": "X",
+      "auto_detected": false
+    },
+    "5:5": {
+      "description": "Aufbohrkopf / Schruppkopf (Big Kaiser etc.) — Multi-Station-Werkzeug. Val8=ZEFP=Anzahl Schneiden, definiert wie viele Plattenhalter (Group 75) als Kopien um die Tool-Achse rotiert werden (360°/N Step). Beispiel SW148-203CKB6: Val8=2 → 2 Plattenhalter um 180° versetzt.",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val8": "ZEFP"
+      },
       "axis": "X",
       "auto_detected": false
     },
@@ -150,6 +159,12 @@
           "value_to_property": {}
         }
       ],
+      "clamp_me_overrides": {
+        "M12": { "gtc_vendor_class_id": "MILSQI_MZYL10", "machine_connection_code": "ZYL-10" },
+        "M14": { "gtc_vendor_class_id": "MILSQI_MZYL10", "machine_connection_code": "ZYL-10" },
+        "M16": { "gtc_vendor_class_id": "MILSQI_MZYL10", "machine_connection_code": "ZYL-10" },
+        "M20": { "gtc_vendor_class_id": "MILSQI_MZYL10", "machine_connection_code": "ZYL-10" }
+      },
       "auto_detected": false
     },
     "100:0": {
@@ -195,6 +210,73 @@
           "value_to_property": {
             "Val1": "DCON",
             "Val11": "LSC"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "110:0": {
+      "description": "Kugelfräser / Ball-Nose-Schaftfräser (Sandvik MILBNSS-Konvention, 1:1 nachgebaut aus gtc-package Hydro Kugel 8560629). MDM-Form-Felder (Eigenschaften-Tab) → Val-Slots in Form-Reihenfolge: Val1=Durchmesser→DC, Val2=Schneidenlänge→APMX, Val3=Max.Tiefe→LU, Val4=Spiralwinkel→FHA, Val5=Funktionslänge→LF;OAL, Val6=Zähnezahl→ZEFP;ZEFF, Val7=Rampenwinkel→RAMP (vendor-spezifisch, kein ISO-Code), Val8=Schaftdurchmesser→DMM/DCON, Val9=Halsdurchmesser→DCB (Hals-Ø). Schneidenlänge↔APMX und Max.Tiefe↔LU sind im Form explizit beschriftet (siehe Image 11) — ISO-konform und konsistent mit der MDM-Konvention.",
+      "gtc_generic_class_id": "MILBNSS",
+      "gtc_vendor_class_id": "MILBNSS_MZYL01",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1":  "DC",
+        "Val2":  "APMX",
+        "Val3":  "LU",
+        "Val4":  "FHA",
+        "Val5":  "LF;OAL",
+        "Val6":  "ZEFP;ZEFF",
+        "Val8":  "DMM",
+        "Val9":  "DCB"
+      },
+      "static_properties": {
+        "HAND": "R",
+        "BMC": "H"
+      },
+      "oal_val": "Val5",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "ZYL-01",
+          "value_to_property": {
+            "Val8": "DCON"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "120:0": {
+      "description": "VHM-Entgrater / Fasenfräser (Sandvik MILCFS-Konvention, 1:1 nachgebaut aus gtc-package Fasenfräser 6259477). MDM-Form-Felder (Eigenschaften-Tab) → Val-Slots in Form-Reihenfolge: Val1=Innerdurchmesser→DC, Val2=Aussendurchmesser→DCX, Val3=Schneidenlänge(Lc)→APMX, Val4=Max.Tiefe(Lmax)→LU, Val5=Funktionslänge→LF;OAL, Val6=Zähnezahl→ZEFP;ZEFF, Val7=Fasentyp(string,skip), Val8=Schneidwinkel→KAPR, Val9=Schaftdurchmesser→DMM/DCON. Schneidenlänge↔APMX und Max.Tiefe↔LU folgen der MDM-Konvention (siehe 130:*-Kommentar) und passen zur MIL-Swap-Beschriftung im Viewer.",
+      "gtc_generic_class_id": "MILCFS",
+      "gtc_vendor_class_id": "MILCFS_MZYL01",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1":  "DC",
+        "Val2":  "DCX",
+        "Val3":  "APMX",
+        "Val4":  "LU",
+        "Val5":  "LF;OAL",
+        "Val6":  "ZEFP;ZEFF",
+        "Val8":  "KAPR",
+        "Val9":  "DMM"
+      },
+      "static_properties": {
+        "HAND": "R",
+        "BMC": "H",
+        "FTM": "EXT"
+      },
+      "oal_val": "Val5",
+      "dc_val": "Val2",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "ZYL-01",
+          "value_to_property": {
+            "Val9": "DCON"
           }
         }
       ],
@@ -273,6 +355,55 @@
           "connection_code": "ZYL-01",
           "value_to_property": {
             "Val1": "DCON"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "1:31": {
+      "description": "Hydrodehnspannfutter (Big Kaiser HDC, Sandvik ADPRS-Konvention, 1:1 nachgebaut aus gtc-package Hydro Kugel 8107465). HSK-A63 Maschinenseite, zylindrische Werkstückseite. Val-Slots in Form-Reihenfolge (siehe Image 12): Val1=DCON (Bore-Ø für Cutter-Schaft), Val2=Nominal Länge (LF, Spindel-Gauge bis Front-Face), Val3=Min Einspannlänge (LSCMN), Val4=Spannlänge (LB, Klemm-Bereich), Val5=Aussendurchmesser (BD, Body-Ø), Val6=Gesamtlänge (OAL, inkl. HSK-Hinterteil), Val7=Kollisions Ø (DCX), Val8=Einfügepunkt X (vendor-spez., kein ISO-Code).",
+      "gtc_generic_class_id": "ADPRS",
+      "gtc_vendor_class_id": "ADPRS_MHSKA63_WZYL01",
+      "tool_type": "adaptive_item",
+      "value_to_property": {
+        "Val1": "DCON",
+        "Val2": "LF",
+        "Val3": "LSCMN",
+        "Val4": "LB",
+        "Val5": "BD",
+        "Val6": "OAL",
+        "Val7": "DCX"
+      },
+      "static_properties": {
+        "WT": 0,
+        "RPMX": 25000,
+        "BMC": "S",
+        "HAND": "R",
+        "DPC": "1",
+        "BBD": "BD",
+        "CCMS": "HSK01C0630$$$$"
+      },
+      "oal_val": "Val6",
+      "lf_val": "Val2",
+      "lsc_val": "Val4",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "HSKA63",
+          "value_to_property": {},
+          "static_properties": {
+            "DCON": 63,
+            "LSC": 50
+          }
+        },
+        {
+          "side": "workpiece",
+          "connection_code": "ZYL-01",
+          "value_to_property": {
+            "Val1": "DCON",
+            "Val4": "LSC"
           }
         }
       ],
@@ -600,6 +731,74 @@
       ],
       "auto_detected": false
     },
+    "2:71": {
+      "description": "Zirkular-Fräskörper / Verlängerungsschaft (Sandvik ADPRS-Konvention, 1:1 nachgebaut aus gtc-package Nutenfräser 8610065). Stepped Shaft: ClampMe=ZYLS16 (Maschinenseite ZYL-01, 16mm-Schaft ins Schrumpffutter), ClampNext='PolyMill P20' (Workpiece für die Sicherungsring-Schneide 140:0). DB-Sample 123592: Val1=16 (Schaft-Ø Maschinenseite), Val3=LF=33, Val4=intern (skip), Val5=13.6 (Pin-Schulter Workpiece-Side), Val6=OAL=79.6, Val7=DCX=16 (Kollisions-Ø). MDM-Form-DCONWS/DCONMS-Labels sind im Vergleich zur ISO13399-Tool-Chain gespiegelt — geometrische ZYLS16-Seite entspricht ISO-machine, kleinere PolyMill-Seite ISO-workpiece.",
+      "gtc_generic_class_id": "ADPRS",
+      "gtc_vendor_class_id": "ADPRS_MZYL01_WPOLYP20",
+      "tool_type": "adaptive_item",
+      "value_to_property": {
+        "Val1": "DCON",
+        "Val3": "LF",
+        "Val5": "BD",
+        "Val6": "OAL",
+        "Val7": "DCX"
+      },
+      "static_properties": {
+        "WT": 0,
+        "RPMX": 30000,
+        "BMC": "S",
+        "HAND": "R",
+        "DPC": "1",
+        "BBD": "BD"
+      },
+      "oal_val": "Val6",
+      "lf_val": "Val3",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "ZYL-01",
+          "value_to_property": { "Val1": "DCON" }
+        },
+        {
+          "side": "workpiece",
+          "connection_code": "POLY-P20",
+          "value_to_property": { "Val5": "DCON" }
+        }
+      ],
+      "auto_detected": false
+    },
+    "140:0": {
+      "description": "Sicherungsring-Einstich / Zirkular-Schneide (Sandvik MILGS-Konvention, 1:1 nachgebaut aus gtc-package Nutenfräser 8609979). Form-Felder (Image 23) → Val-Slots aus DB-Sample 142643 (ClampMe='PolyMill P20'): Val1=DC=26, Val2=CW=3.15 (Schneidbreite), Val3=LF=4.55 (Nominal Länge — bei einer Saw-Blade gleich OAL), Val4=CDX=2.2 (Max. S-Tiefe), Val5=intern (skip, 62.2 in Sample), Val6=ZEFP=6, Val7=RE=0.2, Val8=ZPSC=0, Val9=DCON (Innendurchmesser/Bore — aktuell NULL). Maschinenseite POLY-P20 matcht 2:71 Verlängerung-Workpiece. WICHTIG: oal_val zeigt auf ToolAssembly.Val5 (= Assembly-OAL, z.B. 140 mm bei ASM 142643;1, 122.55 mm bei 142643;2). Der Stacker positioniert die Saw an X=Val5-saw.bbox.MaxX, damit Vorspannlänge (= OAL - holder.LF) korrekt ist (z.B. 140 - 95 = 45 mm). Falls die Verlängerungs-Mesh-Geometrie nicht zur Cumulative-Summe passt (Mesh reicht ~30mm forward, DB-OAL erwartet ~40mm), entsteht ein visueller Spalt zwischen Verlängerung-Tip und Saw — DB-Werte haben Vorrang über Mesh-Geometrie.",
+      "gtc_generic_class_id": "MILGS",
+      "gtc_vendor_class_id": "MILGS_MPOLYP20",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1": "DC",
+        "Val2": "CW",
+        "Val3": "LF;OAL",
+        "Val4": "CDX",
+        "Val6": "ZEFP;ZEFF",
+        "Val7": "RE",
+        "Val8": "ZPSC"
+      },
+      "static_properties": {
+        "HAND": "R",
+        "BMC": "H"
+      },
+      "oal_val": "Val5",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "POLY-P20",
+          "value_to_property": { "Val9": "DCON" }
+        }
+      ],
+      "auto_detected": false
+    },
     "2:52": {
       "description": "Spannzangen-Aufnahme Softsynchro / Gewinde-Ausgleichsfutter (mit axialem Ausgleich) — Beispiel F3150901: Val1=DCON=4.5, Val3=LF=43.5, Val4=LB=20, Val5=BD=20, Val6=OAL=109.5, Val7=DCX=20. Group 2:52 enthält auch Mini-ER, Schnellwechsel- und Varia-Aufnahmen — gleiche Val-Belegung.",
       "gtc_generic_class_id": "ADPRS",
@@ -805,6 +1004,45 @@
       "axis": "X",
       "connection_interfaces": [
         { "side": "machine", "connection_code": "ZYL-01", "value_to_property": { "Val7": "DCON" } }
+      ],
+      "auto_detected": false
+    },
+    "1:71": {
+      "description": "Aufnahme für Einschraubfräser (Sandvik ADPRS-Konvention, 1:1 nachgebaut aus gtc-package WP-DM25 8330726). HSK-A63 Maschinenseite, M-Gewinde-Workpiece (ZYL-10) für Eckmesserkopf-Einschraubfräser (z.B. GHSC 25 R 03-11 mit ClampMe=M12). Val-Slots aus E930458201260: Val1=DCON=12 (M-Gewinde-Bore), Val3=LF=60, Val6=OAL=92, Val7=DCX=63 (Kollisions-Ø).",
+      "gtc_generic_class_id": "ADPRS",
+      "gtc_vendor_class_id": "ADPRS_MHSKA63_WZYL10",
+      "tool_type": "adaptive_item",
+      "value_to_property": {
+        "Val1": "DCON",
+        "Val3": "LF",
+        "Val6": "OAL",
+        "Val7": "DCX"
+      },
+      "static_properties": {
+        "WT": 0,
+        "RPMX": 25000,
+        "BMC": "S",
+        "HAND": "R",
+        "DPC": "1",
+        "BBD": "BD",
+        "CCMS": "HSK01C0630$$$$"
+      },
+      "oal_val": "Val6",
+      "lf_val": "Val3",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "HSKA63",
+          "value_to_property": {},
+          "static_properties": { "DCON": 63, "LSC": 50 }
+        },
+        {
+          "side": "workpiece",
+          "connection_code": "ZYL-10",
+          "value_to_property": { "Val1": "DCON" }
+        }
       ],
       "auto_detected": false
     },

@@ -118,6 +118,16 @@ public partial class MainVm : ObservableObject
         System.Windows.Application.Current?.Shutdown();
     }
 
+    /// F9-Hotkey: Nullpunkt-Kreuz in beiden Viewports synchron ein/aus.
+    /// Beide VMs haben separate <c>ShowOrigin</c>-Properties, der Hotkey
+    /// hingegen wirkt global — angenehmer als pro Viewport separat.
+    [RelayCommand] private void ToggleOrigin()
+    {
+        bool next = !Detail.ShowOrigin;
+        Detail.ShowOrigin = next;
+        Component.ShowOrigin = next;
+    }
+
     public MainVm()
     {
         Paths = AppPaths.Load();
@@ -132,8 +142,8 @@ public partial class MainVm : ObservableObject
         }
         AssemblyRepository RepoFactory() => new(DbFactory());
 
-        List = new AssemblyListVm(RepoFactory, resolver);
-        CamList = new CamListVm(RepoFactory, resolver);
+        List = new AssemblyListVm(RepoFactory, resolver, Paths);
+        CamList = new CamListVm(RepoFactory, resolver, Paths);
         Detail = new AssemblyDetailVm(RepoFactory, resolver, Paths);
         Component = new ComponentDetailVm(resolver);
         Mapping = new MappingEditorVm(Paths, DbFactory, MappingScope.Component);
@@ -183,6 +193,10 @@ public partial class MainVm : ObservableObject
     private async Task AutoLoadAsync()
     {
         await List.LoadAsync();
+        // STEP/DXF-Coverage automatisch im Hintergrund evaluieren — UI bleibt
+        // responsiv, CoverageText-/DxfCoverageText-Updates fliessen ueber
+        // AssemblyRowVm.PropertyChanged live ins DataGrid.
+        _ = List.EvaluateAllCoverageAsync();
         await Mapping.LoadAsync();
         await AsmMapping.LoadAsync();
     }
@@ -198,7 +212,13 @@ public partial class MainVm : ObservableObject
     }
 
     /// Lädt die CAM-Liste aus der DB. Async — nach Window.Show() aufrufen.
-    public Task RefreshCamListAsync() => CamList.RefreshAsync();
+    /// STEP/DXF-Coverage wird im Anschluss als Fire-and-Forget gestartet, damit
+    /// die UI sofort nutzbar bleibt waehrend die Coverage-Spalten nachfliessen.
+    public async Task RefreshCamListAsync()
+    {
+        await CamList.RefreshAsync();
+        _ = CamList.EvaluateAllCoverageAsync();
+    }
 
     /// Bequem-Methode für die Single-Instance-IPC: aktiviert + lädt in einem Aufruf.
     public async Task ApplyMdmIdAsync(int mdmId)

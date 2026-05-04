@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using HelixToolkit.Wpf;
@@ -9,6 +10,39 @@ namespace MdmTooling.Viewer.Services;
 /// Hat keine Logik außer Visual-Konstruktion — keine Mapping-Lookups, keine Stacker-Calls.
 public static class Visual3DHelpers
 {
+    /// Markiert eine <see cref="LinesVisual3D"/> als "Mesh-Randkurve" (Feature-Edge),
+    /// im Gegensatz zu Achsen-/Bemassungs-Linien. Das Randkurven-Toggle im
+    /// Kontext-Menue blendet nur Visuals mit dieser Markierung aus.
+    public static readonly DependencyProperty IsMeshEdgeProperty =
+        DependencyProperty.RegisterAttached(
+            "IsMeshEdge",
+            typeof(bool),
+            typeof(Visual3DHelpers),
+            new PropertyMetadata(false));
+
+    public static bool GetIsMeshEdge(DependencyObject d) =>
+        (bool)d.GetValue(IsMeshEdgeProperty);
+
+    public static void SetIsMeshEdge(DependencyObject d, bool value) =>
+        d.SetValue(IsMeshEdgeProperty, value);
+
+    /// Markiert den von <see cref="BuildBodiesVisual"/> zurueckgegebenen Subtree
+    /// als "Body" — die Schnitt-Logik betritt nur diese Subtrees, sodass
+    /// Bemassungs-Linien, Achsen, Lichter und Bemassungs-Text vom Schnitt
+    /// unberuehrt bleiben.
+    public static readonly DependencyProperty IsBodyRootProperty =
+        DependencyProperty.RegisterAttached(
+            "IsBodyRoot",
+            typeof(bool),
+            typeof(Visual3DHelpers),
+            new PropertyMetadata(false));
+
+    public static bool GetIsBodyRoot(DependencyObject d) =>
+        (bool)d.GetValue(IsBodyRootProperty);
+
+    public static void SetIsBodyRoot(DependencyObject d, bool value) =>
+        d.SetValue(IsBodyRootProperty, value);
+
     /// Baut eine WPF-MeshGeometry3D fuer einen achsen-ausgerichteten Quader (12 Triangles).
     /// Ersetzt den frueheren <c>MeshBuilder.AddBox</c>-Aufruf — vermeidet die
     /// Abhaengigkeit zum HelixToolkit-Geometry-Subpackage und damit die
@@ -91,7 +125,12 @@ public static class Visual3DHelpers
     /// Wert (in Grad) überschreitet. 20° fängt klar erkennbare CAD-Kanten ein
     /// ohne Tessellations-Artefakte zu zeichnen.
     private const double FeatureEdgeAngleDeg = 20.0;
-    private const double OutlineLineThickness = 1.6;
+
+    /// Edge-Basisfarbe — Anthrazit statt Reinschwarz. Reduziert harte Kontrast-
+    /// Kanten an gekruemmten Flaechen ohne den CAD-Look zu verlieren. Das
+    /// transparente Pendant fuer den Transparenz-Modus liegt in
+    /// <see cref="SceneVisualState"/>.
+    public static readonly Color EdgeBaseColor = Color.FromRgb(0x20, 0x20, 0x20);
 
     /// Baut einen ModelVisual3D-Subtree aus den parsed Bodies eines MdmPrt-Dokuments,
     /// jeder Body als eigenes GeometryModel3D mit seiner Diffuse-Farbe + Specular-Highlights,
@@ -100,6 +139,7 @@ public static class Visual3DHelpers
     public static Visual3D BuildBodiesVisual(MdmPrtDocument doc, Color fallbackColor)
     {
         var root = new ModelVisual3D();
+        SetIsBodyRoot(root, true);
         if (doc.Bodies != null && doc.Bodies.Count > 0)
         {
             foreach (var body in doc.Bodies)
@@ -152,15 +192,21 @@ public static class Visual3DHelpers
         // Feature-Kanten als echte 3D-Linien: Kanten zwischen zwei Dreiecken mit
         // scharfem Winkel (CAD-Kanten / Kreise) plus Boundary-Kanten. Liefert eine
         // STEP-ähnliche Konturanzeige ohne Inverted-Hull-Artefakte.
-        var edgePts = ExtractFeatureEdges(mesh, FeatureEdgeAngleDeg);
+        var (edgePts, modelExtent) = ExtractFeatureEdges(mesh, FeatureEdgeAngleDeg);
         if (edgePts.Count > 0)
         {
-            root.Children.Add(new LinesVisual3D
+            // Linien-Dicke proportional zur Modell-Diagonalen — kleine Bauteile
+            // bekommen feine Linien, grosse Assemblies kraeftigere. Clamp 1.0..2.5
+            // damit weder Schraube noch Halterung extrem ausreisst.
+            double thickness = Math.Clamp(Math.Sqrt(modelExtent) * 0.15, 1.0, 2.5);
+            var edges = new LinesVisual3D
             {
-                Color = Colors.Black,
-                Thickness = OutlineLineThickness,
+                Color = EdgeBaseColor,
+                Thickness = thickness,
                 Points = edgePts,
-            });
+            };
+            SetIsMeshEdge(edges, true);
+            root.Children.Add(edges);
         }
     }
 
@@ -171,10 +217,10 @@ public static class Visual3DHelpers
     /// Triangle-Soup deduplikiert werden kann (positionsbasierte Kanten-Suche).
     /// Endpunkte werden minimal entlang der gemittelten Vertex-Normale nach außen
     /// versetzt — verhindert Z-Fighting zwischen Linie und Mesh-Oberfläche.
-    private static Point3DCollection ExtractFeatureEdges(MeshData mesh, double angleDeg)
+    private static (Point3DCollection Points, double ModelExtent) ExtractFeatureEdges(MeshData mesh, double angleDeg)
     {
         var result = new Point3DCollection();
-        if (mesh.Positions.Length < 9 || mesh.Triangles.Length < 3) return result;
+        if (mesh.Positions.Length < 9 || mesh.Triangles.Length < 3) return (result, 0);
 
         int triCount = mesh.Triangles.Length / 3;
         // Position-basierte Vertex-Deduplizierung (1 µm Raster).
@@ -209,8 +255,13 @@ public static class Visual3DHelpers
             if (len > 1e-9) { n /= len; canonicalNormals[i] = n; }
         }
 
-        // Face-Normals pro Dreieck.
+        // Face-Normals pro Dreieck. Degenerierte Dreiecke (Cross-Product
+        // Length ~0) werden als invalid markiert und aus der Edge-Soup
+        // ausgeschlossen — sonst liefert ihre Vector3D.Zero-Normale gegen
+        // Nachbarn ein Dot-Produkt von 0 < Threshold und alle ihre Kanten
+        // wuerden faelschlich als Feature-Edges geflaggt.
         var faceN = new Vector3D[triCount];
+        var triValid = new bool[triCount];
         for (int t = 0; t < triCount; t++)
         {
             int a = mesh.Triangles[t * 3];
@@ -220,8 +271,12 @@ public static class Visual3DHelpers
             var pb = new Point3D(mesh.Positions[b * 3], mesh.Positions[b * 3 + 1], mesh.Positions[b * 3 + 2]);
             var pc = new Point3D(mesh.Positions[c * 3], mesh.Positions[c * 3 + 1], mesh.Positions[c * 3 + 2]);
             var n = Vector3D.CrossProduct(pb - pa, pc - pa);
-            if (n.Length > 1e-9) n.Normalize();
-            faceN[t] = n;
+            if (n.Length > 1e-9)
+            {
+                n.Normalize();
+                faceN[t] = n;
+                triValid[t] = true;
+            }
         }
 
         // Edge → angrenzende Triangles. Edge-Key: sortiertes Paar globaler Positions-IDs.
@@ -235,6 +290,7 @@ public static class Visual3DHelpers
         }
         for (int t = 0; t < triCount; t++)
         {
+            if (!triValid[t]) continue;
             int a = localIds[mesh.Triangles[t * 3]];
             int b = localIds[mesh.Triangles[t * 3 + 1]];
             int c = localIds[mesh.Triangles[t * 3 + 2]];
@@ -290,91 +346,159 @@ public static class Visual3DHelpers
                 result.Add(pB);
             }
         }
-        return result;
+        return (result, extent);
     }
 
-    /// "Unendliche" graue Achsen-Kreuze durch den Ursprung — X, Y, Z. Toggleable
-    /// als Overlay zur Lage-Orientierung. Praktisch ±10000 mm Länge je Achse.
+    /// Marker-Wrapper fuer das Nullpunkt-Kreuz. Implementiert
+    /// <see cref="IBoundsIgnoredVisual3D"/> — damit ueberspringt
+    /// <c>Visual3DHelper.FindBounds</c> den gesamten Subtree, sodass
+    /// die ±10000mm-Achsen weder den ZoomExtents-Frame noch den
+    /// Section-Slider-Range dominieren. Ohne diesen Marker wuerde der
+    /// Slider 0..1 die volle Welt-Spanne abdecken (10001mm pro Step).
+    public sealed class OriginAxesVisual3D : ModelVisual3D, IBoundsIgnoredVisual3D { }
+
+    /// "Unendliche" graue Achsen-Kreuze durch den Ursprung — X, Y, Z.
+    /// Toggleable als Overlay zur Lage-Orientierung. ±10000 mm Länge je
+    /// Achse, sodass die Linien nie aus dem Bild herausragen.
+    ///
+    /// Implementierung: drei Welt-Quad-Paare (zwei senkrecht aufeinander
+    /// stehende Quads pro Achse, "+"-Profil) gerendert mit einer
+    /// <c>MaterialGroup(DiffuseMaterial(Black) + EmissiveMaterial(grau))</c>.
+    /// Diffuse(Black) deckt das Pixel undurchsichtig ab und absorbiert alle
+    /// Beleuchtung — keine Helligkeits-Variation. Emissive(grau) faerbt das
+    /// Pixel konstant grau, unabhaengig vom Sichtwinkel oder Lichtrig.
+    /// Der Root-Wrapper ist ein <see cref="OriginAxesVisual3D"/>, damit
+    /// <c>Visual3DHelper.FindBounds</c> die ±10000mm-Welt ueberspringt
+    /// (sonst dominiert sie ZoomExtents- und Section-Slider-Bounds).
     public static Visual3D BuildOriginAxes()
     {
         const double L = 10000.0;
-        var pts = new Point3DCollection
-        {
-            new Point3D(-L, 0, 0), new Point3D(+L, 0, 0),
-            new Point3D(0, -L, 0), new Point3D(0, +L, 0),
-            new Point3D(0, 0, -L), new Point3D(0, 0, +L),
-        };
-        var root = new ModelVisual3D();
-        root.Children.Add(new LinesVisual3D
-        {
-            Color = Colors.Gray,
-            Thickness = 1.0,
-            Points = pts,
-        });
+        const double r = 0.3; // halber Tube-Querschnitt in mm
+
+        var brush = new SolidColorBrush(Color.FromRgb(0x70, 0x70, 0x74));
+        brush.Freeze();
+        var matGroup = new MaterialGroup();
+        matGroup.Children.Add(new DiffuseMaterial(Brushes.Black));
+        matGroup.Children.Add(new EmissiveMaterial(brush));
+        matGroup.Freeze();
+
+        var root = new OriginAxesVisual3D();
+        AddSquareTube(root, new Vector3D(1, 0, 0), new Vector3D(0, 1, 0), new Vector3D(0, 0, 1), L, r, matGroup);
+        AddSquareTube(root, new Vector3D(0, 1, 0), new Vector3D(1, 0, 0), new Vector3D(0, 0, 1), L, r, matGroup);
+        AddSquareTube(root, new Vector3D(0, 0, 1), new Vector3D(1, 0, 0), new Vector3D(0, 1, 0), L, r, matGroup);
         return root;
     }
 
+    /// Pro Achse ein duenner Square-Tube (4 Aussenflaechen, Quadrat-Querschnitt
+    /// 2r×2r). KEINE zwei Faces sind coplanar — kein Z-Fighting an der Achsen-
+    /// linie, kein additives Emissive zwischen ueberlagerten Quads. Damit ist
+    /// die Achsenfarbe konstant grau aus jeder Sichtrichtung. Frueher war es
+    /// ein "+"-Profil aus zwei gekreuzten Quads, die exakt entlang der
+    /// Achsenlinie coplanar trafen → Grau/Weiss-Wechsel.
+    private static void AddSquareTube(ModelVisual3D root, Vector3D axis,
+                                      Vector3D perp1, Vector3D perp2,
+                                      double L, double r, Material mat)
+    {
+        root.Children.Add(BuildTubeFace(axis,  perp1, perp2, L, r, mat));
+        root.Children.Add(BuildTubeFace(axis, -perp1, perp2, L, r, mat));
+        root.Children.Add(BuildTubeFace(axis,  perp2, perp1, L, r, mat));
+        root.Children.Add(BuildTubeFace(axis, -perp2, perp1, L, r, mat));
+    }
+
+    private static ModelVisual3D BuildTubeFace(Vector3D axis, Vector3D faceNormal,
+                                                Vector3D side, double L, double r, Material mat)
+    {
+        // Face liegt in der Ebene (axis-Linie verschoben um faceNormal*r),
+        // spannt ±L entlang axis und ±r entlang side.
+        var c = faceNormal * r;
+        var p1 = (Point3D)((-axis * L) + c - side * r);
+        var p2 = (Point3D)(( axis * L) + c - side * r);
+        var p3 = (Point3D)(( axis * L) + c + side * r);
+        var p4 = (Point3D)((-axis * L) + c + side * r);
+
+        var positions = new Point3DCollection { p1, p2, p3, p4 };
+        var indices = new System.Windows.Media.Int32Collection { 0, 1, 2, 0, 2, 3 };
+        var mesh = new MeshGeometry3D { Positions = positions, TriangleIndices = indices };
+        mesh.Freeze();
+
+        return new ModelVisual3D
+        {
+            Content = new GeometryModel3D
+            {
+                Geometry = mesh,
+                Material = mat,
+                BackMaterial = mat,
+            }
+        };
+    }
+
     /// CAD-Maßlinie entlang +X mit Pfeilspitzen + Hilfslinien + Billboard-Label.
+    /// Bemassung liegt in der XY-Welt-Ebene (Z=0) — passt zur U-Ansicht der
+    /// Viewports und zur DXF-Plane. Der Parameter <paramref name="z"/> ist
+    /// historisch — er bezeichnet den senkrechten Offset zur Werkzeug-Achse,
+    /// landet jetzt auf der Y-Komponente.
     public static void AddAxialDim(ModelVisual3D root, double xStart, double xEnd, double z,
                                     string label, double arrowLen, double arrowDiam)
     {
         double extOver = arrowLen * 0.5;
         var pts = new Point3DCollection
         {
-            new Point3D(xStart, 0, z),  new Point3D(xEnd, 0, z),
-            new Point3D(xStart, 0, 0),  new Point3D(xStart, 0, z + extOver),
-            new Point3D(xEnd,   0, 0),  new Point3D(xEnd,   0, z + extOver),
+            new Point3D(xStart, z, 0),  new Point3D(xEnd, z, 0),
+            new Point3D(xStart, 0, 0),  new Point3D(xStart, z + extOver, 0),
+            new Point3D(xEnd,   0, 0),  new Point3D(xEnd,   z + extOver, 0),
         };
         root.Children.Add(new LinesVisual3D { Color = Colors.Black, Thickness = 1.4, Points = pts });
         root.Children.Add(new ArrowVisual3D
         {
-            Point1 = new Point3D(xStart + arrowLen, 0, z),
-            Point2 = new Point3D(xStart, 0, z),
+            Point1 = new Point3D(xStart + arrowLen, z, 0),
+            Point2 = new Point3D(xStart, z, 0),
             Diameter = arrowDiam, Fill = Brushes.Black,
         });
         root.Children.Add(new ArrowVisual3D
         {
-            Point1 = new Point3D(xEnd - arrowLen, 0, z),
-            Point2 = new Point3D(xEnd, 0, z),
+            Point1 = new Point3D(xEnd - arrowLen, z, 0),
+            Point2 = new Point3D(xEnd, z, 0),
             Diameter = arrowDiam, Fill = Brushes.Black,
         });
         root.Children.Add(new BillboardTextVisual3D
         {
-            Position = new Point3D((xStart + xEnd) / 2.0, 0, z + extOver + 3),
-            Text = label, Foreground = Brushes.Black, FontSize = 16,
-            FontWeight = System.Windows.FontWeights.Bold,
+            Position = new Point3D((xStart + xEnd) / 2.0, z + extOver + 3, 0),
+            Text = label, Foreground = Brushes.Black, FontSize = 14,
+            FontWeight = System.Windows.FontWeights.Normal,
         });
     }
 
-    /// Vertikale Durchmesser-Bemaßung (Z-Achse) bei xPos. Span = dcSpan; Label-Text frei
-    /// wählbar (z.B. "Ø13.00 mm" oder "Ø1.00 – 13.00 mm" für Min-Max-Bereich).
+    /// Vertikale Durchmesser-Bemaßung (Y-Achse in der Display-Ebene XY) bei
+    /// xPos. Span = dcSpan; Label-Text frei waehlbar (z.B. "Ø13.00 mm" oder
+    /// "Ø1.00 – 13.00 mm" fuer Min-Max-Bereich). Bemassung liegt in der XY-
+    /// Welt-Ebene (Z=0).
     public static void AddDiameterDim(ModelVisual3D root, double xPos, double dcSpan, string label,
                                        double arrowLen, double arrowDiam)
     {
         double r = dcSpan / 2.0;
         var pts = new Point3DCollection
         {
-            new Point3D(xPos, 0, -r), new Point3D(xPos, 0, +r),
+            new Point3D(xPos, -r, 0), new Point3D(xPos, +r, 0),
         };
         root.Children.Add(new LinesVisual3D { Color = Colors.Black, Thickness = 1.4, Points = pts });
         root.Children.Add(new ArrowVisual3D
         {
-            Point1 = new Point3D(xPos, 0, -r + arrowLen),
-            Point2 = new Point3D(xPos, 0, -r),
+            Point1 = new Point3D(xPos, -r + arrowLen, 0),
+            Point2 = new Point3D(xPos, -r, 0),
             Diameter = arrowDiam, Fill = Brushes.Black,
         });
         root.Children.Add(new ArrowVisual3D
         {
-            Point1 = new Point3D(xPos, 0, +r - arrowLen),
-            Point2 = new Point3D(xPos, 0, +r),
+            Point1 = new Point3D(xPos, +r - arrowLen, 0),
+            Point2 = new Point3D(xPos, +r, 0),
             Diameter = arrowDiam, Fill = Brushes.Black,
         });
         root.Children.Add(new BillboardTextVisual3D
         {
-            Position = new Point3D(xPos, 0, r + arrowLen + 3),
+            Position = new Point3D(xPos, r + arrowLen + 3, 0),
             Text = label,
-            Foreground = Brushes.Black, FontSize = 16,
-            FontWeight = System.Windows.FontWeights.Bold,
+            Foreground = Brushes.Black, FontSize = 14,
+            FontWeight = System.Windows.FontWeights.Normal,
         });
     }
 }
