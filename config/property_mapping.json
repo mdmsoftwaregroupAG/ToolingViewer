@@ -216,7 +216,7 @@
       "auto_detected": false
     },
     "110:0": {
-      "description": "Kugelfräser / Ball-Nose-Schaftfräser (Sandvik MILBNSS-Konvention, 1:1 nachgebaut aus gtc-package Hydro Kugel 8560629). MDM-Form-Felder (Eigenschaften-Tab) → Val-Slots in Form-Reihenfolge: Val1=Durchmesser→DC, Val2=Schneidenlänge→APMX, Val3=Max.Tiefe→LU, Val4=Spiralwinkel→FHA, Val5=Funktionslänge→LF;OAL, Val6=Zähnezahl→ZEFP;ZEFF, Val7=Rampenwinkel→RAMP (vendor-spezifisch, kein ISO-Code), Val8=Schaftdurchmesser→DMM/DCON, Val9=Halsdurchmesser→DCB (Hals-Ø). Schneidenlänge↔APMX und Max.Tiefe↔LU sind im Form explizit beschriftet (siehe Image 11) — ISO-konform und konsistent mit der MDM-Konvention.",
+      "description": "Kugelfräser / Ball-Nose-Schaftfräser (Sandvik MILBNSS-Konvention, 1:1 nachgebaut aus gtc-package Hydro Kugel 8560629). MDM-Form-Felder → DB-Val-Belegung verifiziert via Sample 227000.1300: Val1=DC=6, Val2=APMX=7, Val3=LU=15, Val4=FHA=30 (Spiralwinkel), Val5=LF/OAL=80, Val6=ZEFP=2, Val7=NULL, **Val8=Rampenwinkel=4° (Helix-max-Zustellung in Grad — KEIN ISO13399-Code, daher unmaped)**, Val9=NULL. Schaftdurchmesser (Form=6) und Halsdurchmesser (Form=5) sind in der DB-Val-Tabelle für diesen Tool-Typ NICHT gepflegt. Schaft-Ø wird im GTC-Catalog ueber den ApplyConnectionInterfaces-Empty-Properties-Fallback (DCON = dc_val = Val1 = DC = 6) gesetzt, im Viewer via DeriveShankDiameter aus der Mesh-Geometrie.",
       "gtc_generic_class_id": "MILBNSS",
       "gtc_vendor_class_id": "MILBNSS_MZYL01",
       "tool_type": "tool_item",
@@ -226,9 +226,7 @@
         "Val3":  "LU",
         "Val4":  "FHA",
         "Val5":  "LF;OAL",
-        "Val6":  "ZEFP;ZEFF",
-        "Val8":  "DMM",
-        "Val9":  "DCB"
+        "Val6":  "ZEFP;ZEFF"
       },
       "static_properties": {
         "HAND": "R",
@@ -241,9 +239,7 @@
         {
           "side": "machine",
           "connection_code": "ZYL-01",
-          "value_to_property": {
-            "Val8": "DCON"
-          }
+          "value_to_property": {}
         }
       ],
       "auto_detected": false
