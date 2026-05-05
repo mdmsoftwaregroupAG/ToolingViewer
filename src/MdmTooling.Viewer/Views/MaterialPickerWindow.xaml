@@ -1,0 +1,117 @@
+<Window x:Class="MdmTooling.Viewer.Views.MaterialPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Werkstoff wählen"
+        Width="1080" Height="640"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI"
+        Background="#F5F5F7">
+    <DockPanel Margin="10">
+
+        <!-- Bottom: OK / Abbrechen -->
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal"
+                    HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button x:Name="OkButton" Content="Übernehmen" Width="110" Margin="0,0,8,0"
+                    IsDefault="True"
+                    Click="OnOkClick"/>
+            <Button Content="Abbrechen" Width="100" IsCancel="True" Click="OnCancelClick"/>
+        </StackPanel>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320"/>
+                <ColumnDefinition Width="6"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT: Tree -->
+            <Border Grid.Column="0" Background="White" BorderBrush="#DDD" BorderThickness="1"
+                    CornerRadius="2">
+                <TreeView ItemsSource="{Binding RootNodes}" BorderThickness="0"
+                          SelectedItemChanged="OnTreeSelectedItemChanged">
+                    <TreeView.ItemContainerStyle>
+                        <!-- Two-Way fuer IsSelected/IsExpanded — VM kann
+                             Tree-Knoten programmatisch selektieren wenn der
+                             User in der Tabelle ein Material klickt. -->
+                        <Style TargetType="TreeViewItem">
+                            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+                            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                        </Style>
+                    </TreeView.ItemContainerStyle>
+                    <TreeView.Resources>
+                        <HierarchicalDataTemplate DataType="{x:Type ItemsControl}"
+                                                  ItemsSource="{Binding Children}">
+                            <TextBlock Text="{Binding Display}"/>
+                        </HierarchicalDataTemplate>
+                    </TreeView.Resources>
+                    <TreeView.ItemTemplate>
+                        <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                            <StackPanel Orientation="Horizontal" Margin="0,1">
+                                <!-- ISO-513 Symbol-Badge (Top-Knoten):
+                                     Farbiger Quadrat mit Buchstabe (P/M/K/N/S/H/...). -->
+                                <Border Width="20" Height="20" CornerRadius="2"
+                                        VerticalAlignment="Center" Margin="0,0,6,0"
+                                        Background="{Binding SymbolColor}"
+                                        Visibility="{Binding HasSymbol, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{Binding SymbolText}"
+                                               Foreground="White" FontWeight="Bold"
+                                               FontSize="11" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                                <!-- Farb-Streifen (SubGroup / Quality) — erbt die
+                                     Top-Group-Farbe als dezenter visueller Bezug. -->
+                                <Border Width="3" Height="14"
+                                        VerticalAlignment="Center" Margin="2,0,7,0"
+                                        Background="{Binding SymbolColor}"
+                                        Visibility="{Binding HasMarker, Converter={StaticResource BoolToVis}}"/>
+                                <TextBlock Text="{Binding Descriptor}"
+                                           Foreground="#888" FontSize="10"
+                                           VerticalAlignment="Center"
+                                           MinWidth="38" Margin="0,0,4,0"/>
+                                <TextBlock Text="{Binding Display}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </HierarchicalDataTemplate>
+                    </TreeView.ItemTemplate>
+                </TreeView>
+            </Border>
+
+            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch"
+                          Background="Transparent"/>
+
+            <!-- RIGHT: Search + Tabelle -->
+            <DockPanel Grid.Column="2">
+                <TextBox DockPanel.Dock="Top" Margin="0,0,0,6" Padding="6,4"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         FontSize="12">
+                    <TextBox.Style>
+                        <Style TargetType="TextBox">
+                            <Style.Triggers>
+                                <Trigger Property="Text" Value="">
+                                    <Setter Property="Tag" Value="Suchtext (StNr / DIN / EN / Trademark) ..."/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
+
+                <DataGrid ItemsSource="{Binding FilteredMaterials}"
+                          SelectedItem="{Binding SelectedMaterial, Mode=TwoWay}"
+                          AutoGenerateColumns="False" IsReadOnly="True"
+                          SelectionMode="Single" SelectionUnit="FullRow"
+                          GridLinesVisibility="Horizontal" HeadersVisibility="Column"
+                          AlternatingRowBackground="#F8FAFC"
+                          MouseDoubleClick="OnGridDoubleClick">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Tech Code"        Binding="{Binding TechCode, StringFormat=F0}" Width="80"/>
+                        <DataGridTextColumn Header="Quality"          Binding="{Binding Quality}"                 Width="80"/>
+                        <DataGridTextColumn Header="StNr"             Binding="{Binding StNr}"                    Width="100"/>
+                        <DataGridTextColumn Header="DIN"              Binding="{Binding DIN}"                     Width="200"/>
+                        <DataGridTextColumn Header="Trademark"        Binding="{Binding Trademark}"               Width="*"/>
+                        <DataGridTextColumn Header="min N/mm²"        Binding="{Binding RmMin}"                   Width="90"/>
+                        <DataGridTextColumn Header="max N/mm²"        Binding="{Binding RmMax}"                   Width="90"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</Window>

@@ -1,0 +1,1038 @@
+<UserControl x:Class="MdmTooling.Viewer.Views.ComponentLibraryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:h="http://helix-toolkit.org/wpf"
+             xmlns:b="clr-namespace:MdmTooling.Viewer.Behaviors">
+    <Grid Margin="8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="500" MinWidth="380"/>
+            <ColumnDefinition Width="6"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- LEFT: Komponenten-Liste mit Suche + Kategorie-Filter (DropDown im Ribbon).
+             Oberhalb der Suche: dynamische Filter-Sektion (Bemassungsskizze +
+             Sub-Combo + Property-Inputs), gebunden an ComponentLibrary.Filter. -->
+        <Border Grid.Column="0" Style="{StaticResource Card}" Padding="10">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="KOMPONENTEN" Style="{StaticResource SectionHeader}"/>
+
+                <!-- =================== Filter-Sektion =================== -->
+                <Border DockPanel.Dock="Top" Margin="0,0,0,8" Padding="8"
+                        Background="#F8FAFC" BorderBrush="#E1E5EA" BorderThickness="1" CornerRadius="3"
+                        DataContext="{Binding ComponentLibrary.Filter}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <!-- Skizze nimmt ~50% der verfuegbaren Breite ein,
+                                 damit Bemassungs-Labels (LF/LU/DC/...) lesbar sind. -->
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Bemassungsskizze (SVG) — Aspect-Ratio bleibt erhalten,
+                             max. Hoehe damit das Layout stabil bleibt. -->
+                        <Border Grid.Column="0" Background="White" BorderBrush="#DDE3EA"
+                                BorderThickness="1" CornerRadius="2" Padding="4"
+                                Visibility="{Binding HasDiagram, Converter={StaticResource BoolToVis}}">
+                            <Image Source="{Binding DiagramImage}"
+                                   Stretch="Uniform"
+                                   SnapsToDevicePixels="True"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Border>
+                        <!-- Platzhalter wenn keine Skizze gemappt ist —
+                             schmaler Hint-Text, keine Layout-Verschiebung. -->
+                        <Border Grid.Column="0" Background="#F1F4F8" BorderBrush="#DDE3EA"
+                                BorderThickness="1" CornerRadius="2"
+                                MinHeight="120" MaxHeight="160"
+                                Visibility="{Binding HasDiagram, Converter={StaticResource InverseBoolToVis}}">
+                            <TextBlock Text="(keine Bemaßungsskizze)" Foreground="#888" FontSize="10"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+
+                        <!-- Rechts: Detail-Typ-Combo (optional) + Filter-Inputs -->
+                        <DockPanel Grid.Column="2" LastChildFill="True">
+                            <!-- Top-Row: Detail-Typ-Combo (nur wenn ToolPropText
+                                 fuer die aktive Sub-Aggregat Detail-Typen
+                                 hinterlegt hat) + Reset-Button (immer sichtbar). -->
+                            <Grid DockPanel.Dock="Top" Margin="0,0,0,6"
+                                  Visibility="{Binding HasDetailTypes, Converter={StaticResource BoolToVis}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ComboBox Grid.Column="0"
+                                          ItemsSource="{Binding AvailableDetailTypes}"
+                                          SelectedItem="{Binding SelectedDetailType, Mode=TwoWay}"
+                                          DisplayMemberPath="DisplayName"
+                                          MinHeight="26"
+                                          ToolTip="Detail-Typ der aktuellen Untergruppe (aus ToolPropText)"/>
+                                <Button Grid.Column="1" Margin="6,0,0,0" Padding="8,3"
+                                        Command="{Binding ResetFiltersCommand}"
+                                        ToolTip="Alle Property-Filter zurücksetzen"
+                                        Content="↺"/>
+                            </Grid>
+                            <!-- Reset-Button auch ohne Combo erreichbar
+                                 (wenn HasDetailTypes=false). -->
+                            <Button DockPanel.Dock="Top" Margin="0,0,0,6" Padding="8,3"
+                                    HorizontalAlignment="Right"
+                                    Command="{Binding ResetFiltersCommand}"
+                                    ToolTip="Alle Property-Filter zurücksetzen"
+                                    Content="↺ Filter zurücksetzen"
+                                    Visibility="{Binding HasDetailTypes, Converter={StaticResource InverseBoolToVis}}"/>
+
+                            <!-- Filter-Eingaben — eine Zeile pro Property,
+                                 Style: Label rechts vom Eingabefeld (analog Beispiel-Screenshot).
+                                 Kein hartes MaxHeight — die Liste nimmt die natuerliche Hoehe
+                                 ihrer Items ein, das Grid-Spalten-Layout zieht die Skizze
+                                 entsprechend mit. ScrollBar erscheint nur als Notbremse, falls
+                                 jemand >20 Properties pflegt (aktuell max ~12). -->
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="240">
+                                <ItemsControl ItemsSource="{Binding PropertyFilters}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,1">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="70"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox Grid.Column="0"
+                                                         Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}"
+                                                         Padding="3,2" MinHeight="22"
+                                                         HorizontalContentAlignment="Right"
+                                                         Background="White">
+                                                    <TextBox.ToolTip>
+                                                        <ToolTip>
+                                                            <StackPanel>
+                                                                <TextBlock Text="Format-Konvention:" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="Auto"/>
+                                                                        <ColumnDefinition Width="Auto"/>
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <Grid.RowDefinitions>
+                                                                        <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+                                                                    </Grid.RowDefinitions>
+                                                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="20" FontFamily="Consolas" Margin="0,0,16,0"/>
+                                                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="exakt (±0.01)"/>
+                                                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="20-25" FontFamily="Consolas" Margin="0,0,16,0"/>
+                                                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="Bereich (inklusiv)"/>
+                                                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="&gt;20  /  &gt;=20" FontFamily="Consolas" Margin="0,0,16,0"/>
+                                                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="größer / größer-gleich"/>
+                                                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="&lt;20  /  &lt;=20" FontFamily="Consolas" Margin="0,0,16,0"/>
+                                                                    <TextBlock Grid.Row="3" Grid.Column="1" Text="kleiner / kleiner-gleich"/>
+                                                                </Grid>
+                                                            </StackPanel>
+                                                        </ToolTip>
+                                                    </TextBox.ToolTip>
+                                                </TextBox>
+                                                <TextBlock Grid.Column="1" Text="{Binding Label}"
+                                                           Margin="6,0,0,0" VerticalAlignment="Center"
+                                                           Foreground="#333" FontSize="11"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+
+                            <!-- Hinweis wenn die Sub-Gruppe noch keine Properties gemappt hat. -->
+                            <TextBlock DockPanel.Dock="Bottom"
+                                       Text="(Filter-Mapping für diese Untergruppe noch nicht gepflegt)"
+                                       Foreground="#888" FontSize="10" FontStyle="Italic"
+                                       Margin="0,4,0,0"
+                                       Visibility="{Binding HasFilters, Converter={StaticResource InverseBoolToVis}}"/>
+                        </DockPanel>
+                    </Grid>
+                </Border>
+                <!-- =============== /Filter-Sektion =============== -->
+
+                <TextBox DockPanel.Dock="Top" Margin="0,0,0,6"
+                         Text="{Binding ComponentLibrary.SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         Padding="4,3"
+                         ToolTip="Suche nach Manufact_ID, Beschreibung, Gruppe, Kategorie..."/>
+                <TextBlock DockPanel.Dock="Top" Text="{Binding ComponentLibrary.StatusText}"
+                           Margin="0,0,0,6" Foreground="#888" FontSize="11"/>
+                <DataGrid x:Name="ComponentDataGrid"
+                          ItemsSource="{Binding ComponentLibrary.View}"
+                          SelectedItem="{Binding ComponentLibrary.SelectedRow, Mode=TwoWay}"
+                          AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ID"           Binding="{Binding ManufactId}"       Width="130"/>
+                        <DataGridTextColumn Header="Beschreibung" Binding="{Binding Description}"      Width="*"/>
+                        <DataGridTextColumn Header="Untergruppe"  Binding="{Binding GroupDescription}" Width="180"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="Transparent"/>
+
+        <!-- RIGHT: Component-Viewport — eigene LibraryComponent-VM-Instanz, damit
+             der Visual-Tree nicht mit dem Browser/CAM-Component-Viewport kollidiert. -->
+        <Border Grid.Column="2" Style="{StaticResource Card}">
+            <DockPanel LastChildFill="True">
+                <Border DockPanel.Dock="Top" Background="#F0F2F5" Padding="10,6"
+                        BorderBrush="#DDD" BorderThickness="0,0,0,1">
+                    <StackPanel>
+                        <TextBlock Text="{Binding LibraryComponent.Title}" FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding LibraryComponent.Info}" Foreground="#666"
+                                   Margin="0,2,0,0" FontSize="11"/>
+                    </StackPanel>
+                </Border>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <!-- Default-Aufteilung 50/50 — 3D-Viewport oben gleich gross
+                             wie Tabs unten. Splitter bleibt fuer individuelle Anpassung. -->
+                        <RowDefinition x:Name="ViewportRow" Height="1*" MinHeight="160"/>
+                        <RowDefinition Height="6"/>
+                        <RowDefinition x:Name="TabsRow"     Height="1*" MinHeight="220"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Wrapping-Grid fuer die HelixViewport-Szene + Overlays.
+                         Bleibt strukturell wie vorher, nur in eine RowDefinition
+                         des Outer-Grids verschoben. -->
+                    <Grid Grid.Row="0">
+                        <h:HelixViewport3D x:Name="LibraryViewport"
+                                       b:HelixBindings.ItemsSource="{Binding LibraryComponent.SceneItems}"
+                                       b:HoverHighlightBehavior.IsEnabled="True"
+                                       ShowCoordinateSystem="True"
+                                       ZoomExtentsWhenLoaded="True"
+                                       Orthographic="True"
+                                       RotateAroundMouseDownPoint="True"
+                                       ZoomAroundMouseDownPoint="True"
+                                       Background="{StaticResource ViewportGradient}">
+                        <h:HelixViewport3D.ContextMenu>
+                            <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                <MenuItem Header="Oben"   Click="OnSetView_Click" Tag="top">
+                                    <MenuItem.Icon><Image Source="{StaticResource view-3d-top-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Vorne"  Click="OnSetView_Click" Tag="front">
+                                    <MenuItem.Icon><Image Source="{StaticResource view-3d-front-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Rechts" Click="OnSetView_Click" Tag="right">
+                                    <MenuItem.Icon><Image Source="{StaticResource view-3d-right-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Unten"  Click="OnSetView_Click" Tag="bottom">
+                                    <MenuItem.Icon><Image Source="{StaticResource view-3d-bottom-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Hinten" Click="OnSetView_Click" Tag="back">
+                                    <MenuItem.Icon><Image Source="{StaticResource view-3d-back-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Links"  Click="OnSetView_Click" Tag="left">
+                                    <MenuItem.Icon><Image Source="{StaticResource view-3d-left-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Iso"    Click="OnSetView_Click" Tag="iso">
+                                    <MenuItem.Icon><Image Source="{StaticResource mode-3d-isometric-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                </MenuItem>
+                                <Separator/>
+                                <MenuItem Header="Schnitt">
+                                    <MenuItem.Icon><Image Source="{StaticResource section-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                    <MenuItem Header="Aus"     Click="OnSetSection_Click" Tag="none"/>
+                                    <Separator/>
+                                    <MenuItem Header="X-Ebene" Click="OnSetSection_Click" Tag="x"/>
+                                    <MenuItem Header="Y-Ebene" Click="OnSetSection_Click" Tag="y"/>
+                                    <MenuItem Header="Z-Ebene" Click="OnSetSection_Click" Tag="z"/>
+                                </MenuItem>
+                                <MenuItem Header="Farbe..." Click="OnEditBodyColor_Click">
+                                    <MenuItem.Icon><Image Source="{StaticResource color-palette-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                </MenuItem>
+                                <Separator/>
+                                <MenuItem Header="Transparent" IsCheckable="True"
+                                          IsChecked="{Binding LibraryComponent.IsTransparent}">
+                                    <MenuItem.Icon><Image Source="{StaticResource transparent-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Randkurven" IsCheckable="True"
+                                          IsChecked="{Binding LibraryComponent.ShowEdges}">
+                                    <MenuItem.Icon><Image Source="{StaticResource edges-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Nullpunkt-Kreuz" IsCheckable="True"
+                                          IsChecked="{Binding LibraryComponent.ShowOrigin}">
+                                    <MenuItem.Icon><Image Source="{StaticResource origin-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </h:HelixViewport3D.ContextMenu>
+                    </h:HelixViewport3D>
+                    <Border Background="#D0FFFFFF" BorderBrush="#777" BorderThickness="1" CornerRadius="3"
+                            HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                            Margin="0,0,0,16" Padding="10,4"
+                            Visibility="{Binding LibraryComponent.IsSectionActive, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Schnitt" Margin="0,0,8,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                            <Slider Width="220" Minimum="0" Maximum="1"
+                                    Value="{Binding LibraryComponent.SectionPosition, Mode=TwoWay}"
+                                    VerticalAlignment="Center"
+                                    IsMoveToPointEnabled="True"/>
+                            <CheckBox Content="Transparent" Margin="10,0,0,0" VerticalAlignment="Center"
+                                      IsChecked="{Binding LibraryComponent.SectionTransparent}"/>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Right" VerticalAlignment="Top"
+                                Margin="10">
+                        <Button Style="{StaticResource RoundOverlayButton}"
+                                b:HelixBindings.FitAllTarget="{Binding ElementName=LibraryViewport}"
+                                Margin="0,0,8,0"
+                                ToolTip="Auf gesamte Szene zoomen">
+                            <Path Stroke="#222" StrokeThickness="1.6"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round" Fill="Transparent"
+                                  Width="18" Height="18" Stretch="Uniform"
+                                  Data="M 0 5 L 0 0 L 5 0  M 11 0 L 16 0 L 16 5  M 16 11 L 16 16 L 11 16  M 5 16 L 0 16 L 0 11"/>
+                        </Button>
+                        <ToggleButton Style="{StaticResource RoundOverlayToggle}"
+                                      IsChecked="{Binding LibraryComponent.Show3D}"
+                                      Margin="0,0,8,0"
+                                      ToolTip="3D-Mesh ein/aus">
+                            <TextBlock Text="3D" FontWeight="Bold" FontSize="11"
+                                       Foreground="#222"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </ToggleButton>
+                        <ToggleButton Style="{StaticResource RoundOverlayToggle}"
+                                      IsChecked="{Binding LibraryComponent.ShowDxf}"
+                                      IsEnabled="{Binding LibraryComponent.HasDxf}"
+                                      Margin="0,0,8,0"
+                                      ToolTip="DXF 2D-Zeichnung ein/aus">
+                            <TextBlock Text="2D" FontWeight="Bold" FontSize="11"
+                                       Foreground="#222"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </ToggleButton>
+                        <ToggleButton x:Name="LibLayerPopupToggle"
+                                      Style="{StaticResource RoundOverlayToggle}"
+                                      IsEnabled="{Binding LibraryComponent.HasDxf}"
+                                      Margin="0,0,8,0"
+                                      ToolTip="DXF-Layer ein/aus">
+                            <TextBlock Text="L" FontWeight="Bold" FontSize="11"
+                                       Foreground="#222"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </ToggleButton>
+                        <Popup IsOpen="{Binding ElementName=LibLayerPopupToggle, Path=IsChecked}"
+                               PlacementTarget="{Binding ElementName=LibLayerPopupToggle}"
+                               Placement="Bottom"
+                               StaysOpen="False"
+                               AllowsTransparency="True">
+                            <Border Background="White" BorderBrush="#888" BorderThickness="1"
+                                    CornerRadius="3" Padding="6" Margin="0,4,0,0">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#444" BlurRadius="6" ShadowDepth="2" Opacity="0.4"/>
+                                </Border.Effect>
+                                <DockPanel MinWidth="180">
+                                    <TextBlock DockPanel.Dock="Top" Text="DXF-LAYER"
+                                               Style="{StaticResource SectionHeader}" Margin="2,0,0,4"/>
+                                    <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto">
+                                        <ItemsControl ItemsSource="{Binding LibraryComponent.DxfLayers}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox Content="{Binding Name}"
+                                                              IsChecked="{Binding IsVisible}"
+                                                              Margin="2,3"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </DockPanel>
+                            </Border>
+                        </Popup>
+                        <ToggleButton Style="{StaticResource RoundOverlayToggle}"
+                                      IsChecked="{Binding LibraryComponent.ShowOrigin}"
+                                      Margin="0,0,8,0"
+                                      ToolTip="Nullpunkt-Kreuz ein/aus">
+                            <Path Stroke="#222" StrokeThickness="1.4"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Data="M 9 1 L 9 17  M 1 9 L 17 9  M 3 3 L 15 15  M 3 15 L 15 3"/>
+                        </ToggleButton>
+                        <ToggleButton Style="{StaticResource RoundOverlayToggle}"
+                                      IsChecked="{Binding LibraryComponent.ShowDimension}"
+                                      ToolTip="Bemaßung ein/aus">
+                            <Path Stroke="#222" StrokeThickness="1.5"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Data="M 2 4 L 2 18  M 22 4 L 22 18  M 3 11 L 21 11  M 3 11 L 7 8  M 3 11 L 7 14  M 21 11 L 17 8  M 21 11 L 17 14"/>
+                        </ToggleButton>
+                    </StackPanel>
+                    </Grid>
+                    <!-- /Wrapping-Grid -->
+
+                    <!-- Splitter: User kann 3D ↔ Tabs-Hoehe anpassen. Splitter-
+                         Ratio wird via b:GridLengthPersistence gespeichert. -->
+                    <GridSplitter Grid.Row="1" Height="6"
+                                  HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                                  Background="Transparent"
+                                  ResizeBehavior="PreviousAndNext"/>
+
+                    <!-- =================== Detail-Tabs =================== -->
+                    <TabControl Grid.Row="2"
+                                Style="{StaticResource FlatTabControl}"
+                                ItemContainerStyle="{StaticResource FlatTabItem}"
+                                DataContext="{Binding ComponentLibrary.Tabs}"
+                                SelectedIndex="{Binding ActiveTab, Mode=TwoWay}"
+                                IsEnabled="{Binding HasComponent}">
+
+                        <!-- TAB 1: STAMMDATEN — Stammdaten + Verbindungen + Bemerkung. -->
+                        <TabItem Header="Stammdaten" DataContext="{Binding Properties}">
+                            <DockPanel LastChildFill="True" Margin="14,10,14,10">
+
+                                <!-- Status-Banner + Save-Button entfernt — Save ist jetzt im
+                                     Ribbon-Tab "Komponenten" (RibbonGroupBox "Liste").
+                                     Status-Text bleibt im VM, koennte spaeter im StatusBar
+                                     unten in der MainWindow gemirrort werden. -->
+
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel>
+
+                                        <!-- ===== Section: STAMMDATEN — 2 Spalten-Paare pro Zeile,
+                                             damit die Wert-TextBoxen mehr Platz bekommen ===== -->
+                                        <Border Style="{StaticResource PropSectionHeader}" Margin="0,0,0,6">
+                                            <TextBlock Text="STAMMDATEN" Style="{StaticResource PropSectionHeaderText}"/>
+                                        </Border>
+                                        <Grid Margin="0,0,0,2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="170"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="16"/>
+                                                        <ColumnDefinition Width="170"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="32"/>
+                                                        <RowDefinition Height="32"/>
+                                                        <RowDefinition Height="32"/>
+                                                        <RowDefinition Height="32"/>
+                                                        <RowDefinition Height="32"/>
+                                                        <RowDefinition Height="Auto"/>  <!-- Bemerkung mehrzeilig -->
+                                                    </Grid.RowDefinitions>
+
+                                                    <!-- Row 0: Eindeutige Kennung | Beschreibung -->
+                                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Eindeutige Kennung" Style="{StaticResource PropFieldLabel}"/>
+                                                    <TextBox   Grid.Row="0" Grid.Column="1" Style="{StaticResource PropReadOnlyInput}"
+                                                               Text="{Binding ManufactId, Mode=OneWay}"/>
+                                                    <TextBlock Grid.Row="0" Grid.Column="3" Text="Beschreibung" Style="{StaticResource PropFieldLabel}"/>
+                                                    <TextBox   Grid.Row="0" Grid.Column="4" Style="{StaticResource PropFieldInput}"
+                                                               Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                                    <!-- Row 1: Hersteller | Artikelnr. Hersteller (User4) -->
+                                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Hersteller"   Style="{StaticResource PropFieldLabel}"/>
+                                                    <ComboBox  Grid.Row="1" Grid.Column="1" Style="{StaticResource PropFieldCombo}"
+                                                               ItemsSource="{Binding VendorOptions}"
+                                                               SelectedItem="{Binding SelectedVendor, Mode=TwoWay}"
+                                                               IsEditable="True"
+                                                               TextSearch.TextPath="Display"/>
+                                                    <TextBlock Grid.Row="1" Grid.Column="3" Text="Artikelnr. Hersteller" Style="{StaticResource PropFieldLabel}"/>
+                                                    <TextBox   Grid.Row="1" Grid.Column="4" Style="{StaticResource PropFieldInput}"
+                                                               Text="{Binding ArticleNoVendor, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                                    <!-- Row 2: Design | ERP-Nr (User1) -->
+                                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Design"       Style="{StaticResource PropFieldLabel}"/>
+                                                    <TextBox   Grid.Row="2" Grid.Column="1" Style="{StaticResource PropFieldInput}"
+                                                               Text="{Binding Design, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    <TextBlock Grid.Row="2" Grid.Column="3" Text="ERP-Nr"       Style="{StaticResource PropFieldLabel}"/>
+                                                    <TextBox   Grid.Row="2" Grid.Column="4" Style="{StaticResource PropFieldInput}"
+                                                               Text="{Binding ErpNr, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                                    <!-- Row 3: KeyWord | Gewicht -->
+                                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="KeyWord"      Style="{StaticResource PropFieldLabel}"/>
+                                                    <TextBox   Grid.Row="3" Grid.Column="1" Style="{StaticResource PropFieldInput}"
+                                                               Text="{Binding KeyWord, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    <TextBlock Grid.Row="3" Grid.Column="3" Text="Gewicht (kg)" Style="{StaticResource PropFieldLabel}"/>
+                                                    <TextBox   Grid.Row="3" Grid.Column="4" Style="{StaticResource PropFieldInput}"
+                                                               Text="{Binding Weight, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                                    <!-- Row 4: Material | Kühlung -->
+                                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Material"     Style="{StaticResource PropFieldLabel}"/>
+                                                    <ComboBox  Grid.Row="4" Grid.Column="1" Style="{StaticResource PropFieldCombo}"
+                                                               ItemsSource="{Binding MaterialOptions}"
+                                                               SelectedItem="{Binding SelectedMaterial, Mode=TwoWay}"
+                                                               IsEditable="True"
+                                                               TextSearch.TextPath="Display"/>
+                                                    <TextBlock Grid.Row="4" Grid.Column="3" Text="Kühlung"      Style="{StaticResource PropFieldLabel}"/>
+                                                    <ComboBox  Grid.Row="4" Grid.Column="4" Style="{StaticResource PropFieldCombo}"
+                                                               ItemsSource="{Binding CoolantOptions}"
+                                                               SelectedItem="{Binding SelectedCoolant, Mode=TwoWay}"
+                                                               IsEditable="True"
+                                                               TextSearch.TextPath="Display"/>
+
+                                                    <!-- Row 5: Bemerkung — Label Col 0, TextBox spannt
+                                                         Wert-Spalten Col1-Col4, mehrzeilig.
+                                                         Drehrichtung + Max. Drehzahl wurden rausgenommen
+                                                         und werden im Eigenschaften-Tab via Property-Mapping
+                                                         (HAND, RPMX) angezeigt. -->
+                                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Bemerkung"
+                                                               Style="{StaticResource PropFieldLabel}"
+                                                               VerticalAlignment="Top" Margin="0,8,8,0"/>
+                                                    <TextBox   Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="4"
+                                                               Style="{StaticResource PropMultilineInput}" MinHeight="50"
+                                                               Margin="0,8,0,0"
+                                                               Text="{Binding Remark, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </Grid>
+
+                                        <!-- ===== Section: VERBINDUNGEN — gleiche Label-Spalten 130px ===== -->
+                                        <Border Style="{StaticResource PropSectionHeader}">
+                                            <TextBlock Text="VERBINDUNGEN" Style="{StaticResource PropSectionHeaderText}"/>
+                                        </Border>
+                                        <Grid Margin="0,0,0,2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="170"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="16"/>
+                                                        <ColumnDefinition Width="170"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="28"/>
+                                                        <RowDefinition Height="Auto"/>
+                                                    </Grid.RowDefinitions>
+
+                                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="ClampMe (Schaft)"   Style="{StaticResource PropFieldLabel}"/>
+                                                    <ComboBox  Grid.Row="0" Grid.Column="1" Style="{StaticResource PropFieldCombo}" HorizontalAlignment="Stretch"
+                                                               ItemsSource="{Binding ClampMeOptions}"
+                                                               Text="{Binding ClampMe, UpdateSourceTrigger=LostFocus}"
+                                                               TextSearch.TextPath="ClampId"
+                                                               ToolTip="Aufnahme-/Schaft-Code (ToolSysClamp)">
+                                                        <ComboBox.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <StackPanel Orientation="Horizontal">
+                                                                    <TextBlock Text="{Binding ClampId}"  Width="100" FontFamily="Consolas"/>
+                                                                    <TextBlock Text="{Binding Describe}" Foreground="#7A8694"/>
+                                                                </StackPanel>
+                                                            </DataTemplate>
+                                                        </ComboBox.ItemTemplate>
+                                                    </ComboBox>
+                                                    <TextBlock Grid.Row="0" Grid.Column="3" Text="ClampNext (Insert)" Style="{StaticResource PropFieldLabel}"/>
+                                                    <ComboBox  Grid.Row="0" Grid.Column="4" Style="{StaticResource PropFieldCombo}" HorizontalAlignment="Stretch"
+                                                               ItemsSource="{Binding ClampNextOptions}"
+                                                               Text="{Binding ClampNext, UpdateSourceTrigger=LostFocus}"
+                                                               TextSearch.TextPath="ClampId"
+                                                               ToolTip="Werkstueck-/Insert-Code. Codes mit '*' = Wendeplatten-Pattern.">
+                                                        <ComboBox.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <StackPanel Orientation="Horizontal">
+                                                                    <TextBlock Text="{Binding ClampId}"  Width="100" FontFamily="Consolas"/>
+                                                                    <TextBlock Text="{Binding Describe}" Foreground="#7A8694"/>
+                                                                </StackPanel>
+                                                            </DataTemplate>
+                                                        </ComboBox.ItemTemplate>
+                                                    </ComboBox>
+
+                                                    <!-- Wendeplatte-Picker (optional) — Spalten 2-5 stretch. -->
+                                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Wendeplatte" Style="{StaticResource PropFieldLabel}"
+                                                               Margin="0,6,8,0"
+                                                               Visibility="{Binding HasMatchingInserts, Converter={StaticResource BoolToVis}}"/>
+                                                    <ComboBox  Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4"
+                                                               Style="{StaticResource PropFieldCombo}" HorizontalAlignment="Stretch"
+                                                               IsEditable="False" Margin="0,6,0,0"
+                                                               ItemsSource="{Binding MatchingInserts}"
+                                                               SelectedItem="{Binding SelectedMatchingInsert, Mode=TwoWay}"
+                                                               ToolTip="Passende Wendeplatten zum ClampNext-Pattern (Read-only Hilfe)"
+                                                               Visibility="{Binding HasMatchingInserts, Converter={StaticResource BoolToVis}}">
+                                                        <ComboBox.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <StackPanel Orientation="Horizontal">
+                                                                    <TextBlock Text="{Binding ManufactId}"  Width="180" FontFamily="Consolas"/>
+                                                                    <TextBlock Text="{Binding ClampMe}"    Width="160" Foreground="#7A8694"/>
+                                                                    <TextBlock Text="{Binding Description}" Foreground="#5A6675"/>
+                                                                </StackPanel>
+                                                            </DataTemplate>
+                                                        </ComboBox.ItemTemplate>
+                                                    </ComboBox>
+                                                </Grid>
+
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </TabItem>
+
+                        <!-- TAB 2: EIGENSCHAFTEN — ISO-13399 Properties. -->
+                        <TabItem Header="Eigenschaften" DataContext="{Binding Properties}">
+                            <DockPanel LastChildFill="True" Margin="14,10,14,10">
+                                <Border DockPanel.Dock="Top" Style="{StaticResource PropSectionHeader}">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Left"  Text="ISO-13399 PROPERTIES" Style="{StaticResource PropSectionHeaderText}"/>
+                                        <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right"
+                                                   Text="{Binding Properties.Count, StringFormat='{}{0} Felder'}"
+                                                   FontSize="10" Foreground="#9AA3B0" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </Border>
+
+                                <Border DockPanel.Dock="Top" Background="#FFF8E1" BorderBrush="#F0D17B" BorderThickness="1"
+                                        CornerRadius="2" Padding="8,5" Margin="0,0,0,4"
+                                        Visibility="{Binding HasProperties, Converter={StaticResource InverseBoolToVis}}">
+                                    <TextBlock Text="Kein Property-Mapping in property_mapping.json fuer diese Untergruppe gepflegt."
+                                               FontSize="11" Foreground="#8A6300" TextWrapping="Wrap"/>
+                                </Border>
+
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <!-- Gleiches Layout wie Stammdaten: 2 Property-Paare pro Reihe,
+                                         Label fix 170px rechts-buendig, Value stretcht. UniformGrid
+                                         Columns=2 wickelt zeilenweise. VerticalAlignment=Top
+                                         verhindert dass UniformGrid sich auf die volle ScrollViewer-
+                                         Hoehe streckt — sonst wird jede Reihe stretched. -->
+                                    <ItemsControl ItemsSource="{Binding Properties}"
+                                                  VerticalAlignment="Top">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <UniformGrid Columns="2"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Height="32" Margin="0,0,16,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="170"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{Binding Label}"
+                                                               Style="{StaticResource PropFieldLabel}"
+                                                               ToolTip="{Binding Label}"/>
+                                                    <!-- Standard-TextBox fuer numerische/freie Werte -->
+                                                    <TextBox Grid.Column="1" Style="{StaticResource PropFieldInput}"
+                                                             Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                                                             Visibility="{Binding IsEnum, Converter={StaticResource InverseBoolToVis}}"/>
+                                                    <!-- Combo fuer Enum-Properties (z.B. HAND R/L) -->
+                                                    <ComboBox Grid.Column="1" Style="{StaticResource PropFieldCombo}"
+                                                              ItemsSource="{Binding EnumChoices}"
+                                                              Text="{Binding Value, UpdateSourceTrigger=LostFocus}"
+                                                              IsEditable="True" IsTextSearchEnabled="True"
+                                                              Visibility="{Binding IsEnum, Converter={StaticResource BoolToVis}}"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </TabItem>
+
+                        <!-- TAB 3: TECHNOLOGIE — Schnittwerte je Werkstoff/Variante.
+                             Quelle: TechnoValues. Pro Komponente N Werkstoffe x M
+                             Varianten ("Hallo Velo", "Hallo 2", ...). Save-Strategie
+                             ist DELETE-all + INSERT-all (siehe ComponentTechnoRepository). -->
+                        <TabItem Header="Technologie" DataContext="{Binding Techno}">
+                            <Grid Margin="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="240"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- LEFT: Werkstoff-Liste + Add/Remove -->
+                                <DockPanel Grid.Column="0">
+                                    <!-- Header-Zeile mit identischer Hoehe wie die Schnittdaten-
+                                         Header-Zeile rechts (MinHeight=32, Margin=8 unten),
+                                         damit ListBox links und Karten rechts auf derselben
+                                         Top-Y-Position starten. -->
+                                    <Border DockPanel.Dock="Top" MinHeight="32" Margin="0,0,0,8">
+                                        <TextBlock Text="WERKSTOFFE" VerticalAlignment="Center"
+                                                   Style="{StaticResource SectionHeader}"
+                                                   Margin="2,0,0,0"/>
+                                    </Border>
+                                    <Grid DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button Grid.Column="0" Content="+ Werkstoff" Padding="6,3" Margin="0,0,2,0"
+                                                Command="{Binding AddMaterialCommand}"/>
+                                        <Button Grid.Column="1" Content="− Entfernen" Padding="6,3" Margin="2,0,0,0"
+                                                Command="{Binding RemoveMaterialCommand}"
+                                                CommandParameter="{Binding SelectedMaterial}"/>
+                                    </Grid>
+                                    <ListBox ItemsSource="{Binding Materials}"
+                                             SelectedItem="{Binding SelectedMaterial, Mode=TwoWay}">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <!-- ISO-513-Symbol-Badge — Farbe + Buchstabe wie im
+                                                         Material-Picker-Tree, abgeleitet aus Quality.Split('.')[0]. -->
+                                                    <Border Grid.Column="0"
+                                                            Width="22" Height="22" CornerRadius="2"
+                                                            VerticalAlignment="Top" Margin="0,2,8,0"
+                                                            Background="{Binding SymbolColor}"
+                                                            Visibility="{Binding HasSymbol, Converter={StaticResource BoolToVis}}">
+                                                        <TextBlock Text="{Binding SymbolText}"
+                                                                   Foreground="White" FontWeight="Bold"
+                                                                   FontSize="11" HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="{Binding Display}" FontWeight="SemiBold"/>
+                                                        <TextBlock FontSize="10" Foreground="#888">
+                                                            <Run Text="{Binding Quality, StringFormat='Qualität {0}', Mode=OneWay}"/>
+                                                            <Run Text="·" Foreground="#BBB"/>
+                                                            <Run Text="{Binding TechCodeDisplay, Mode=OneWay}"/>
+                                                        </TextBlock>
+                                                        <TextBlock Text="{Binding Variants.Count, StringFormat='{}{0} Variante(n)'}"
+                                                                   FontSize="10" Foreground="#666"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </DockPanel>
+
+                                <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch"
+                                              Background="Transparent" ResizeBehavior="PreviousAndNext"/>
+
+                                <!-- RIGHT: Varianten als horizontale Karten -->
+                                <DockPanel Grid.Column="2">
+                                    <!-- Header: SCHNITTDATEN-Titel links + Variant-Buttons rechts.
+                                         MinHeight=32 passt zur WERKSTOFFE-Header-Zeile. Save
+                                         liegt im Ribbon-Tab "Komponente". -->
+                                    <Grid DockPanel.Dock="Top" MinHeight="32" Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="SCHNITTDATEN"
+                                                   Style="{StaticResource SectionHeader}"
+                                                   VerticalAlignment="Center" Margin="2,0,0,0"/>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                                    VerticalAlignment="Center">
+                                            <!-- Globaler "− Variante" weggefallen — Loeschen
+                                                 erfolgt direkt per ×-Button auf jeder Karte. -->
+                                            <Button Content="+ Variante" Padding="8,3"
+                                                    Command="{Binding AddVariantCommand}"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- Empty-State -->
+                                    <Border DockPanel.Dock="Top" Background="#FFF8E1" BorderBrush="#F0D17B"
+                                            BorderThickness="1" CornerRadius="2" Padding="8,5" Margin="0,0,0,4"
+                                            Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="Keine Technologiedaten hinterlegt — '+ Werkstoff' anlegen."
+                                                   FontSize="11" Foreground="#8A6300" TextWrapping="Wrap"/>
+                                    </Border>
+
+                                    <!-- Varianten als horizontale ScrollList -->
+                                    <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                                  VerticalScrollBarVisibility="Auto">
+                                        <ItemsControl ItemsSource="{Binding SelectedMaterial.Variants}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Orientation="Horizontal"/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Width="285" Margin="0,0,8,0" Padding="10"
+                                                            CornerRadius="3" BorderThickness="1"
+                                                            BorderBrush="#D0D7DE" Background="#F8FAFC">
+                                                        <Border.Resources>
+                                                            <Style x:Key="TFLabel" TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="#555"/>
+                                                                <Setter Property="FontSize" Value="11"/>
+                                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                            </Style>
+                                                            <Style x:Key="TFUnit" TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="#999"/>
+                                                                <Setter Property="FontSize" Value="10"/>
+                                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                                <Setter Property="Margin" Value="4,0,0,0"/>
+                                                            </Style>
+                                                            <Style x:Key="TFInput" TargetType="TextBox">
+                                                                <Setter Property="HorizontalContentAlignment" Value="Right"/>
+                                                                <Setter Property="Padding" Value="3,1"/>
+                                                                <Setter Property="MinHeight" Value="22"/>
+                                                            </Style>
+                                                        </Border.Resources>
+                                                        <StackPanel>
+                                                            <!-- Beschreibung + Loeschen-Button. Der ×-Button
+                                                                 ruft RemoveVariantCommand am Tab-VM mit DIESER
+                                                                 Variante als Parameter auf — DataContext des
+                                                                 Buttons ist die Variant-VM, daher der
+                                                                 ItemsControl-Ancestor-Lookup. -->
+                                                            <Grid Margin="0,0,0,8">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBox Grid.Column="0"
+                                                                         Text="{Binding Describe, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}"
+                                                                         FontWeight="SemiBold" FontSize="13"
+                                                                         Padding="3,2"/>
+                                                                <Button Grid.Column="1" Content="×"
+                                                                        Width="22" Height="22" Margin="4,0,0,0"
+                                                                        FontWeight="Bold" Padding="0"
+                                                                        Foreground="#A53"
+                                                                        ToolTip="Variante löschen"
+                                                                        Command="{Binding DataContext.RemoveVariantCommand,
+                                                                                  RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                        CommandParameter="{Binding}"/>
+                                                            </Grid>
+
+                                                            <!-- ap — Axiale Tiefe -->
+                                                            <Grid Margin="0,2">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="32"/>
+                                                                    <ColumnDefinition Width="95"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="55"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Grid.Column="0" Text="ap" Style="{StaticResource TFLabel}" FontWeight="SemiBold"/>
+                                                                <TextBlock Grid.Column="1" Text="Axiale Tiefe" Style="{StaticResource TFLabel}"/>
+                                                                <TextBox Grid.Column="2" Style="{StaticResource TFInput}"
+                                                                         Text="{Binding AxialDepth, StringFormat=F2, UpdateSourceTrigger=LostFocus}"/>
+                                                                <TextBlock Grid.Column="3" Text="mm" Style="{StaticResource TFUnit}"/>
+                                                            </Grid>
+                                                            <!-- ae — Radiale Zustellung -->
+                                                            <Grid Margin="0,2">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="32"/>
+                                                                    <ColumnDefinition Width="95"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="55"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Grid.Column="0" Text="ae" Style="{StaticResource TFLabel}" FontWeight="SemiBold"/>
+                                                                <TextBlock Grid.Column="1" Text="Radiale Zust." Style="{StaticResource TFLabel}"/>
+                                                                <TextBox Grid.Column="2" Style="{StaticResource TFInput}"
+                                                                         Text="{Binding RadialDepth, StringFormat=F2, UpdateSourceTrigger=LostFocus}"/>
+                                                                <TextBlock Grid.Column="3" Text="mm" Style="{StaticResource TFUnit}"/>
+                                                            </Grid>
+                                                            <!-- Vc — Schnittgeschwindigkeit -->
+                                                            <Grid Margin="0,2">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="32"/>
+                                                                    <ColumnDefinition Width="95"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="55"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Grid.Column="0" Text="Vc" Style="{StaticResource TFLabel}" FontWeight="SemiBold"/>
+                                                                <TextBlock Grid.Column="1" Text="Schnittmeter" Style="{StaticResource TFLabel}"/>
+                                                                <TextBox Grid.Column="2" Style="{StaticResource TFInput}"
+                                                                         Text="{Binding SpeedVc, StringFormat=F1, UpdateSourceTrigger=LostFocus}"/>
+                                                                <TextBlock Grid.Column="3" Text="m/min" Style="{StaticResource TFUnit}"/>
+                                                            </Grid>
+                                                            <!-- n — Drehzahl -->
+                                                            <Grid Margin="0,2">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="32"/>
+                                                                    <ColumnDefinition Width="95"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="55"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Grid.Column="0" Text="n" Style="{StaticResource TFLabel}" FontWeight="SemiBold"/>
+                                                                <TextBlock Grid.Column="1" Text="Drehzahl" Style="{StaticResource TFLabel}"/>
+                                                                <TextBox Grid.Column="2" Style="{StaticResource TFInput}"
+                                                                         Text="{Binding SpeedRpm, StringFormat=F0, UpdateSourceTrigger=LostFocus}"/>
+                                                                <TextBlock Grid.Column="3" Text="1/min" Style="{StaticResource TFUnit}"/>
+                                                            </Grid>
+                                                            <!-- fn — Vorschub pro Umdrehung -->
+                                                            <Grid Margin="0,2">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="32"/>
+                                                                    <ColumnDefinition Width="95"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="55"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Grid.Column="0" Text="fn" Style="{StaticResource TFLabel}" FontWeight="SemiBold"/>
+                                                                <TextBlock Grid.Column="1" Text="Vorschub/Umdr." Style="{StaticResource TFLabel}"/>
+                                                                <TextBox Grid.Column="2" Style="{StaticResource TFInput}"
+                                                                         Text="{Binding FeedFn, StringFormat=F3, UpdateSourceTrigger=LostFocus}"/>
+                                                                <TextBlock Grid.Column="3" Text="mm/U" Style="{StaticResource TFUnit}"/>
+                                                            </Grid>
+                                                            <!-- Vf — Vorschubgeschwindigkeit -->
+                                                            <Grid Margin="0,2">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="32"/>
+                                                                    <ColumnDefinition Width="95"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="55"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Grid.Column="0" Text="Vf" Style="{StaticResource TFLabel}" FontWeight="SemiBold"/>
+                                                                <TextBlock Grid.Column="1" Text="Vorschub" Style="{StaticResource TFLabel}"/>
+                                                                <TextBox Grid.Column="2" Style="{StaticResource TFInput}"
+                                                                         Text="{Binding Vf, StringFormat=F1, UpdateSourceTrigger=LostFocus, TargetNullValue=''}"/>
+                                                                <TextBlock Grid.Column="3" Text="mm/min" Style="{StaticResource TFUnit}"/>
+                                                            </Grid>
+                                                            <!-- F↓ — Eintauchvorschub -->
+                                                            <Grid Margin="0,2">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="32"/>
+                                                                    <ColumnDefinition Width="95"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="55"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Grid.Column="0" Text="F↓" Style="{StaticResource TFLabel}" FontWeight="SemiBold"/>
+                                                                <TextBlock Grid.Column="1" Text="Eintauchen" Style="{StaticResource TFLabel}"/>
+                                                                <TextBox Grid.Column="2" Style="{StaticResource TFInput}"
+                                                                         Text="{Binding FPlunge, StringFormat=F1, UpdateSourceTrigger=LostFocus, TargetNullValue=''}"/>
+                                                                <TextBlock Grid.Column="3" Text="mm/min" Style="{StaticResource TFUnit}"/>
+                                                            </Grid>
+                                                            <!-- F↑ — Rückzugsvorschub -->
+                                                            <Grid Margin="0,2">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="32"/>
+                                                                    <ColumnDefinition Width="95"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="55"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Grid.Column="0" Text="F↑" Style="{StaticResource TFLabel}" FontWeight="SemiBold"/>
+                                                                <TextBlock Grid.Column="1" Text="Rückzug" Style="{StaticResource TFLabel}"/>
+                                                                <TextBox Grid.Column="2" Style="{StaticResource TFInput}"
+                                                                         Text="{Binding FRetract, StringFormat=F1, UpdateSourceTrigger=LostFocus, TargetNullValue=''}"/>
+                                                                <TextBlock Grid.Column="3" Text="mm/min" Style="{StaticResource TFUnit}"/>
+                                                            </Grid>
+                                                            <!-- fz — Spandicke -->
+                                                            <Grid Margin="0,2">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="32"/>
+                                                                    <ColumnDefinition Width="95"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="55"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Grid.Column="0" Text="fz" Style="{StaticResource TFLabel}" FontWeight="SemiBold"/>
+                                                                <TextBlock Grid.Column="1" Text="Spandicke" Style="{StaticResource TFLabel}"/>
+                                                                <TextBox Grid.Column="2" Style="{StaticResource TFInput}"
+                                                                         Text="{Binding Fz, StringFormat=F3, UpdateSourceTrigger=LostFocus, TargetNullValue=''}"/>
+                                                                <TextBlock Grid.Column="3" Text="mm" Style="{StaticResource TFUnit}"/>
+                                                            </Grid>
+                                                            <!-- P — Leistung -->
+                                                            <Grid Margin="0,2">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="32"/>
+                                                                    <ColumnDefinition Width="95"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="55"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Grid.Column="0" Text="P" Style="{StaticResource TFLabel}" FontWeight="SemiBold"/>
+                                                                <TextBlock Grid.Column="1" Text="Leistung" Style="{StaticResource TFLabel}"/>
+                                                                <TextBox Grid.Column="2" Style="{StaticResource TFInput}"
+                                                                         Text="{Binding Power, StringFormat=F2, UpdateSourceTrigger=LostFocus, TargetNullValue=''}"/>
+                                                                <TextBlock Grid.Column="3" Text="kW" Style="{StaticResource TFUnit}"/>
+                                                            </Grid>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </DockPanel>
+                            </Grid>
+                        </TabItem>
+
+                        <!-- TAB 4: VERWENDUNG -->
+                        <TabItem Header="Verwendung" DataContext="{Binding Usage}">
+                            <DockPanel LastChildFill="True" Margin="8">
+                                <Grid DockPanel.Dock="Top" Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding StatusText}"
+                                               Foreground="#666" VerticalAlignment="Center"/>
+                                    <ProgressBar Grid.Column="1" IsIndeterminate="True" Width="80" Height="6"
+                                                 Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"/>
+                                </Grid>
+                                <DataGrid ItemsSource="{Binding Entries}"
+                                          AutoGenerateColumns="False" IsReadOnly="True"
+                                          SelectionMode="Single"
+                                          GridLinesVisibility="Horizontal" HeadersVisibility="Column">
+                                    <DataGrid.Resources>
+                                        <ContextMenu x:Key="UsageRowMenu">
+                                            <MenuItem Header="In MDM öffnen"
+                                                      Command="{Binding PlacementTarget.Tag.OpenInMdmCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                      CommandParameter="{Binding CardId}"/>
+                                        </ContextMenu>
+                                    </DataGrid.Resources>
+                                    <DataGrid.RowStyle>
+                                        <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                                            <Setter Property="ContextMenu" Value="{StaticResource UsageRowMenu}"/>
+                                            <Setter Property="Tag" Value="{Binding DataContext, RelativeSource={RelativeSource AncestorType=DataGrid}}"/>
+                                        </Style>
+                                    </DataGrid.RowStyle>
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="MDM-ID"           Binding="{Binding CardId}"     Width="70"/>
+                                        <DataGridTextColumn Header="Teilename"        Binding="{Binding PartName}"   Width="170"/>
+                                        <DataGridTextColumn Header="Artikelnummer"    Binding="{Binding ArticleNo}"  Width="120"/>
+                                        <DataGridTextColumn Header="Zeichnungsnummer" Binding="{Binding DrawingNo}"  Width="140"/>
+                                        <DataGridTextColumn Header="MDM-Operation"    Binding="{Binding Operation}"  Width="150"/>
+                                        <DataGridTextColumn Header="Maschine"         Binding="{Binding Machine}"    Width="160"/>
+                                        <DataGridTextColumn Header="T Nummer"         Binding="{Binding TNumber}"    Width="70"/>
+                                        <DataGridTextColumn Header="Baugruppe-ID"     Binding="{Binding AsmManufactId}" Width="*"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </DockPanel>
+                        </TabItem>
+
+                        <!-- TAB 3: HISTORIE -->
+                        <TabItem Header="Historie" DataContext="{Binding History}">
+                            <DockPanel LastChildFill="True" Margin="8">
+                                <Grid DockPanel.Dock="Top" Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding StatusText}"
+                                               Foreground="#666" VerticalAlignment="Center"/>
+                                    <ProgressBar Grid.Column="1" IsIndeterminate="True" Width="80" Height="6"
+                                                 Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"/>
+                                </Grid>
+                                <DataGrid ItemsSource="{Binding Entries}"
+                                          AutoGenerateColumns="False" IsReadOnly="True"
+                                          SelectionMode="Single"
+                                          GridLinesVisibility="Horizontal" HeadersVisibility="Column">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Datum / Zeit"    Binding="{Binding TimeAndDate, StringFormat='dd.MM.yyyy HH:mm:ss'}" Width="140"/>
+                                        <DataGridTextColumn Header="Event"           Binding="{Binding EventTypeName}" Width="110"/>
+                                        <DataGridTextColumn Header="Benutzer"        Binding="{Binding UserName}"      Width="100"/>
+                                        <DataGridTextColumn Header="Info"            Binding="{Binding InfoText}"      Width="*"/>
+                                        <DataGridTextColumn Header="Bemerkung"       Binding="{Binding Remark}"        Width="*"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </DockPanel>
+                        </TabItem>
+
+                        <!-- TAB 4: BAUGRUPPEN — alle Asm in denen die Komponente steckt.
+                             Rechtsklick → "Gehe zu Baugruppe" navigiert zum Browser-
+                             Workspace und selektiert die Assembly. -->
+                        <TabItem Header="Baugruppen" DataContext="{Binding Assemblies}">
+                            <DockPanel LastChildFill="True" Margin="8">
+                                <Grid DockPanel.Dock="Top" Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding StatusText}"
+                                               Foreground="#666" VerticalAlignment="Center"/>
+                                    <ProgressBar Grid.Column="1" IsIndeterminate="True" Width="80" Height="6"
+                                                 Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"/>
+                                </Grid>
+                                <DataGrid ItemsSource="{Binding Entries}"
+                                          AutoGenerateColumns="False" IsReadOnly="True"
+                                          SelectionMode="Single"
+                                          GridLinesVisibility="Horizontal" HeadersVisibility="Column">
+                                    <DataGrid.Resources>
+                                        <ContextMenu x:Key="AsmRowMenu">
+                                            <MenuItem Header="Gehe zu Baugruppe"
+                                                      Command="{Binding PlacementTarget.Tag.GoToAssemblyCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                      CommandParameter="{Binding AsmManufactId}"/>
+                                        </ContextMenu>
+                                    </DataGrid.Resources>
+                                    <DataGrid.RowStyle>
+                                        <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                                            <Setter Property="ContextMenu" Value="{StaticResource AsmRowMenu}"/>
+                                            <!-- Tag traegt das DataContext (= ComponentAssembliesVm) durch
+                                                 zum ContextMenu, damit der Command via PlacementTarget.Tag
+                                                 aufgeloest werden kann. -->
+                                            <Setter Property="Tag" Value="{Binding DataContext, RelativeSource={RelativeSource AncestorType=DataGrid}}"/>
+                                        </Style>
+                                    </DataGrid.RowStyle>
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Baugruppe-ID" Binding="{Binding AsmManufactId}"  Width="200"/>
+                                        <DataGridTextColumn Header="Beschreibung" Binding="{Binding AsmDescription}" Width="*"/>
+                                        <DataGridTextColumn Header="Pos"          Binding="{Binding PosIndex}"       Width="50"/>
+                                        <DataGridTextColumn Header="Anz."         Binding="{Binding Count}"          Width="50"/>
+                                        <DataGridTextColumn Header="Erstellt"     Binding="{Binding Created, StringFormat=dd.MM.yyyy}"  Width="90"/>
+                                        <DataGridTextColumn Header="Geändert"     Binding="{Binding Modified, StringFormat=dd.MM.yyyy}" Width="90"/>
+                                        <DataGridTextColumn Header="Visum"        Binding="{Binding Visum}"          Width="60"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </DockPanel>
+                        </TabItem>
+                    </TabControl>
+                    <!-- =============== /Detail-Tabs =============== -->
+                </Grid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

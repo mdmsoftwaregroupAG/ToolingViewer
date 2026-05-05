@@ -39,13 +39,22 @@
                 <TextBlock Text="{Binding CamList.StatusText}"/>
             </StatusBarItem>
             <StatusBarItem DockPanel.Dock="Right" Padding="12,0" HorizontalContentAlignment="Right">
+                <TextBlock Text="{Binding Cursor.Display}"
+                           FontFamily="Consolas"
+                           FontSize="12"
+                           MinWidth="240"
+                           TextAlignment="Right"
+                           ToolTip="Maus-Welt-Position im 3D-Viewport (mm)"/>
+            </StatusBarItem>
+            <Separator DockPanel.Dock="Right" Background="#3389C7" Margin="0,4"/>
+            <StatusBarItem DockPanel.Dock="Right" Padding="12,0" HorizontalContentAlignment="Right">
                 <TextBlock Text="{Binding Detail.ExportStatus}" FontWeight="SemiBold"/>
             </StatusBarItem>
         </StatusBar>
 
         <!-- Fluent Ribbon — Tab-Sync per Behavior an MainVm.CurrentWorkspace. -->
         <Fluent:Ribbon DockPanel.Dock="Top"
-                       b:RibbonWorkspaceBinding.Workspace="{Binding CurrentWorkspace, Mode=TwoWay}">
+                       b:RibbonWorkspaceBinding.Workspace="{Binding CurrentWorkspace, Mode=TwoWay}" >
             <Fluent:Ribbon.Menu>
                 <Fluent:Backstage Header="Datei" IsOpen="{Binding IsBackstageOpen, Mode=TwoWay}">
                     <Fluent:BackstageTabControl>
@@ -58,6 +67,9 @@
                                 <TextBlock Text="{Binding Paths.MdmDataRoot,    StringFormat='MDM-Data-Root:  {0}'}" Foreground="#888" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Fluent:BackstageTabItem>
+                        <Fluent:Button Header="Komponenten-Bibliothek"
+                                       Command="{Binding ActivateComponentLibraryCommand}"
+                                       ToolTip="Alle Komponenten der DB durchsuchen, nach Werkzeug-Kategorie filtern"/>
                         <Fluent:Button Header="Komponenten Mapping"
                                        Command="{Binding ActivateComponentMappingCommand}"
                                        ToolTip="Property-Mapping für Components bearbeiten"/>
@@ -73,7 +85,7 @@
             </Fluent:Ribbon.Menu>
 
             <!-- CAM-Liste — sichtbar wenn mdm-id gesetzt UND Tool-Workspace aktiv. -->
-            <Fluent:RibbonTabItem Header="{Binding CamList.Header}"
+            <Fluent:RibbonTabItem Header="{Binding CamList.Header}" Margin="5"
                                   b:RibbonWorkspaceBinding.TabKey="cam"
                                   Visibility="{Binding ShowCamListRibbonTab, Converter={StaticResource BoolToVis}}">
                 <Fluent:RibbonGroupBox Header="CAM-Werkzeugliste">
@@ -97,6 +109,12 @@
                                    Icon="{StaticResource data-export-small}"
                                    LargeIcon="{StaticResource data-export-large}"
                                    ToolTip="GTC-Paket für aktuell selektiertes Tool exportieren"/>
+                    <Fluent:Button Header="HTML-Datenblatt"
+                                   Command="{Binding ExportCamHtmlCommand}"
+                                   Size="Large"
+                                   Icon="{StaticResource data-export-small}"
+                                   LargeIcon="{StaticResource data-export-large}"
+                                   ToolTip="Pro-Look HTML-Datenblatt für aktuelles CAM-Werkzeug (Baugruppe + T-Nr + Komponenten) nach OneDrive\Documents\MY MDM\TOOLING\&lt;asm&gt;"/>
                 </Fluent:RibbonGroupBox>
             </Fluent:RibbonTabItem>
 
@@ -156,6 +174,121 @@
                 </Fluent:RibbonGroupBox>
             </Fluent:RibbonTabItem>
 
+            <!-- Komponenten-Bibliothek — Tool-Workspace mit 2-stufigem
+                 Filter (ToolTaxonomy aus tool_taxonomy.json + DB.ToolGroups).
+                 6 von 9 Buttons haben Dropdowns mit Sub-MenuItems
+                 (Untergruppen-Namen + Icons). Spezialgruppe / Wendeplatten
+                 / Misc. Tools sind direkte Filter-Buttons ohne Dropdown.
+                 CommandParameter-Format: "Family|Sub" oder "Family|" (Top-only). -->
+            <Fluent:RibbonTabItem Header="Komponenten"
+                                  b:RibbonWorkspaceBinding.TabKey="components"
+                                  Visibility="{Binding ShowComponentLibraryRibbonTab, Converter={StaticResource BoolToVis}}">
+                <Fluent:RibbonGroupBox Header="Liste">
+                    <Fluent:Button Header="Filter aufheben"
+                                   Command="{Binding ComponentLibrary.ResetFilterCommand}"
+                                   Size="Middle"
+                                   Icon="{StaticResource close-small}"
+                                   LargeIcon="{StaticResource close-large}"
+                                   ToolTip="Alle Filter zuruecksetzen — zeigt alle Komponenten"/>
+                    <Fluent:Button Header="Neu laden"
+                                   Command="{Binding ComponentLibrary.LoadCommand}"
+                                   Size="Middle"
+                                   Icon="{StaticResource button-refresh-small}"
+                                   LargeIcon="{StaticResource button-refresh-large}"
+                                   ToolTip="Komponenten + Mapping + Taxonomy aus Disk neu laden"/>
+                </Fluent:RibbonGroupBox>
+
+                <!-- Komponente bearbeiten — Speichern der Eigenschaften der
+                     aktuell selektierten Komponente. IsEnabled kommt aus
+                     IsDirty der Properties-VM (geht erst aus dem Disabled-
+                     State wenn der User wirklich was geaendert hat). -->
+                <Fluent:RibbonGroupBox Header="Komponente">
+                    <Fluent:Button Header="Speichern"
+                                   Command="{Binding ComponentLibrary.Tabs.SaveAllCommand}"
+                                   IsEnabled="{Binding ComponentLibrary.Tabs.IsAnyDirty}"
+                                   Size="Large"
+                                   Icon="{StaticResource data-export-small}"
+                                   LargeIcon="{StaticResource data-export-large}"
+                                   ToolTip="Aenderungen an Stammdaten/Properties UND Schnittwerten in die DB schreiben"/>
+                    <Fluent:Button Header="HTML-Datenblatt"
+                                   Command="{Binding ComponentLibrary.ExportComponentHtmlCommand}"
+                                   Size="Large"
+                                   Icon="{StaticResource data-export-small}"
+                                   LargeIcon="{StaticResource data-export-large}"
+                                   ToolTip="Pro-Look HTML-Datenblatt für aktuelle Komponente (Stammdaten + ISO-13399 + 3D-Iso-Bild) nach OneDrive\Documents\MY MDM\TOOLING\COMPONENTS\&lt;id&gt;"/>
+                </Fluent:RibbonGroupBox>
+
+                <Fluent:RibbonGroupBox Header="CAM-Werkzeuge">
+                    <!-- Sub-Items werden dynamisch aus ToolGroups (DB) befuellt
+                         (siehe ComponentLibraryVm.FillSubsCollection +
+                         ToolTaxonomy.Build). Damit ist der Ribbon konsistent
+                         mit dem Filter — kein hardcoded Header → DB-Mismatch
+                         mehr (z.B. "NC Senker" vs DB "NC-Anbohrer"). -->
+                    <Fluent:DropDownButton Header="Bohrgruppe" Size="Large"
+                                           Icon="{StaticResource di_Drill}"
+                                           LargeIcon="{StaticResource di_Drill}"
+                                           ItemsSource="{Binding ComponentLibrary.SubsBohrgruppe}"
+                                           ItemTemplate="{StaticResource SubItemTemplate}"/>
+
+                    <Fluent:DropDownButton Header="Fräsgruppe" Size="Large"
+                                           Icon="{StaticResource di_EndMill}"
+                                           LargeIcon="{StaticResource di_EndMill}"
+                                           ItemsSource="{Binding ComponentLibrary.SubsFraesgruppe}"
+                                           ItemTemplate="{StaticResource SubItemTemplate}"/>
+
+                    <Fluent:Button Header="Spezialgruppe" Size="Large"
+                                   Command="{Binding ComponentLibrary.FilterByGroupCommand}"
+                                   CommandParameter="Spezialgruppe|"
+                                   Icon="{StaticResource di_Undefined}"
+                                   LargeIcon="{StaticResource di_Undefined}"/>
+
+                    <Fluent:DropDownButton Header="Drehgruppe" Size="Large"
+                                           Icon="{StaticResource di_TurnTool}"
+                                           LargeIcon="{StaticResource di_TurnTool}"
+                                           ItemsSource="{Binding ComponentLibrary.SubsDrehgruppe}"
+                                           ItemTemplate="{StaticResource SubItemTemplate}"/>
+                </Fluent:RibbonGroupBox>
+
+                <Fluent:RibbonGroupBox Header="Teile">
+                    <Fluent:Button Header="Wendeplatten" Size="Large"
+                                   Command="{Binding ComponentLibrary.FilterByGroupCommand}"
+                                   CommandParameter="Wendeplatten|"
+                                   Icon="{StaticResource di_Insert}"
+                                   LargeIcon="{StaticResource di_Insert}"/>
+
+                    <Fluent:DropDownButton Header="Werkzeughalter" Size="Large"
+                                           Icon="{StaticResource di_Holder}"
+                                           LargeIcon="{StaticResource di_Holder}"
+                                           ItemsSource="{Binding ComponentLibrary.SubsWerkzeughalter}"
+                                           ItemTemplate="{StaticResource SubItemTemplate}"/>
+
+                    <Fluent:DropDownButton Header="Verlängerungen" Size="Large"
+                                           Icon="{StaticResource di_Shank}"
+                                           LargeIcon="{StaticResource di_Shank}"
+                                           ItemsSource="{Binding ComponentLibrary.SubsVerlaengerungen}"
+                                           ItemTemplate="{StaticResource SubItemTemplate}"/>
+
+                    <Fluent:DropDownButton Header="Zubehörteile" Size="Large"
+                                           Icon="{StaticResource di_clamping}"
+                                           LargeIcon="{StaticResource di_clamping}"
+                                           ItemsSource="{Binding ComponentLibrary.SubsZubehoerteile}"
+                                           ItemTemplate="{StaticResource SubItemTemplate}"/>
+
+                    <Fluent:Button Header="Misc. Tools" Size="Large"
+                                   Command="{Binding ComponentLibrary.FilterByGroupCommand}"
+                                   CommandParameter="MiscTools|"
+                                   Icon="{StaticResource di_Undefined}"
+                                   LargeIcon="{StaticResource di_Undefined}"/>
+                </Fluent:RibbonGroupBox>
+
+                <Fluent:RibbonGroupBox Header="Technologie">
+                    <Fluent:Button Header="Technologie" Size="Large"
+                                   Icon="{StaticResource di_TechnoData}"
+                                   LargeIcon="{StaticResource di_TechnoData}"
+                                   ToolTip="Technologie-Daten — Folgt"/>
+                </Fluent:RibbonGroupBox>
+            </Fluent:RibbonTabItem>
+
             <!-- Bibliothek — Tool-Workspace. -->
             <Fluent:RibbonTabItem Header="Bibliothek"
                                   b:RibbonWorkspaceBinding.TabKey="browser"
@@ -181,6 +314,12 @@
                                    Icon="{StaticResource data-export-small}"
                                    LargeIcon="{StaticResource data-export-large}"
                                    ToolTip="GTC-Paket für aktuell selektierte Assembly exportieren"/>
+                    <Fluent:Button Header="HTML-Datenblatt"
+                                   Command="{Binding Detail.ExportHtmlCommand}"
+                                   Size="Large"
+                                   Icon="{StaticResource data-export-small}"
+                                   LargeIcon="{StaticResource data-export-large}"
+                                   ToolTip="Pro-Look HTML-Datenblatt nach OneDrive\Documents\MY MDM\TOOLING\&lt;asm&gt; exportieren"/>
                 </Fluent:RibbonGroupBox>
             </Fluent:RibbonTabItem>
 
@@ -192,6 +331,7 @@
              Visual3D-Items behalten immer denselben Parent. -->
         <Grid>
             <views:ToolWorkspaceView      Visibility="{Binding IsToolWorkspace,          Converter={StaticResource BoolToVis}}"/>
+            <views:ComponentLibraryView   Visibility="{Binding IsComponentLibraryActive, Converter={StaticResource BoolToVis}}"/>
             <views:ComponentMappingView   Visibility="{Binding IsComponentMappingActive, Converter={StaticResource BoolToVis}}"/>
             <views:AssemblyMappingView    Visibility="{Binding IsAssemblyMappingActive,  Converter={StaticResource BoolToVis}}"/>
         </Grid>
