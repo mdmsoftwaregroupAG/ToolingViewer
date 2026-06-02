@@ -152,26 +152,41 @@ public partial class ComponentDetailVm : ObservableObject
 
             // Mesh ohne Transform am Origin — pro Body eigene Diffuse-Farbe aus MdmPrt.
             var fallback = Visual3DHelpers.ColorForId(child.CompId);
-            _meshVisual = Visual3DHelpers.BuildBodiesVisual(doc, fallback);
+            _meshVisual = Visual3DHelpers.BuildBodiesVisual(doc, fallback, child.CompId);
             if (Show3D && _meshVisual is ModelVisual3D mv && mv.Children.Count > 0)
                 SceneItems.Add(_meshVisual);
 
             // Component-Maße aus Mapping (value_to_property reverse-lookup).
+            // Nutzt Find()-Extension mit Wildcard-Fallback ("M:*") — sonst
+            // greift z.B. bei Messerkopf (SubGroup 0..4, Mapping als "130:*"
+            // gepflegt) der exakte Lookup nicht und alle Bemassungen fehlen.
             if (mapping != null && comp != null)
             {
-                var compKey = $"{child.GroupNo ?? -1}:{child.SubGroup ?? 0}";
-                if (mapping.Groups.TryGetValue(compKey, out var compGm))
+                var compGm = mapping.Find(child.GroupNo, child.SubGroup);
+                if (compGm != null)
                 {
                     var vals = ExtractComponentVals(comp);
                     _gtcClassId = compGm.GtcGenericClassId;
                     _isToolItem = string.Equals(compGm.ToolType, "tool_item",
                                       StringComparison.OrdinalIgnoreCase);
-                    _cuttingLen   = ResolveByPropertyName(compGm, vals, "LU")   ?? 0;
+                    // Reibahlen / REASCYLS haben beide ISO-Properties LE
+                    // (cutting edge length) UND LU (usable length) als separate
+                    // Felder. Form-Label „Schneidenlänge" zeigt LE, „Max. Tiefe"
+                    // zeigt LUX (≈LU). Daher LE bevorzugt fuer _cuttingLen,
+                    // sonst Fallback auf LU. Fuer Bohrer/Fraeser ohne LE
+                    // bleibt LU der Hauptwert wie bisher.
+                    _cuttingLen   = ResolveByPropertyName(compGm, vals, "LE")
+                                  ?? ResolveByPropertyName(compGm, vals, "LU")   ?? 0;
                     _stage1Len    = ResolveByPropertyName(compGm, vals, "LU2")  ?? 0;
                     // GTC-Standard: APMX = Max. Schnitttiefe (Bohrer/Fräser).
-                    // Fallback "LMAX" für Legacy-Mappings.
+                    // Fallback „LMAX" für Legacy-Mappings; zusätzlich LU als
+                    // Letzter Fallback fuer Reibahlen wo APMX nicht gepflegt
+                    // ist und LU semantisch die Max-Tiefe darstellt.
                     _lmaxValue    = ResolveByPropertyName(compGm, vals, "APMX")
-                                  ?? ResolveByPropertyName(compGm, vals, "LMAX")  ?? 0;
+                                  ?? ResolveByPropertyName(compGm, vals, "LMAX")
+                                  ?? (_cuttingLen > 0 && ResolveByPropertyName(compGm, vals, "LE") is not null
+                                       ? ResolveByPropertyName(compGm, vals, "LU") : null)
+                                  ?? 0;
                     _elMaxValue   = ResolveByPropertyName(compGm, vals, "ELMAX") ?? 0;
                     _elMinValue   = ResolveByPropertyName(compGm, vals, "ELMIN") ?? 0;
                     _compTotalLen = ResolveByPropertyName(compGm, vals, "OAL")   ?? 0;
@@ -234,7 +249,7 @@ public partial class ComponentDetailVm : ObservableObject
             // Drills wo Val10 in der DB leer ist. Nur fuer tool_items —
             // Halter haben keinen Schaft im Werkzeug-Sinn.
             if (_isToolItem && _dmmValue <= 0)
-                _dmmValue = DeriveShankDiameter(doc);
+                _dmmValue = MdmTooling.Core.Models.MeshGeometry.DeriveShankDiameter(doc);
 
             UpdateDimensionVisual();
             UpdateDxfVisual();
@@ -327,8 +342,10 @@ public partial class ComponentDetailVm : ObservableObject
 
         var root = new ModelVisual3D();
         double oal = Math.Max(_bboxMaxX - _bboxMinX, Math.Max(_compTotalLen, _lfValue));
+        // Bauteil-Skala fuer Bemassungs-Positionierung UND fuer Pfeil-
+        // Groesse (Visual3DHelpers cap't intern auf die jeweilige Mass-
+        // Laenge — kleine Masse bekommen kleine Pfeile, grosse normale).
         double arrowLen  = Math.Max(2.0, oal * 0.025);
-        double arrowDiam = Math.Max(0.5, arrowLen * 0.35);
 
         // ─── Axiale Maße sammeln, nach Länge sortieren (längstes außen) ───
         // Beschriftung folgt ISO-13399 / PLIB-Property-Codes — kompakt und
@@ -367,7 +384,7 @@ public partial class ComponentDetailVm : ObservableObject
             // i=0 (längstes) → zBase + (count-1)*zStep (außen)
             double z = zBase + (axials.Count - 1 - i) * zStep;
             var a = axials[i];
-            Visual3DHelpers.AddAxialDim(root, a.XStart, a.XEnd, z, a.Label, arrowLen, arrowDiam);
+            Visual3DHelpers.AddAxialDim(root, a.XStart, a.XEnd, z, a.Label, oal);
         }
 
         // ─── Durchmesser-Maße sammeln, nach Wert sortieren, in X gestaffelt ───
@@ -410,7 +427,7 @@ public partial class ComponentDetailVm : ObservableObject
         {
             double xShank = _bboxMinX - arrowLen * 2;
             Visual3DHelpers.AddDiameterDim(root, xShank, _dmmValue,
-                $"DMM  Ø{_dmmValue:F2} mm", arrowLen, arrowDiam);
+                $"DMM  Ø{_dmmValue:F2} mm", oal);
         }
         // Kleinster zuerst → links neben dem Werkzeug, größerer weiter außen rechts.
         dias.Sort((a, b) => a.Dia.CompareTo(b.Dia));
@@ -420,7 +437,7 @@ public partial class ComponentDetailVm : ObservableObject
         for (int i = 0; i < dias.Count; i++)
         {
             Visual3DHelpers.AddDiameterDim(root, diaXBase + i * diaXStep, dias[i].Dia,
-                dias[i].Label, arrowLen, arrowDiam);
+                dias[i].Label, oal);
         }
 
         // ─── Winkel-Annotationen UNTER dem Werkzeug (negative Z), gestapelt ───
@@ -508,38 +525,9 @@ public partial class ComponentDetailVm : ObservableObject
     /// nicht miterfasst wird, aber breit genug um genug Vertices auf der
     /// Schaft-Mantelfläche zu haben. Wird als Fallback genutzt wenn weder
     /// DMM noch DCON im Mapping gepflegt sind.
-    /// Internal damit AssemblyDetailVm dieselbe Logik vor dem GTC-Export
-    /// wiederverwenden kann (siehe PatchMissingShankDiameters).
-    internal static double DeriveShankDiameter(MdmTooling.Core.Models.MdmPrtDocument doc)
-    {
-        var bb = doc.BoundingBox;
-        double xLen = bb.MaxX - bb.MinX;
-        if (xLen <= 0) return 0;
-        double sliceEnd = bb.MinX + Math.Min(xLen * 0.1, 5.0);
-
-        double maxRSqr = 0;
-        void Sample(MdmTooling.Core.Models.MeshData? m)
-        {
-            if (m is null) return;
-            var pos = m.Positions;
-            for (int i = 0; i + 2 < pos.Length; i += 3)
-            {
-                double x = pos[i];
-                if (x > sliceEnd) continue;
-                double y = pos[i + 1];
-                double z = pos[i + 2];
-                double r2 = y * y + z * z;
-                if (r2 > maxRSqr) maxRSqr = r2;
-            }
-        }
-
-        if (doc.Bodies != null && doc.Bodies.Count > 0)
-            foreach (var body in doc.Bodies) Sample(body.Mesh);
-        else
-            Sample(doc.Mesh);
-
-        return Math.Sqrt(maxRSqr) * 2.0;
-    }
+    // Schaft-Ø-Ableitung liegt jetzt geteilt in MdmTooling.Core.Models.MeshGeometry
+    // (genutzt von dieser Detailansicht UND vom GTC-Build in GtcBuildService) —
+    // eine Quelle, keine Duplizierung.
 
     /// Liest den vorzeichen-abhaengig zugeordneten Property-Wert aus
     /// `conditional_value_to_property` — typisch fuer Val7 bei Fraesern

@@ -114,7 +114,11 @@ public static class HelixBindings
 
     private static void OnViewportPreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {
-        if (sender is HelixViewport3D vp) ClearOrthographicWidthAnimation(vp);
+        if (sender is HelixViewport3D vp)
+        {
+            ClearOrthographicWidthAnimation(vp);
+            EnsureWideClipPlanes(vp);
+        }
     }
 
     private static void Sync(HelixViewport3D viewport, IList list, NotifyCollectionChangedEventArgs args)
@@ -216,6 +220,7 @@ public static class HelixBindings
         cam.Position      = new Point3D(0, 0, 1000);
         cam.LookDirection = new Vector3D(0, 0, -1000);
         cam.UpDirection   = new Vector3D(0, 1, 0);
+        EnsureWideClipPlanes(viewport);
     }
 
     /// Setzt eine Standard-CAD-Ansicht (Front/Back/Top/Bottom/Left/Right/Iso)
@@ -245,6 +250,7 @@ public static class HelixBindings
         cam.Position      = pos;
         cam.LookDirection = look;
         cam.UpDirection   = up;
+        EnsureWideClipPlanes(vp);
 
         try
         {
@@ -268,6 +274,23 @@ public static class HelixBindings
         var current = ortho.Width;
         ortho.BeginAnimation(OrthographicCamera.WidthProperty, null);
         ortho.Width = current;
+    }
+
+    /// Fix gegen "Modell verschwindet beim Zoomen in Achs-Ansichten (z.B. Oben)":
+    /// HelixToolkit's Zoom-um-Mauspunkt verschiebt bei der OrthographicCamera die
+    /// Position entlang der Blickrichtung. Bei positiver Near-Plane geraet das
+    /// Modell dabei schnell HINTER die Near-Plane und wird komplett weggeclippt.
+    /// Loesung: Near-Plane weit NEGATIV (bei Orthographic zulaessig — rendert auch
+    /// Geometrie "hinter" der Kamera-Ebene) und Far-Plane weit positiv. Die
+    /// lineare Ortho-Tiefe behaelt trotz grossem Bereich genug Praezision fuer
+    /// die Kanten-Outlines (≈0,012 mm Aufloesung bei 200k-Bereich / 24-bit).
+    private const double OrthoNearPlane = -100000.0;
+    private const double OrthoFarPlane  =  100000.0;
+    private static void EnsureWideClipPlanes(HelixViewport3D vp)
+    {
+        if (vp.Camera is not OrthographicCamera ortho) return;
+        if (ortho.NearPlaneDistance != OrthoNearPlane) ortho.NearPlaneDistance = OrthoNearPlane;
+        if (ortho.FarPlaneDistance  != OrthoFarPlane)  ortho.FarPlaneDistance  = OrthoFarPlane;
     }
 
     /// Markiert den Viewport als "framing pending" und plant einen TryFrame-

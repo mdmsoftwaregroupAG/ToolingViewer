@@ -1,0 +1,37 @@
+<?xml version="1.0" ?>
+<ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+    <DrawingGroup x:Key="Lollipop">
+        <DrawingGroup.ClipGeometry>
+            <RectangleGeometry Rect="0.0,0.0,8.4666666,8.4666666"/>
+        </DrawingGroup.ClipGeometry>
+        <DrawingGroup Transform="0.03609249,0.0,0.0,0.03609249,-1.3271845,-1.4130058">
+            <DrawingGroup Transform="1.250765,0.0,0.0,1.250765,-32.439225,-11.67832">
+                <GeometryDrawing Brush="#ffffffff">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="4.43034" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="m 117.775 42.8664 l 0.66002 86.1764 c 0 0 -22.9204 15.8315 -22.9204 48.2845 c 0 27.7376 27.9669 50.1519 55.3073 50.1519 c 23.8396 0 52.997 -20.1999 52.997 -52.3623 c 0 -36.347 -21.2016 -45.8434 -21.2016 -45.8434 L 182.916 43.228 Z" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ff0a64ae">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="3.32276" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="m 108.527 177.405 c -4.69539 10.5335 -3.76733 9.84464 -6.72711 20.8907 c 2.67917 8.93055 21.116 20.5875 21.116 20.5875 c -0.29769 -7.73982 -1.71282 -13.9309 8.70616 -27.9221 c 19.2577 -24.1654 48.758 -30.3026 50.6497 -61.569 c -41.3301 4.66246 -63.7513 30.7039 -73.7447 48.013 z m 19.8897 44.9716 c 20.7864 10.7362 43.3933 5.95129 56.1938 -5.36074 c 18.0844 -13.1726 22.1036 -40.7991 18.6802 -50.99 c -15.9976 24.2069 -42.0368 47.931 -74.874 56.3508 z" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingGroup>
+        <GeometryDrawing Brush="#ffffffff">
+            <GeometryDrawing.Pen>
+                <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.15" DashCap="Flat"/>
+            </GeometryDrawing.Pen>
+            <GeometryDrawing.Geometry>
+                <PathGeometry Figures="m 2.88874 4.01003 l 2.83368 0" FillRule="Nonzero"/>
+            </GeometryDrawing.Geometry>
+        </GeometryDrawing>
+    </DrawingGroup>
+    <DrawingImage Drawing="{StaticResource Lollipop}" x:Key="di_Lollipop"/>
+</ResourceDictionary>

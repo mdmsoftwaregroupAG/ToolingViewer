@@ -1,0 +1,77 @@
+<?xml version="1.0" ?>
+<ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+    <DrawingGroup x:Key="TribosHolder">
+        <DrawingGroup.ClipGeometry>
+            <RectangleGeometry Rect="0.0,0.0,8.4666666,8.4666666"/>
+        </DrawingGroup.ClipGeometry>
+        <DrawingGroup Transform="1.3270885,0.0,0.0,1.3270885,-1.2978503,-0.01898227">
+            <GeometryDrawing Brush="#ffffffff">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.150706" DashCap="Flat"/>
+                </GeometryDrawing.Pen>
+                <GeometryDrawing.Geometry>
+                    <PathGeometry Figures="M 4.83522 6.24466 V 2.73074 c 0 0 0.423706 -0.10766 0.88471 -0.373821 l 0.012461 -0.669864 l 0.406181 -0.00585 V 1.36835 L 5.94159 1.31147 V 1.05053 L 6.1296 0.971634 V 0.133034 H 2.3471 V 0.983502 L 2.52765 1.04828 V 1.31053 L 2.36848 1.43249 v 0.253589 h 0.443605 l 0.00835 0.670932 c 0.451948 0.260932 0.856143 0.374992 0.856143 0.374992 l 0.013648 3.51268 z" FillRule="Nonzero"/>
+                </GeometryDrawing.Geometry>
+            </GeometryDrawing>
+            <GeometryDrawing>
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.150706" DashCap="Flat"/>
+                </GeometryDrawing.Pen>
+                <GeometryDrawing.Geometry>
+                    <PathGeometry Figures="M 5.95312 1.31051 H 2.50527" FillRule="Nonzero"/>
+                </GeometryDrawing.Geometry>
+            </GeometryDrawing>
+            <GeometryDrawing>
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.150706" DashCap="Flat"/>
+                </GeometryDrawing.Pen>
+                <GeometryDrawing.Geometry>
+                    <PathGeometry Figures="M 2.53421 1.0418 H 5.95312" FillRule="Nonzero"/>
+                </GeometryDrawing.Geometry>
+            </GeometryDrawing>
+            <GeometryDrawing>
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.150706" DashCap="Flat"/>
+                </GeometryDrawing.Pen>
+                <GeometryDrawing.Geometry>
+                    <PathGeometry Figures="m 2.74693 1.68775 l 3.12543 0" FillRule="Nonzero"/>
+                </GeometryDrawing.Geometry>
+            </GeometryDrawing>
+            <DrawingGroup Transform="1.0,0.0,0.0,1.0,0.0,0.54827102">
+                <GeometryDrawing Brush="#ffffffff">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.113029" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M 3.68194 4.28833 H 4.89063" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ffffffff">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.113029" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M 3.66948 4.55667 H 4.87817" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ffffffff">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.113029" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M 3.66948 4.84327 H 4.87817" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+            <GeometryDrawing Brush="#ffffffff">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.113029" DashCap="Flat"/>
+                </GeometryDrawing.Pen>
+                <GeometryDrawing.Geometry>
+                    <PathGeometry Figures="m 3.66948 2.73074 h 1.18377" FillRule="Nonzero"/>
+                </GeometryDrawing.Geometry>
+            </GeometryDrawing>
+        </DrawingGroup>
+    </DrawingGroup>
+    <DrawingImage Drawing="{StaticResource TribosHolder}" x:Key="di_TribosHolder"/>
+</ResourceDictionary>

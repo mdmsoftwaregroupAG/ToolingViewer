@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:h="http://helix-toolkit.org/wpf">
+                    xmlns:h="http://helix-toolkit.org/wpf"
+                    xmlns:Fluent="urn:fluent-ribbon">
 
     <!-- Selection bleibt blau auch wenn das DataGrid den Fokus verliert. -->
     <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#3399FF"/>
@@ -71,6 +72,217 @@
         <Setter Property="CornerRadius" Value="3"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
+
+    <!-- ========== Properties-Editor Style-Library (Industrie-Look) ==========
+         Verwendet im Eigenschaften-Tab der Komponenten-Bibliothek. Konsistente
+         Heights, dezente Section-Cards, Label rechts-buendig zum Value (wie
+         in Visual Studio / JetBrains Properties). -->
+
+    <!-- Section-Card: weisser Hintergrund, dezenter Border, kleine Inset-Padding. -->
+    <Style x:Key="PropSectionCard" TargetType="Border">
+        <Setter Property="Background"        Value="White"/>
+        <Setter Property="BorderBrush"       Value="#E1E5EA"/>
+        <Setter Property="BorderThickness"   Value="1"/>
+        <Setter Property="CornerRadius"      Value="4"/>
+        <Setter Property="Padding"           Value="0"/>
+        <Setter Property="Margin"            Value="0,0,0,10"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+    </Style>
+
+    <!-- Flat-Section-Header: schmaler Caps-Text mit dezenter Bottom-Underline.
+         Kein Card-Background — spart Vertical-Space, gruppiert nur visuell.
+         EINHEITLICHE Margin/Padding ueber alle Sections. -->
+    <Style x:Key="PropSectionHeader" TargetType="Border">
+        <Setter Property="BorderBrush"     Value="#C8CFD7"/>
+        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        <Setter Property="Padding"         Value="0,0,0,3"/>
+        <Setter Property="Margin"          Value="0,10,0,6"/>
+    </Style>
+    <Style x:Key="PropSectionHeaderText" TargetType="TextBlock">
+        <Setter Property="FontSize"            Value="10"/>
+        <Setter Property="FontWeight"          Value="SemiBold"/>
+        <Setter Property="Foreground"          Value="#5A6675"/>
+        <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+        <Setter Property="VerticalAlignment"   Value="Center"/>
+    </Style>
+
+    <!-- Property-Reihe: einheitliche Hoehe, leichte Hover-Bg. -->
+    <Style x:Key="PropFieldRow" TargetType="Border">
+        <Setter Property="MinHeight"         Value="24"/>
+        <Setter Property="Padding"           Value="0,1"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="#F4F7FA"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Property-Label: kompakt, rechts-buendig zum Value (Industrie-Convention). -->
+    <Style x:Key="PropFieldLabel" TargetType="TextBlock">
+        <Setter Property="FontSize"           Value="11"/>
+        <Setter Property="Foreground"         Value="#3D4754"/>
+        <Setter Property="VerticalAlignment"  Value="Center"/>
+        <Setter Property="TextAlignment"      Value="Right"/>
+        <Setter Property="Margin"             Value="0,0,8,0"/>
+        <Setter Property="TextTrimming"       Value="CharacterEllipsis"/>
+    </Style>
+
+    <!-- Editierbare Wert-TextBox: dezenter Border, MinWidth fuer
+         atmungsfaehige Wertfelder. -->
+    <Style x:Key="PropFieldInput" TargetType="TextBox">
+        <Setter Property="FontSize"             Value="11"/>
+        <Setter Property="Padding"              Value="6,3"/>
+        <Setter Property="MinHeight"            Value="26"/>
+        <Setter Property="MinWidth"             Value="200"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment"    Value="Center"/>
+        <Setter Property="HorizontalAlignment"  Value="Stretch"/>
+        <Setter Property="Background"           Value="White"/>
+        <Setter Property="BorderBrush"          Value="#CDD3DA"/>
+        <Setter Property="BorderThickness"      Value="1"/>
+        <Setter Property="SnapsToDevicePixels"  Value="True"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="BorderBrush" Value="#7EA8D6"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter Property="BorderBrush" Value="#0073B7"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Read-only Wert (Manufact-ID): graue Bg, kein Border-Highlight. -->
+    <Style x:Key="PropReadOnlyInput" TargetType="TextBox" BasedOn="{StaticResource PropFieldInput}">
+        <Setter Property="IsReadOnly"    Value="True"/>
+        <Setter Property="Background"    Value="#F4F6F8"/>
+        <Setter Property="Foreground"    Value="#5A6675"/>
+        <Setter Property="BorderBrush"   Value="#DEE3E8"/>
+        <Setter Property="Cursor"        Value="Arrow"/>
+    </Style>
+
+    <!-- Editierbare Wert-Combo: gleiche visuelle Hoehe + Border wie Input. -->
+    <Style x:Key="PropFieldCombo" TargetType="ComboBox">
+        <Setter Property="FontSize"             Value="11"/>
+        <Setter Property="Padding"              Value="6,2"/>
+        <Setter Property="MinHeight"            Value="26"/>
+        <Setter Property="MinWidth"             Value="220"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment"    Value="Center"/>
+        <Setter Property="HorizontalAlignment"  Value="Stretch"/>
+        <Setter Property="IsEditable"           Value="True"/>
+        <Setter Property="IsTextSearchEnabled"  Value="True"/>
+        <Setter Property="SnapsToDevicePixels"  Value="True"/>
+    </Style>
+
+    <!-- Bemerkung als Multiline mit dezenter Border, fokussierbar. -->
+    <Style x:Key="PropMultilineInput" TargetType="TextBox" BasedOn="{StaticResource PropFieldInput}">
+        <Setter Property="MinHeight"            Value="60"/>
+        <Setter Property="HorizontalAlignment"  Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Top"/>
+        <Setter Property="AcceptsReturn"        Value="True"/>
+        <Setter Property="TextWrapping"         Value="Wrap"/>
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="Padding"              Value="6,4"/>
+    </Style>
+
+    <!-- ========== Flat Tab-Style (Visual Studio / JetBrains Vorbild) ==========
+         Borderless, schmal, Akzent-Underline bei aktiv. Konsistent zur
+         restlichen Pro-Look-Library (PropFieldInput / PropSectionHeader). -->
+    <Style x:Key="FlatTabControl" TargetType="TabControl">
+        <Setter Property="Background"      Value="White"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding"         Value="0"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabControl">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <!-- Tab-Bar mit dezenter Bottom-Linie -->
+                        <Border Grid.Row="0" Background="#FAFBFC"
+                                BorderBrush="#D5DAE0" BorderThickness="0,0,0,1">
+                            <TabPanel IsItemsHost="True" Background="Transparent"
+                                      Margin="6,0,0,0"/>
+                        </Border>
+                        <!-- Content-Area -->
+                        <Border Grid.Row="1" Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="SelectedContent"
+                                              SnapsToDevicePixels="True"/>
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="FlatTabItem" TargetType="TabItem">
+        <Setter Property="Background"      Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding"         Value="14,7"/>
+        <Setter Property="FontSize"        Value="11"/>
+        <Setter Property="Foreground"      Value="#5A6675"/>
+        <Setter Property="FontWeight"      Value="Normal"/>
+        <Setter Property="Cursor"          Value="Hand"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <Border x:Name="Outer"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="Transparent"
+                            BorderThickness="0,0,0,2"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter ContentSource="Header"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          RecognizesAccessKey="True"
+                                          SnapsToDevicePixels="True"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Outer" Property="Background" Value="#EEF2F7"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Outer" Property="Background"  Value="White"/>
+                            <Setter TargetName="Outer" Property="BorderBrush" Value="#0073B7"/>
+                            <Setter Property="Foreground" Value="#1A1F25"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="#B0B7BF"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- DataTemplate fuer dynamisch befuellte Ribbon-DropDownButtons.
+         Erwartet ItemsSource von ObservableCollection&lt;SubItemVm&gt;
+         (Name, Icon, Command, CommandParam). Wird in MainWindow.xaml von
+         allen Bohr/Fraes/Dreh/Werkzeughalter/Verlaengerungen/Zubehoer-
+         Buttons via ItemTemplate gesetzt.
+         WARUM ItemTemplate (statt ItemContainerStyle): Fluent.DropDownButton.
+         GetContainerForItemOverride erzeugt ContentPresenter als Container
+         (nicht MenuItem). Ein Style mit MenuItem-TargetType wuerde mit
+         "Stil kann nicht auf ContentPresenter angewendet werden" crashen.
+         Mit DataTemplate rendert der ContentPresenter den Fluent:MenuItem
+         als Inhalt — Click/Command-Handling klappt regulaer. -->
+    <DataTemplate x:Key="SubItemTemplate">
+        <Fluent:MenuItem Header="{Binding Name}"
+                         Command="{Binding Command}"
+                         CommandParameter="{Binding CommandParam}">
+            <Fluent:MenuItem.Icon>
+                <Image Source="{Binding Icon}" Width="16" Height="16"
+                       SnapsToDevicePixels="True"/>
+            </Fluent:MenuItem.Icon>
+        </Fluent:MenuItem>
+    </DataTemplate>
 
     <Style TargetType="DataGrid">
         <Setter Property="HeadersVisibility" Value="Column"/>

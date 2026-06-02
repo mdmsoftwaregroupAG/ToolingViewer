@@ -5,6 +5,158 @@
          aus dem CadStudio-Projekt fuer einheitlichen CAD-Look. Verwendet
          in den Viewport-Kontextmenue-Eintraegen. -->
 
+    <!-- Color-Palette-Icon fuer Body-Farb-Editor im Kontextmenue. 3x3-Grid
+         farbiger Quadrate auf weissem Grund mit dunkler Border. Re-build
+         als DrawingImage zum konsistenten Stil mit den View-Icons (alle
+         als DrawingImage damit MenuItem.Icon sie ohne Shared=False
+         re-instanziieren kann). -->
+    <DrawingImage x:Key="color-palette-small">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0.5,0.5,15,15"/>
+                    </GeometryDrawing.Geometry>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#383838" Thickness="1" MiterLimit="10"/>
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#17AB4E">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="2,2,4,4"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#F7DA8E">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="6,2,4,4"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#EF3E3B">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="10,2,4,4"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#DFBCD9">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="2,6,4,4"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#238BCB">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="6,6,4,4"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ACD8B1">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="10,6,4,4"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#1DB4C9">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="2,10,4,4"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#F3B8B8">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="6,10,4,4"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#A0519F">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="10,10,4,4"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Bibliothek/Liste-Icon fuer "In Komponenten-Bibliothek anzeigen". -->
+    <DrawingImage x:Key="library-small">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#00FFFFFF">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,16,16"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#5587BD">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="2,3,2.5,11"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#7AAE5C">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="5,2,2.5,12"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#D08F39">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="8,4,2.5,10"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#A8528C">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="11,3,2.5,11"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Schnitt-Icon: Quadrat mit horizontalem Riss in der Mitte. -->
+    <DrawingImage x:Key="section-small">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#00FFFFFF">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,16,16"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#C8C8CC">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="2,2,12,5.5" RadiusX="1" RadiusY="1"/></GeometryDrawing.Geometry>
+                    <GeometryDrawing.Pen><Pen Brush="#383838" Thickness="1"/></GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#C8C8CC">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="2,8.5,12,5.5" RadiusX="1" RadiusY="1"/></GeometryDrawing.Geometry>
+                    <GeometryDrawing.Pen><Pen Brush="#383838" Thickness="1"/></GeometryDrawing.Pen>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Transparent-Icon: 2x2 Schachbrett-Pattern (klassisches Transparenz-Symbol). -->
+    <DrawingImage x:Key="transparent-small">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FFFFFF">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="2,2,12,12"/></GeometryDrawing.Geometry>
+                    <GeometryDrawing.Pen><Pen Brush="#383838" Thickness="1"/></GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#B8B8BC">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="2,2,6,6"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#B8B8BC">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="8,8,6,6"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Randkurven-Icon: Quadrat-Outline mit Eckmarkierungen (Wireframe-Look). -->
+    <DrawingImage x:Key="edges-small">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#00FFFFFF">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,16,16"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="2.5,2.5,11,11"/></GeometryDrawing.Geometry>
+                    <GeometryDrawing.Pen><Pen Brush="#383838" Thickness="1.4"/></GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Geometry><LineGeometry StartPoint="2.5,8" EndPoint="13.5,8"/></GeometryDrawing.Geometry>
+                    <GeometryDrawing.Pen><Pen Brush="#9090A0" Thickness="0.8"/></GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Geometry><LineGeometry StartPoint="8,2.5" EndPoint="8,13.5"/></GeometryDrawing.Geometry>
+                    <GeometryDrawing.Pen><Pen Brush="#9090A0" Thickness="0.8"/></GeometryDrawing.Pen>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Nullpunkt-Kreuz-Icon: Kreuz mit kleinen Endkappen. -->
+    <DrawingImage x:Key="origin-small">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#00FFFFFF">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,16,16"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Geometry><LineGeometry StartPoint="2,8" EndPoint="14,8"/></GeometryDrawing.Geometry>
+                    <GeometryDrawing.Pen><Pen Brush="#383838" Thickness="1.4" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Geometry><LineGeometry StartPoint="8,2" EndPoint="8,14"/></GeometryDrawing.Geometry>
+                    <GeometryDrawing.Pen><Pen Brush="#383838" Thickness="1.4" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#C0382B">
+                    <GeometryDrawing.Geometry><EllipseGeometry Center="8,8" RadiusX="1.6" RadiusY="1.6"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
     <DrawingImage x:Key="view-3d-top-small">
       <DrawingImage.Drawing>
         <DrawingGroup>

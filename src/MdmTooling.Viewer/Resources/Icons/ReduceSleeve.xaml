@@ -1,0 +1,51 @@
+<?xml version="1.0" ?>
+<ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+    <DrawingGroup x:Key="ReduceSleeve">
+        <DrawingGroup.ClipGeometry>
+            <RectangleGeometry Rect="0.0,0.0,8.4666666,8.4666666"/>
+        </DrawingGroup.ClipGeometry>
+        <DrawingGroup Transform="1.3270885,0.0,0.0,1.3270885,-1.2978503,-0.01898227">
+            <GeometryDrawing Brush="#ffffffff">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.150706" DashCap="Flat"/>
+                </GeometryDrawing.Pen>
+                <GeometryDrawing.Geometry>
+                    <PathGeometry Figures="m 5.59532 6.24466 l 0.00156 -0.294384 l -0.255809 -0.00145 l 0.00233 -0.398767 l 0.194809 0.00248 l -0.0013 -5.43553 l -2.72483 -0.0009714 l 0.00501 5.45679 l 0.170275 -0.00249 l 0.0081 0.386818 l -0.214117 0.0009122 l 0.0007992 0.286624 z" FillRule="Nonzero"/>
+                </GeometryDrawing.Geometry>
+            </GeometryDrawing>
+            <GeometryDrawing Brush="#ff999999">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.150706" DashCap="Flat"/>
+                </GeometryDrawing.Pen>
+                <GeometryDrawing.Geometry>
+                    <PathGeometry Figures="M 4.75356 6.25712 H 4.08068 V 0.0890679 H 5.11492 V 2.44414 L 4.75356 2.8055 Z" FillRule="Nonzero"/>
+                </GeometryDrawing.Geometry>
+            </GeometryDrawing>
+            <GeometryDrawing Brush="#ffcccccc">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.150706" DashCap="Flat"/>
+                </GeometryDrawing.Pen>
+                <GeometryDrawing.Geometry>
+                    <PathGeometry Figures="M 5.11492 0.113989 H 5.51366 V 5.52194 H 5.30183 V 5.95806 H 5.62581 V 6.26958 H 4.75356 V 2.7432 L 5.11492 2.38184 Z" FillRule="Nonzero"/>
+                </GeometryDrawing.Geometry>
+            </GeometryDrawing>
+            <GeometryDrawing Brush="#ffcccccc">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.150706" DashCap="Flat"/>
+                </GeometryDrawing.Pen>
+                <GeometryDrawing.Geometry>
+                    <PathGeometry Figures="m 2.97791 5.57022 l 1.07785 0.00231" FillRule="Nonzero"/>
+                </GeometryDrawing.Geometry>
+            </GeometryDrawing>
+            <GeometryDrawing Brush="#ffcccccc">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.150706" DashCap="Flat"/>
+                </GeometryDrawing.Pen>
+                <GeometryDrawing.Geometry>
+                    <PathGeometry Figures="M 2.95611 5.95806 H 4.06822" FillRule="Nonzero"/>
+                </GeometryDrawing.Geometry>
+            </GeometryDrawing>
+        </DrawingGroup>
+    </DrawingGroup>
+    <DrawingImage Drawing="{StaticResource ReduceSleeve}" x:Key="di_ReduceSleeve"/>
+</ResourceDictionary>

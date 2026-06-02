@@ -29,6 +29,8 @@ public class MdmDbContext : DbContext
     public DbSet<CamOperation> CamOperations => Set<CamOperation>();
     /// Schnittwerte je Komponente — N Zeilen pro Komponente × Werkstoff × Variante.
     public DbSet<ToolTechnoValue> TechnoValues => Set<ToolTechnoValue>();
+    /// Schnittwerte je Baugruppe — N Zeilen pro Baugruppe × Werkstoff × Variante.
+    public DbSet<ToolCutValue> ToolCutValues => Set<ToolCutValue>();
     /// Werkstoff-Norm-Lookup (TechnoValues.PartMaterial → MatNormID).
     public DbSet<MdmMaterial>     MdmMaterials => Set<MdmMaterial>();
     /// Werkstoff-Hierarchie (Top-Level: Stahl, Aluminium, ...).
@@ -56,5 +58,8 @@ public class MdmDbContext : DbContext
         // und stabil). PK-relevante Feld-Aenderungen werden vom Repository
         // ueber DELETE+INSERT abgewickelt.
         b.Entity<ToolTechnoValue>().HasKey(x => x.Auto_ID);
+        // ToolCutValues: keine Identity-Spalte; natuerlicher Composite-PK
+        // (enthaelt NICHT die Val-Schnittwerte, daher Update-sicher).
+        b.Entity<ToolCutValue>().HasKey(x => new { x.Manuf_Code, x.MachineGroup, x.ToolAsm_ID, x.PartMaterial, x.Priority });
     }
 }

@@ -15,6 +15,7 @@ public class ToolAsmComp
     public int? Count { get; set; }
     public DateTime? Created { get; set; }
     public DateTime? Modified { get; set; }
+    [MaxLength(8)] public string? Visum { get; set; }
     public int? Flags { get; set; }
     public int? Status { get; set; }
 }

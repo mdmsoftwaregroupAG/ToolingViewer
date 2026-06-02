@@ -11,10 +11,17 @@
                 <ResourceDictionary Source="Icons/icons.large.xaml"/>
                 <ResourceDictionary Source="Icons/icons.small.xaml"/>
                 <ResourceDictionary Source="Resources/ViewIcons.xaml"/>
+                <!-- 86 Tool-Icons aus Eigene_SVG (Drill, Endmill, Holder*,
+                     Shank*, Insert, ...). Pro Icon-Datei zwei Keys:
+                     "<Name>" = DrawingGroup, "di_<Name>" = DrawingImage.
+                     UI-Verwendung: Image Source="{StaticResource di_Drill}". -->
+                <ResourceDictionary Source="Resources/Icons/_all.xaml"/>
                 <ResourceDictionary Source="Resources/CommonStyles.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <svc:BoolToBrushConverter x:Key="BoolToBrush"/>
             <svc:StringEqualsToVisibilityConverter x:Key="StringEqualsToVis"/>
+            <svc:InverseBoolToVisibilityConverter x:Key="InverseBoolToVis"/>
+            <svc:StatusKindToBrushConverter x:Key="StatusBrush"/>
             <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         </ResourceDictionary>
     </Application.Resources>

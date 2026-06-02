@@ -1,0 +1,69 @@
+<?xml version="1.0" ?>
+<ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+    <DrawingGroup x:Key="Reamer">
+        <DrawingGroup.ClipGeometry>
+            <RectangleGeometry Rect="0.0,0.0,8.4666661,8.4666666"/>
+        </DrawingGroup.ClipGeometry>
+        <DrawingGroup Transform="0.07109322,0.0,0.0,0.04180513,-6.7058266,-1.8312608">
+            <DrawingGroup>
+                <GeometryDrawing Brush="#ffffffff">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" LineJoin="Round" Thickness="3.66860635" DashCap="Round" EndLineCap="Round" StartLineCap="Round"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M 167.479 45.876 L 166.555 108.844 L 174.142 117.43 L 174.125 238.103 L 168.217 244.193 L 140.334 244.193 L 134.61 238.47 L 134.61 117.337 L 141.997 108.951 L 141.997 45.876 Z"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ffffffff">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="3.66860635" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M 174.125 238.103 L 168.217 244.193 L 140.334 244.193 L 134.223 237.846 Z"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ffffffff">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="3.66860635" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M 141.151 108.859 L 166.052 108.859 L 173.471 117.527 L 135.058 117.527 Z"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ff0a63ae">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="2.75145" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="m 173.921 168.531 c 0 0 -5.65413 -46.3357 -7.701 -59.3265 c 5.26319 0 7.8076 8.67312 7.8076 8.67312 z" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ff0a64ae">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="2.75145" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M 169.484 238.287 L 154.195 118.403 c 0 0 -1.9294 -9.95973 4.58762 -9.95973 c 1.687 10.7068 14.3041 110.307 14.3041 110.307 L 174.209 238.5 l -5.35 5.757 z" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ff0a64ae">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="2.75145" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="m 156.67 244.403 l 2.16917 -6.116 l -17.3845 -128.953 c -3.72346 0 -6.497 6.884 -6.497 6.884 l 15.6293 122.069 l 2.76568 6.264 z" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ff0a64ae">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="2.75145" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="m 141.163 238.287 l -6.37412 -46.6459 l -0.049 46.6459 l 6.122 6.19 l 8.891 0.074 z" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingGroup>
+    </DrawingGroup>
+    <DrawingImage Drawing="{StaticResource Reamer}" x:Key="di_Reamer"/>
+</ResourceDictionary>

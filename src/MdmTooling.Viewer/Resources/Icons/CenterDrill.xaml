@@ -1,0 +1,74 @@
+<?xml version="1.0" ?>
+<ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+    <DrawingGroup x:Key="CenterDrill">
+        <DrawingGroup.ClipGeometry>
+            <RectangleGeometry Rect="0.0,0.0,8.4666664,8.4666666"/>
+        </DrawingGroup.ClipGeometry>
+        <DrawingGroup Transform="0.95267326,0.0,0.0,0.95267326,-0.04912924,-0.13534443">
+            <DrawingGroup Transform="0.01929733,0.0,0.0,0.01929733,1.4547223,3.8201468">
+                <GeometryDrawing Brush="#ffffffff">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M 187.535 47.798 L 187.367 95.5 c 0 0 -0.826 17.999 -8.182 28.616 c 0 0 8.992 14.713 7.355 41.699 c -1.629 26.977 -6.335 37.199 -6.335 37.199 c 0 0 7.84 18.818 7.631 37.227 l -29.945 17.607 l -26.468 -17.159 c 0 0 0.34 -24.187 6.891 -40.54 c 0 0 1.87247 -24.5197 1.05747 -39.2367 c -0.815 -14.717 -1.46947 -39.4563 -1.46947 -39.4563 c 0 0 -6.139 -9.604 -6.952 -26.766 l -0.667 -46.892 z" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <DrawingGroup>
+                    <GeometryDrawing Brush="#ff0a64ae">
+                        <GeometryDrawing.Pen>
+                            <Pen Brush="#ff383838" Thickness="8.15924656" DashCap="Flat"/>
+                        </GeometryDrawing.Pen>
+                        <GeometryDrawing.Geometry>
+                            <PathGeometry Figures="m 157.179 239.235 c 1.678 -2.401 9.41369 -10.6991 12.4077 -18.4322 c 3.218 -8.312 10.6183 -19.4289 10.6183 -19.4289 c 0 0 6.361 18.897 7.259 24.057 c 0.898 5.16 -0.32275 14.1696 -0.32275 14.1696 c 0 0 -4.91225 -0.68256 -9.84625 -0.93256 c -6.616 -0.337 -20.116 0.567 -20.116 0.567 z" FillRule="Nonzero"/>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#ffffffff">
+                        <GeometryDrawing.Pen>
+                            <Pen Brush="#ff393939" Thickness="8.15924656" DashCap="Flat"/>
+                        </GeometryDrawing.Pen>
+                        <GeometryDrawing.Geometry>
+                            <PathGeometry Figures="m 183.888 184.624 c 0 0 -10.827 29.457 -22.502 45.965 c -0.524 0.741 -8.093 10.661 -8.093 10.661 l 2.37933 15.4486 L 131.199 241.138 c 0 0 2.973 -14.184 4.702 -19.896 c 2.438 -8.053 7.219 -19.797 10.494 -26.117 c 2.667 -5.148 12.66 -22.037 20.735 -37.832 c 7.712 -15.088 13.581 -29.223 13.581 -29.223 c 0 0 6.669 8.365 6.306 29.707 c -0.363 21.342 -3.129 26.847 -3.129 26.847 z" FillRule="Nonzero"/>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                </DrawingGroup>
+                <DrawingGroup>
+                    <GeometryDrawing>
+                        <GeometryDrawing.Pen>
+                            <Pen Brush="#ff383838" LineJoin="Round" Thickness="8.15925" DashCap="Round" EndLineCap="Round" StartLineCap="Round"/>
+                        </GeometryDrawing.Pen>
+                        <GeometryDrawing.Geometry>
+                            <PathGeometry Figures="M 187.535 47.798 L 187.367 95.5 c 0 0 -0.826 17.999 -8.182 28.616 c 0 0 8.992 14.713 7.355 41.699 c -1.629 26.977 -6.335 37.199 -6.335 37.199 c 0 0 8.596 19.377 8.387 37.785 L 159.412 260.882 L 130.415 241.231 c 0 0 1.348 -24.729 7.899 -41.082 c 0 0 10.4463 -24.2485 9.63132 -38.9655 c -0.815 -14.717 -10.0433 -39.7275 -10.0433 -39.7275 c 0 0 -6.139 -9.604 -6.952 -26.766 l -0.667 -46.892 z" FillRule="Nonzero"/>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingGroup>
+            <DrawingGroup Transform="0.03394983,0.0,0.0,0.03394983,-0.8922661,-1.4795528">
+                <DrawingGroup>
+                    <GeometryDrawing Brush="#ffffffff">
+                        <GeometryDrawing.Pen>
+                            <Pen Brush="#ff383838" LineJoin="Round" Thickness="6.1837" DashCap="Round" EndLineCap="Round" StartLineCap="Round"/>
+                        </GeometryDrawing.Pen>
+                        <GeometryDrawing.Geometry>
+                            <PathGeometry Figures="m 216.599 54.4096 l -0.49233 124.524 l -40.971 62.6344 l -30.401 -0.33701 l -36.1206 -60.5351 l 0.80433 -126.72 z" FillRule="Nonzero"/>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing>
+                        <GeometryDrawing.Pen>
+                            <Pen Brush="#ff383838" LineJoin="Round" Thickness="6.1837" DashCap="Flat"/>
+                        </GeometryDrawing.Pen>
+                        <GeometryDrawing.Geometry>
+                            <PathGeometry Figures="M 110.068 177.661 H 216.337" FillRule="Nonzero"/>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#ff0a64ae">
+                        <GeometryDrawing.Pen>
+                            <Pen Brush="#ff383838" Thickness="4.63777" DashCap="Flat"/>
+                        </GeometryDrawing.Pen>
+                        <GeometryDrawing.Geometry>
+                            <PathGeometry Figures="m 156.862 211.165 c 3.86071 -11.163 23.8611 -32.6987 23.8611 -32.6987 c 3.47419 -3.13913 8.49192 2.09388 8.49192 2.09388 c 0 0 0.19451 12.0967 -0.36196 16.6236 c -0.55648 4.52746 -3.11979 9.37866 -3.11979 9.37866 c 0 0 -9.25802 13.0703 -14.2745 21.0959 c 0 0 -17.9857 40.1806 -25.3175 54.8332 c 0 0 -5.15474 -26.5294 1.50073 -42.8545 c 0.27824 -7.67283 9.21997 -28.472 9.21997 -28.472 z" FillRule="Nonzero"/>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingGroup>
+        </DrawingGroup>
+    </DrawingGroup>
+    <DrawingImage Drawing="{StaticResource CenterDrill}" x:Key="di_CenterDrill"/>
+</ResourceDictionary>

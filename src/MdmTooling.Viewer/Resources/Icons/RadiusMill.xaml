@@ -1,0 +1,63 @@
+<?xml version="1.0" ?>
+<ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+    <DrawingGroup x:Key="RadiusMill">
+        <DrawingGroup.ClipGeometry>
+            <RectangleGeometry Rect="0.0,0.0,8.4666664,8.4666666"/>
+        </DrawingGroup.ClipGeometry>
+        <DrawingGroup Transform="0.03538204,0.0,0.0,0.03538204,-1.1835653,-1.3169166">
+            <DrawingGroup Transform="1.250765,0.0,0.0,1.250765,-32.439225,-11.67832">
+                <GeometryDrawing Brush="#ffffffff">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="4.5193" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="m 121.715 43.5134 l -0.31645 71.3724 c -0.303 11.271 5.90855 39.5541 5.90855 39.5541 c -2.55515 8.57326 -8.61916 14.2282 -0.4929 49.3689 c 0 0 -5.26462 6.87992 -5.26462 17.4231 c 0 6.46143 6.17051 6.36621 6.17051 6.36621 l 43.6822 -0.18255 c 0 0 6.15271 -0.0384 6.15271 -6.64525 c 0 -4.24025 -4.55689 -15.2565 -4.55689 -15.2565 c 2.11109 -18.9999 7.9959 -27.8411 0.86861 -49.7049 c -0.90864 -10.1249 4.40537 -21.3837 4.40537 -44.619 c 0 0 -0.21879 -46.1244 -0.21879 -67.9619 z" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ff0a64ae">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="3.38948" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="m 150.122 113.399 c -14.3928 0 -27.8753 0.17129 -27.8753 0.17129 c -2.46632 8.95662 3.10734 32.9421 5.37895 40.7954 c 8.01881 -9.95689 17.8152 -23.9931 22.5804 -34.1641 z" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ff0a64ae">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="3.38948" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="m 166.053 125.142 c 5.21494 -5.80752 5.13407 -9.46217 10.1823 -12.0322 c 3.67147 10.0966 -1.97167 32.03 -1.97167 32.03 c -7.91818 4.93263 -15.588 13.9113 -21.8425 27.1769 c -54.1401 84.7229 -12.7013 -30.687 13.6318 -47.1747 z" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ff0a64ae">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="3.38948" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="m 172.465 152.839 c 11.198 21.3863 1.78167 40.4992 -1.3945 43.8296 c -7.99145 3.09142 -15.9125 22.3589 -23.1138 30.4723 c -4.8537 0 -12.5786 -0.10341 -12.5786 -0.10341 c 1.65437 -20.8969 30.282 -35.6624 37.0869 -74.1985 z" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ff0a64ae">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="3.38948" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="m 172.835 202.187 c 3.36489 12.2109 7.10273 14.5916 4.50672 22.053 c 0 0 -1.25952 2.64568 -4.30453 2.64568 l -6.62401 -0.0467 c -0.77884 -11.0335 6.42182 -24.6519 6.42182 -24.6519 z" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <DrawingGroup Transform="22.2023,0.0,0.0,22.2023,52.6647,39.495">
+                    <GeometryDrawing Brush="#ff0a64ae">
+                        <GeometryDrawing.Pen>
+                            <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.152663" DashCap="Flat"/>
+                        </GeometryDrawing.Pen>
+                        <GeometryDrawing.Geometry>
+                            <PathGeometry Figures="m 4.33965 3.32769 l 1.26816 -0.0002066" FillRule="Nonzero"/>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingGroup>
+        </DrawingGroup>
+    </DrawingGroup>
+    <DrawingImage Drawing="{StaticResource RadiusMill}" x:Key="di_RadiusMill"/>
+</ResourceDictionary>

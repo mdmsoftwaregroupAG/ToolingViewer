@@ -1,0 +1,51 @@
+<?xml version="1.0" ?>
+<ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+    <DrawingGroup x:Key="CpColletShank">
+        <DrawingGroup.ClipGeometry>
+            <RectangleGeometry Rect="0.0,0.0,8.4666666,8.4666666"/>
+        </DrawingGroup.ClipGeometry>
+        <DrawingGroup Transform="1.3270885,0.0,0.0,1.3270885,-1.2978503,-0.01898227">
+            <GeometryDrawing Brush="#ffffffff">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.150706" DashCap="Flat"/>
+                </GeometryDrawing.Pen>
+                <GeometryDrawing.Geometry>
+                    <PathGeometry Figures="m 4.19972 5.67146 l 1.22115 -1.42052 l 0 -4.13394 l -2.48418 -0.0009714 l 0.018349 4.13494 l 1.2351 1.43322 c 0 0 0.014112 0.00899 0.00958 -0.012729 z" FillRule="Nonzero"/>
+                </GeometryDrawing.Geometry>
+            </GeometryDrawing>
+            <GeometryDrawing Brush="#ff999999">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.150706" DashCap="Flat"/>
+                </GeometryDrawing.Pen>
+                <GeometryDrawing.Geometry>
+                    <PathGeometry Figures="M 2.95164 3.97487 H 5.43636 v 0.546285 L 5.25133 4.67094 L 5.43636 4.83835 V 5.05466 L 5.22453 5.20419 L 5.43636 5.37241 V 5.60916 L 5.17468 5.72131 L 5.43636 5.85214 V 6.0697 L 5.16762 6.21728 H 3.17105 L 2.96676 6.07641 L 2.96347 5.89153 L 3.08403 5.76219 L 2.96164 5.58935 L 2.95828 5.35742 L 3.13201 5.19894 L 2.95686 5.07366 L 2.95541 4.82967 L 3.1292 4.66522 L 2.95336 4.53436 Z" FillRule="Nonzero"/>
+                </GeometryDrawing.Geometry>
+            </GeometryDrawing>
+            <GeometryDrawing Brush="#ff999999">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.150706" DashCap="Flat"/>
+                </GeometryDrawing.Pen>
+                <GeometryDrawing.Geometry>
+                    <PathGeometry Figures="M 3.10143 4.66654 H 5.24252" FillRule="Nonzero"/>
+                </GeometryDrawing.Geometry>
+            </GeometryDrawing>
+            <GeometryDrawing Brush="#ff999999">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.150706" DashCap="Flat"/>
+                </GeometryDrawing.Pen>
+                <GeometryDrawing.Geometry>
+                    <PathGeometry Figures="M 3.10143 5.20401 H 5.21608" FillRule="Nonzero"/>
+                </GeometryDrawing.Geometry>
+            </GeometryDrawing>
+            <GeometryDrawing Brush="#ff999999">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.150706" DashCap="Flat"/>
+                </GeometryDrawing.Pen>
+                <GeometryDrawing.Geometry>
+                    <PathGeometry Figures="M 3.10143 5.7155 L 5.21564 5.70927" FillRule="Nonzero"/>
+                </GeometryDrawing.Geometry>
+            </GeometryDrawing>
+        </DrawingGroup>
+    </DrawingGroup>
+    <DrawingImage Drawing="{StaticResource CpColletShank}" x:Key="di_CpColletShank"/>
+</ResourceDictionary>

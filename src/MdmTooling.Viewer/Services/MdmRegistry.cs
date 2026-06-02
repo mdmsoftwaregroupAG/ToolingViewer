@@ -7,24 +7,53 @@ namespace MdmTooling.Viewer.Services;
 /// in <c>HKLM\SOFTWARE\MDM</c> hinterlegt.
 public static class MdmRegistry
 {
-    private const string MdmKeyPath = @"SOFTWARE\MDM";
-
     /// Liest den NET_PATH-Eintrag (Wurzel der MDM-Datenfreigabe, typisch
-    /// <c>D:\MDM\MDM_Data\</c>). Gibt <c>null</c> zurueck wenn der Schluessel
-    /// nicht existiert oder leer ist. KEY_WOW64_64KEY-Read laeuft auch in
-    /// 32-bit-Hosts auf 64-bit-Systemen sauber.
+    /// <c>D:\MDM\MDM_Data\</c>). Delegiert an die geteilte Implementierung in
+    /// <see cref="MdmTooling.Core.Config.MdmEnvironment"/> — eine Quelle für
+    /// Viewer UND CLI, keine Duplizierung.
     public static string? ReadNetPath()
+        => MdmTooling.Core.Config.MdmEnvironment.ReadNetPath();
+
+    // ---- GO2cam-Interop (HKCU) -------------------------------------------
+    // Registry-Belegung laut GO2cam-Config (REGISTRY-Keys PDMWND/GO2CAMWND):
+    //   PDMWND    = Software\MDM\mdmToolWnd  → MDM schreibt hier sein HWND
+    //   GO2CAMWND = Software\MDM\Go2CAMWnd   → GO2cam schreibt sein HWND
+    //                                          (existiert nur waehrend GO2cam laeuft)
+    // Handle wird als REG_DWORD geschrieben; beim Lesen tolerant (DWORD ODER String).
+    public const string Go2CamSubKey   = @"Software\MDM";
+    public const string PdmWndValue    = "mdmToolWnd";
+    public const string Go2CamWndValue = "Go2CAMWnd";
+
+    /// Schreibt einen DWORD-Wert unter HKCU\<paramref name="subKey"/>. Wird fuer
+    /// das eigene Fenster-Handle (PDMWND) genutzt, damit GO2cam MDM erreichen kann.
+    /// Best-effort — Fehler werden geschluckt (Interop ist optional).
+    public static void WriteHkcuDword(string subKey, string valueName, int value)
     {
         try
         {
-            using var key = RegistryKey
-                .OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64)
-                .OpenSubKey(MdmKeyPath, writable: false);
-            if (key is null) return null;
+            using var key = Registry.CurrentUser.CreateSubKey(subKey, writable: true);
+            key?.SetValue(valueName, value, RegistryValueKind.DWord);
+        }
+        catch
+        {
+            // ignore — GO2cam-Interop ist optional, kein harter Fehler.
+        }
+    }
 
-            var value = key.GetValue("NET_PATH") as string;
-            if (string.IsNullOrWhiteSpace(value)) return null;
-            return value.TrimEnd('\\', '/');
+    /// Liest ein Fenster-Handle aus HKCU\<paramref name="subKey"/>. Tolerant
+    /// gegen das tatsaechliche Format: erst REG_DWORD, sonst Wert als String
+    /// parsen. <c>null</c> wenn Schluessel/Wert fehlt (z.B. GO2cam laeuft nicht).
+    public static int? ReadHkcuHandle(string subKey, string valueName)
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(subKey, writable: false);
+            var raw = key?.GetValue(valueName);
+            if (raw is null) return null;
+            if (raw is int i) return i;
+            if (raw is long l) return unchecked((int)l);
+            if (int.TryParse(raw.ToString(), out var parsed)) return parsed;
+            return null;
         }
         catch
         {

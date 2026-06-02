@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="300"
+   height="300"
+   viewBox="0 0 300 300"
+   version="1.1"
+   id="svg1"
+   xml:space="preserve"
+   inkscape:version="1.3.2 (091e20e, 2023-11-25, custom)"
+   sodipodi:docname="AusdrehDrillParams.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"><sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#ffffff"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="false"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="mm"
+     inkscape:zoom="1.0500536"
+     inkscape:cx="0"
+     inkscape:cy="48.092784"
+     inkscape:window-width="1920"
+     inkscape:window-height="1129"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" /><defs
+     id="defs1" /><g
+     inkscape:label="AusdrehDrillParams"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-21.885522,4.3771044)"><g
+       id="Tool-0"
+       inkscape:label="Tool"
+       transform="matrix(2.4847708,0,0,2.4847708,20.285109,48.629069)">
+	<g
+   id="Werkzeug-9">
+		<path
+   class="Werkzeugfüllung"
+   d="M 85.55,6.7 H 69.41 L 48.22,18.91 48.23,18.9 C 37.53,27.98 25.29,35.05 12.08,39.78 v 0 L 1.56,45.85 1.12,46.61 v 16.66 l 1.54,1.54 h 49.65 v 8.75 l 1.54,1.54 h 4.37 c 0.52,-0.51 1.03,-1.03 1.54,-1.54 v -31.9 h 35.31 l 0.85,-1.99"
+   id="path1-6"
+   style="fill:none;stroke:#383838;stroke-width:0.804903;stroke-dasharray:none;stroke-opacity:1" />
+	</g>
+	<g
+   id="Schneide">
+		<path
+   class="Wendeschneidplatte"
+   d="m 87.23,5.84 18.2,-2.24 c 0.06,-0.01 0.12,-0.01 0.18,-0.01 0.57,0.03 1,0.51 0.97,1.08 L 105.63,23 98.46,39.88 c -0.02,0.06 -0.05,0.11 -0.08,0.16 -0.31,0.48 -0.95,0.61 -1.42,0.3 L 81.58,30.35 70.54,15.7 c -0.04,-0.05 -0.07,-0.1 -0.1,-0.15 -0.26,-0.51 -0.06,-1.13 0.45,-1.38 z"
+   id="path2-0"
+   style="fill:#0964af;fill-opacity:1;stroke:#383838;stroke-width:0.804903;stroke-dasharray:none;stroke-opacity:1" />
+	</g>
+	<g
+   id="Werkzeuglinien">
+		<path
+   class="Linien_x0020_0_x002C_35_x0020_black"
+   d="m 81.7,19.73 c 0,-5.4 4.38,-9.77 9.77,-9.77 5.4,0 9.77,4.38 9.77,9.77 0,5.39 -4.38,9.77 -9.77,9.77 -5.39,0 -9.77,-4.37 -9.77,-9.77 z"
+   id="path3-7"
+   style="stroke:#383838;stroke-width:0.603677;stroke-dasharray:none;stroke-opacity:1" />
+		<path
+   class="kreis"
+   d="m 85.05,19.73 c 0,-3.55 2.88,-6.43 6.43,-6.43 3.55,0 6.43,2.88 6.43,6.43 0,3.55 -2.88,6.43 -6.43,6.43 -3.55,0 -6.43,-2.88 -6.43,-6.43 z"
+   id="path4"
+   style="stroke:#383838;stroke-width:0.603677;stroke-dasharray:none;stroke-opacity:1" />
+		<path
+   class="Linien_x0020_0_x002C_35_x0020_black"
+   d="M 1.13,46.61 C 22.35,41.32 41.84,30.65 57.72,15.63"
+   id="path5"
+   style="stroke:#383838;stroke-width:0.603677;stroke-dasharray:none;stroke-opacity:1" />
+		<line
+   class="Linien_x0020_0_x002C_35_x0020_black"
+   x1="57.720001"
+   y1="75.110001"
+   x2="57.720001"
+   y2="13.44"
+   id="line5-3"
+   style="stroke:#383838;stroke-width:0.603677;stroke-dasharray:none;stroke-opacity:1" />
+		<path
+   class="Linien_x0020_0_x002C_35_x0020_black"
+   d="m 75.22,21.92 -0.71,0.36 c -1.9,0.97 -4.22,0.21 -5.19,-1.69 l -0.44,-0.87 c -0.94,-1.86 -0.25,-4.13 1.58,-5.13"
+   id="path6"
+   style="stroke:#383838;stroke-width:0.603677;stroke-dasharray:none;stroke-opacity:1" />
+		<path
+   class="Linien_x0020_0_x002C_35_x0020_black"
+   d="m 80.86,29.4 c 0.41,3.67 3.71,6.32 7.39,5.91 0.26,-0.03 0.51,-0.07 0.76,-0.13"
+   id="path7-1"
+   style="stroke:#383838;stroke-width:0.603677;stroke-dasharray:none;stroke-opacity:1" />
+	</g>
+	<g
+   id="unsichtbareLinien"
+   style="stroke:#0a64ae;stroke-width:0.603677;stroke-dasharray:2.41471;stroke-dashoffset:0;stroke-opacity:1">
+		
+			<line
+   class="Linie_x0020_innen_x0020_0_x002C_35pt_x0020_Strich_x0020_2pt_x0020_Lücke_x0020_1pt"
+   x1="47.939999"
+   y1="46.810001"
+   x2="12.96"
+   y2="46.810001"
+   id="line7-0"
+   style="stroke:#0a64ae;stroke-width:0.603677;stroke-dasharray:2.41471;stroke-dashoffset:0;stroke-opacity:1" />
+		
+			<line
+   class="Linie_x0020_innen_x0020_0_x002C_35pt_x0020_Strich_x0020_2pt_x0020_Lücke_x0020_1pt"
+   x1="42.279999"
+   y1="56.610001"
+   x2="18.620001"
+   y2="56.610001"
+   id="line8"
+   style="stroke:#0a64ae;stroke-width:0.603677;stroke-dasharray:2.41471;stroke-dashoffset:0;stroke-opacity:1" />
+		<polyline
+   class="Linie_x0020_innen_x0020_0_x002C_35pt_x0020_Strich_x0020_2pt_x0020_Lücke_x0020_1pt"
+   points="42.28,64.82     42.28,56.61 47.94,46.81 47.94,19.16   "
+   id="polyline8"
+   style="stroke:#0a64ae;stroke-width:0.603677;stroke-dasharray:2.41471;stroke-dashoffset:0;stroke-opacity:1" />
+		<polyline
+   class="Linie_x0020_innen_x0020_0_x002C_35pt_x0020_Strich_x0020_2pt_x0020_Lücke_x0020_1pt"
+   points="18.62,64.82     18.62,56.61 12.96,46.81 12.96,39.47   "
+   id="polyline9"
+   style="stroke:#0a64ae;stroke-width:0.603677;stroke-dasharray:2.41471;stroke-dashoffset:0;stroke-opacity:1" />
+	</g>
+</g><g
+       id="Measurements-5"
+       inkscape:label="Measurements"
+       transform="matrix(2.4847708,0,0,2.4847708,20.285109,48.629069)">
+	<line
+   class="Zentrierungslinie_x0020_0_x002C_35"
+   x1="30.450001"
+   y1="68.870003"
+   x2="30.450001"
+   y2="25.92"
+   id="line9"
+   style="stroke:#383838;stroke-width:0.402452;stroke-dasharray:8.62396, 1.14986, 0.402452, 1.14986;stroke-dashoffset:0;stroke-opacity:1"
+   inkscape:label="CenterLine" />
+<g
+   id="g86"
+   transform="matrix(-1.0148749,-0.43772902,-0.43772902,1.0148749,122.97341,-4.405405)">
+		<line
+   class="Pfeil_x0020_re"
+   x1="7.7800002"
+   y1="6.9200001"
+   x2="9.4399996"
+   y2="10"
+   id="line83"
+   style="fill:none;stroke:#383838;stroke-width:0.364127;stroke-miterlimit:2.6131;stroke-dasharray:none;stroke-opacity:1" /><polygon
+   points="10.91,12.73 10,8.9 8.21,9.87 "
+   id="polygon83"
+   style="fill:#383838;fill-opacity:1" />
+	</g><text
+   transform="scale(1.0081712,0.99189503)"
+   id="text272-9"
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:6.43923px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:0.313252"
+   x="110.49077"
+   y="-1.6676533"><tspan
+     sodipodi:role="line"
+     id="tspan4"
+     x="110.49077"
+     y="-1.6676533"
+     style="stroke-width:0.313252"><tspan
+       x="110.49077"
+       y="-1.6676533"
+       font-family="Verdana, sans-serif"
+       font-size="21.8656px"
+       id="tspan271-5"
+       dy="0 0"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:6.43923px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:0.0869316">RE</tspan></tspan></text><text
+   transform="scale(1.0081712,0.99189503)"
+   id="text272-9-6"
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:6.43923px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:0.313252"
+   x="101.11669"
+   y="52.384785"><tspan
+     sodipodi:role="line"
+     id="tspan4-8"
+     x="101.11669"
+     y="52.384785"
+     style="stroke-width:0.313252">DCN-<tspan
+   x="101.11669"
+   y="52.384785"
+   font-family="Verdana, sans-serif"
+   font-size="21.8656px"
+   id="tspan271-5-7"
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:6.43923px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:0.0869316" /></tspan><tspan
+     sodipodi:role="line"
+     x="101.11669"
+     y="60.433819"
+     style="stroke-width:0.313252"
+     id="tspan2">DCX</tspan></text><path
+   id="line74"
+   style="fill:none;stroke:#383838;stroke-width:0.402451;stroke-miterlimit:10"
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   d="m 105.88857,3.3898966 15.38644,0"
+   sodipodi:nodetypes="cc" /><g
+   id="g80"
+   transform="matrix(-1.1052501,0,0,-1.1052501,168.78845,17.863295)">
+		<path
+   id="line77"
+   style="fill:none;stroke:#383838;stroke-width:0.364127;stroke-miterlimit:2.6131"
+   class="Pfeil_x0020_li"
+   d="M 44.52,9.9700003 V -39.584347"
+   sodipodi:nodetypes="cc" /><polygon
+   points="44.53,13.07 43.51,9.28 45.54,9.28 "
+   id="polygon77"
+   style="fill:#383838;fill-opacity:1" />
+	</g><g
+   id="g62"
+   transform="matrix(-1.1218382,0,0,-1.1218382,116.96167,65.487282)">
+		
+	<path
+   class="Pfeil_x0020_li"
+   d="M 2.6,52.5 C 3.3,49 5.3,46 8.1,43.9 8.5,43.6 8.8,43.4 9.2,43.1"
+   id="path59"
+   style="fill:none;stroke:#383838;stroke-width:0.358743;stroke-miterlimit:2.6131;stroke-dasharray:none;stroke-opacity:1" /><polygon
+   points="2.3,55.5 1.7,51.7 3.7,51.9 "
+   id="polygon59"
+   style="fill:#383838;fill-opacity:1"
+   transform="rotate(-138.06983,3.5317553,47.636506)" /><polygon
+   points="1.7,51.7 3.7,51.9 2.3,55.5 "
+   id="polygon2"
+   style="fill:#383838;fill-opacity:1" /><text
+   transform="scale(-1.0081712,-0.99189502)"
+   id="text2"
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.73989px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:0.248266"
+   x="-12.701354"
+   y="-25.607853"><tspan
+     sodipodi:role="line"
+     id="tspan2-1"
+     x="-12.701354"
+     y="-25.607853"
+     style="font-size:5.73989px;stroke-width:0.248266">KAPR</tspan></text><text
+   transform="scale(-1.0081712,-0.99189502)"
+   id="text2-2"
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.73989px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:0.248266"
+   x="-58.787979"
+   y="-71.710968"><tspan
+     sodipodi:role="line"
+     id="tspan2-1-8"
+     x="-58.787979"
+     y="-71.710968"
+     style="font-size:5.73989px;stroke-width:0.248266">OAL</tspan></text><path
+   style="fill:#0964af;fill-opacity:1;fill-rule:evenodd;stroke:#383838;stroke-width:0.358743;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+   d="M 4.1463484,48.354304 V 30.418068"
+   id="path2" /><text
+   transform="scale(-1.0081712,-0.99189502)"
+   id="text11"
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.73989px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:0.248266"
+   x="-34.897392"
+   y="-62.927895"><tspan
+     sodipodi:role="line"
+     id="tspan11"
+     x="-34.897392"
+     y="-62.927895"
+     style="font-size:5.73989px;stroke-width:0.248266">LPR</tspan></text></g><path
+   id="path3"
+   style="fill:none;stroke:#383838;stroke-width:0.402451;stroke-miterlimit:10"
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   d="M 106.77879,4.7592001 V -17.142791"
+   sodipodi:nodetypes="cc" /><path
+   id="path7"
+   style="fill:none;stroke:#383838;stroke-width:0.402451;stroke-miterlimit:10"
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   d="m 0.91504683,47.036945 0,-64.179736"
+   sodipodi:nodetypes="cc" /><g
+   id="g8"
+   transform="matrix(0,-1.1052501,1.1052501,0,92.609515,37.385492)">
+		<path
+   id="path8"
+   style="fill:none;stroke:#383838;stroke-width:0.364127;stroke-miterlimit:2.6131"
+   class="Pfeil_x0020_li"
+   d="M 44.52,9.9700003 V -80.006832"
+   sodipodi:nodetypes="cc" /><polygon
+   points="43.51,9.28 45.54,9.28 44.53,13.07 "
+   id="polygon8"
+   style="fill:#383838;fill-opacity:1" />
+	<polygon
+   points="44.53,13.07 43.51,9.28 45.54,9.28 "
+   id="polygon9"
+   style="fill:#383838;fill-opacity:1"
+   transform="matrix(1,0,0,-1,0,-69.955867)" /></g><path
+   id="path9"
+   style="fill:none;stroke:#383838;stroke-width:0.402451;stroke-miterlimit:10"
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   d="M 57.528892,14.340892 V -5.4531265"
+   sodipodi:nodetypes="cc" /><g
+   id="g11"
+   transform="matrix(0,-1.1052501,1.1052501,0,92.609515,46.392283)">
+		<path
+   id="path10"
+   style="fill:none;stroke:#383838;stroke-width:0.364127;stroke-miterlimit:2.6131"
+   class="Pfeil_x0020_li"
+   d="m 44.52,9.9700003 0,-38.6548573"
+   sodipodi:nodetypes="cc" /><polygon
+   points="45.54,9.28 44.53,13.07 43.51,9.28 "
+   id="polygon10"
+   style="fill:#383838;fill-opacity:1" />
+	<polygon
+   points="45.54,9.28 44.53,13.07 43.51,9.28 "
+   id="polygon11"
+   style="fill:#383838;fill-opacity:1"
+   transform="matrix(1,0,0,-1,0,-18.807277)" /></g></g></g><style
+     type="text/css"
+     id="style1">
+	.Linien_x0020_0_x002C_35_x0020_black_x0020_3{fill:none;stroke:#000000;stroke-width:0.35;stroke-miterlimit:10;}
+	.Pfeil_x0020_re{fill:none;stroke:#000000;stroke-width:0.35;stroke-miterlimit:2.6131;}
+	.Pfeil_x0020_li{fill:none;stroke:#000000;stroke-width:0.35;stroke-miterlimit:2.6131;}
+	.Linien_x0020_0_x002C_35_x0020_black{fill:none;stroke:#000000;stroke-width:0.35;stroke-miterlimit:10;}
+	.kreis{fill:#FFFFFF;stroke:#000000;stroke-width:0.35;}
+	.Innenkühlung{fill:#00B5ED;stroke:#000000;stroke-width:0.35;stroke-dasharray:2,1;}
+	.Wendescheidplatte{fill:#FFDC93;stroke:#000000;stroke-width:0.7;}
+	
+		.Linie_x0020_innen_x0020_0_x002C_35pt_x0020_Strich_x0020_2pt_x0020_Lücke_x0020_1pt{fill:none;stroke:#000000;stroke-width:0.35;stroke-miterlimit:10;stroke-dasharray:2,1,2,1;}
+	
+		.Zentrierungslinie_x0020_0_x002C_35{fill:none;stroke:#000000;stroke-width:0.35;stroke-miterlimit:2.6131;stroke-dasharray:7.5,1,0.35,1;}
+	.Werkzeugfüllung{fill:#D9DADA;stroke:#000000;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;}
+	.st0{font-family:'Arial';}
+	.st1{font-size:6px;}
+</style><style
+     type="text/css"
+     id="style1-1">
+	.Linien_x0020_0_x002C_35_x0020_black{fill:none;stroke:#000000;stroke-width:0.35;stroke-miterlimit:10;}
+	.kreis{fill:#FFFFFF;stroke:#000000;stroke-width:0.35;}
+	.Wendeschneidplatte{fill:#FCCB8D;stroke:#000000;stroke-width:0.7;}
+	
+		.Linie_x0020_innen_x0020_0_x002C_35pt_x0020_Strich_x0020_2pt_x0020_Lücke_x0020_1pt{fill:none;stroke:#000000;stroke-width:0.35;stroke-miterlimit:10;stroke-dasharray:2,1,2,1;}
+	
+		.Zentrierungslinie_x0020_0_x002C_35{fill:none;stroke:#000000;stroke-width:0.35;stroke-miterlimit:2.6131;stroke-dasharray:7.5,1,0.35,1;}
+	.Werkzeugfüllung{fill:#D9DADA;stroke:#000000;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;}
+</style></svg>

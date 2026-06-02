@@ -58,7 +58,8 @@
                              Padding="4,3"
                              ToolTip="Suche nach Manufact_ID, Description, Group..."/>
                     <TextBlock DockPanel.Dock="Top" Text="{Binding List.StatusText}" Margin="0,0,0,6" Foreground="#888" FontSize="11"/>
-                    <DataGrid ItemsSource="{Binding List.View}"
+                    <DataGrid x:Name="AsmDataGrid"
+                              ItemsSource="{Binding List.View}"
                               SelectedItem="{Binding List.SelectedRow, Mode=TwoWay}"
                               AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single">
                         <DataGrid.Columns>
@@ -100,7 +101,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="6"/>
-                <RowDefinition Height="220" MinHeight="120"/>
+                <RowDefinition Height="*" MinHeight="120"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
@@ -139,6 +140,11 @@
                                                Background="{StaticResource ViewportGradient}">
                                 <h:HelixViewport3D.ContextMenu>
                                     <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                        <MenuItem Header="In Komponenten-Bibliothek anzeigen"
+                                                  Click="OnShowSelectedInLibrary_Click">
+                                            <MenuItem.Icon><Image Source="{StaticResource library-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator/>
                                         <MenuItem Header="Oben"   Click="OnSetView_Click" Tag="top">
                                             <MenuItem.Icon><Image Source="{StaticResource view-3d-top-small}" Width="16" Height="16"/></MenuItem.Icon>
                                         </MenuItem>
@@ -162,19 +168,29 @@
                                         </MenuItem>
                                         <Separator/>
                                         <MenuItem Header="Schnitt">
+                                            <MenuItem.Icon><Image Source="{StaticResource section-small}" Width="16" Height="16"/></MenuItem.Icon>
                                             <MenuItem Header="Aus"     Click="OnSetSection_Click" Tag="none"/>
                                             <Separator/>
                                             <MenuItem Header="X-Ebene" Click="OnSetSection_Click" Tag="x"/>
                                             <MenuItem Header="Y-Ebene" Click="OnSetSection_Click" Tag="y"/>
                                             <MenuItem Header="Z-Ebene" Click="OnSetSection_Click" Tag="z"/>
                                         </MenuItem>
+                                        <MenuItem Header="Farbe..." Click="OnEditBodyColor_Click">
+                                            <MenuItem.Icon><Image Source="{StaticResource color-palette-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
                                         <Separator/>
                                         <MenuItem Header="Transparent" IsCheckable="True"
-                                                  IsChecked="{Binding Detail.IsTransparent}"/>
+                                                  IsChecked="{Binding Detail.IsTransparent}">
+                                            <MenuItem.Icon><Image Source="{StaticResource transparent-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
                                         <MenuItem Header="Randkurven" IsCheckable="True"
-                                                  IsChecked="{Binding Detail.ShowEdges}"/>
+                                                  IsChecked="{Binding Detail.ShowEdges}">
+                                            <MenuItem.Icon><Image Source="{StaticResource edges-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
                                         <MenuItem Header="Nullpunkt-Kreuz" IsCheckable="True" InputGestureText="F9"
-                                                  IsChecked="{Binding Detail.ShowOrigin}"/>
+                                                  IsChecked="{Binding Detail.ShowOrigin}">
+                                            <MenuItem.Icon><Image Source="{StaticResource origin-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
                                     </ContextMenu>
                                 </h:HelixViewport3D.ContextMenu>
                             </h:HelixViewport3D>
@@ -286,6 +302,11 @@
                                                Background="{StaticResource ViewportGradient}">
                                 <h:HelixViewport3D.ContextMenu>
                                     <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                        <MenuItem Header="In Komponenten-Bibliothek anzeigen"
+                                                  Click="OnShowSelectedInLibrary_Click">
+                                            <MenuItem.Icon><Image Source="{StaticResource library-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator/>
                                         <MenuItem Header="Oben"   Click="OnSetView_Click" Tag="top">
                                             <MenuItem.Icon><Image Source="{StaticResource view-3d-top-small}" Width="16" Height="16"/></MenuItem.Icon>
                                         </MenuItem>
@@ -309,19 +330,29 @@
                                         </MenuItem>
                                         <Separator/>
                                         <MenuItem Header="Schnitt">
+                                            <MenuItem.Icon><Image Source="{StaticResource section-small}" Width="16" Height="16"/></MenuItem.Icon>
                                             <MenuItem Header="Aus"     Click="OnSetSection_Click" Tag="none"/>
                                             <Separator/>
                                             <MenuItem Header="X-Ebene" Click="OnSetSection_Click" Tag="x"/>
                                             <MenuItem Header="Y-Ebene" Click="OnSetSection_Click" Tag="y"/>
                                             <MenuItem Header="Z-Ebene" Click="OnSetSection_Click" Tag="z"/>
                                         </MenuItem>
+                                        <MenuItem Header="Farbe..." Click="OnEditBodyColor_Click">
+                                            <MenuItem.Icon><Image Source="{StaticResource color-palette-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
                                         <Separator/>
                                         <MenuItem Header="Transparent" IsCheckable="True"
-                                                  IsChecked="{Binding Component.IsTransparent}"/>
+                                                  IsChecked="{Binding Component.IsTransparent}">
+                                            <MenuItem.Icon><Image Source="{StaticResource transparent-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
                                         <MenuItem Header="Randkurven" IsCheckable="True"
-                                                  IsChecked="{Binding Component.ShowEdges}"/>
+                                                  IsChecked="{Binding Component.ShowEdges}">
+                                            <MenuItem.Icon><Image Source="{StaticResource edges-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
                                         <MenuItem Header="Nullpunkt-Kreuz" IsCheckable="True" InputGestureText="F9"
-                                                  IsChecked="{Binding Component.ShowOrigin}"/>
+                                                  IsChecked="{Binding Component.ShowOrigin}">
+                                            <MenuItem.Icon><Image Source="{StaticResource origin-small}" Width="16" Height="16"/></MenuItem.Icon>
+                                        </MenuItem>
                                     </ContextMenu>
                                 </h:HelixViewport3D.ContextMenu>
                             </h:HelixViewport3D>
@@ -430,34 +461,314 @@
             <GridSplitter Grid.Row="2" Height="6" HorizontalAlignment="Stretch" Background="Transparent"/>
 
             <Border Grid.Row="3" Style="{StaticResource Card}" Padding="0">
-                <DockPanel>
-                    <Border DockPanel.Dock="Top" Background="#F0F2F5" Padding="10,6" BorderBrush="#DDD" BorderThickness="0,0,0,1">
-                        <TextBlock Text="BAUTEILE  (eine Zeile selektieren → Bauteil-Viewer rechts)"
-                                   Style="{StaticResource SectionHeader}" Margin="0"/>
-                    </Border>
-                    <DataGrid ItemsSource="{Binding Detail.Children}"
-                              SelectedItem="{Binding Detail.SelectedChild, Mode=TwoWay}"
-                              AutoGenerateColumns="False" SelectionMode="Single">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Pos"          Binding="{Binding PosIndex}"      IsReadOnly="True" Width="40"/>
-                            <DataGridTextColumn Header="Bauteil"      Binding="{Binding CompId}"        IsReadOnly="True" Width="150"/>
-                            <DataGridTextColumn Header="Kopie"        Binding="{Binding Copy}"          IsReadOnly="True" Width="45"/>
-                            <DataGridTextColumn Header="Quelle"       Binding="{Binding SourceIndicator}" IsReadOnly="True" Width="70"/>
-                            <DataGridTextColumn Header="Gruppe"       Binding="{Binding GroupNo}"       IsReadOnly="True" Width="50"/>
-                            <DataGridTextColumn Header="Untergr."     Binding="{Binding SubGroup}"      IsReadOnly="True" Width="50"/>
-                            <DataGridTextColumn Header="Beschreibung" Binding="{Binding Description}"   IsReadOnly="True" Width="*"/>
-                            <DataGridTextColumn Header="X"    Binding="{Binding TranslateX, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Width="65"/>
-                            <DataGridTextColumn Header="Y"    Binding="{Binding TranslateY, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Width="65"/>
-                            <DataGridTextColumn Header="Z"    Binding="{Binding TranslateZ, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Width="65"/>
-                            <DataGridTextColumn Header="RotX" Binding="{Binding RotXDeg,    UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Width="60"/>
-                            <DataGridTextColumn Header="RotY" Binding="{Binding RotYDeg,    UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Width="60"/>
-                            <DataGridTextColumn Header="RotZ" Binding="{Binding RotZDeg,    UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Width="60"/>
-                            <DataGridTextColumn Header="STEP" Binding="{Binding StepIndicator}" IsReadOnly="True" Width="55"/>
-                            <DataGridTextColumn Header="Mesh" Binding="{Binding MeshIndicator}" IsReadOnly="True" Width="55"/>
-                            <DataGridTextColumn Header="DXF"  Binding="{Binding DxfIndicator}"  IsReadOnly="True" Width="60"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </DockPanel>
+                <TabControl Margin="0"
+                            Style="{StaticResource FlatTabControl}"
+                            ItemContainerStyle="{StaticResource FlatTabItem}">
+                    <!-- TAB: BAUTEILE — Stueckliste der Baugruppe (unveraendert). -->
+                    <TabItem Header="Bauteile">
+                        <DataGrid ItemsSource="{Binding Detail.Children}"
+                                  SelectedItem="{Binding Detail.SelectedChild, Mode=TwoWay}"
+                                  AutoGenerateColumns="False" SelectionMode="Single">
+                            <DataGrid.Resources>
+                                <!-- Pro-Row-ContextMenu: Rechtsklick auf eine Bauteil-Zeile
+                                     oeffnet "In Komponenten-Bibliothek anzeigen". Als Named-
+                                     Resource mit x:Shared="False" damit der WPF-XAML-Compiler
+                                     den Code-behind-Click-Handler korrekt aufloest (in
+                                     inline Setter.Value-ContextMenus geht das nicht). -->
+                                <ContextMenu x:Key="ChildRowContextMenu" x:Shared="False">
+                                    <MenuItem Header="In Komponenten-Bibliothek anzeigen"
+                                              Click="OnShowChildInLibrary_Click"/>
+                                </ContextMenu>
+                                <Style TargetType="{x:Type DataGridRow}">
+                                    <Setter Property="ContextMenu" Value="{StaticResource ChildRowContextMenu}"/>
+                                </Style>
+                            </DataGrid.Resources>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Pos"          Binding="{Binding PosIndex}"      IsReadOnly="True" Width="40"/>
+                                <DataGridTextColumn Header="Bauteil"      Binding="{Binding CompId}"        IsReadOnly="True" Width="150"/>
+                                <DataGridTextColumn Header="Kopie"        Binding="{Binding Copy}"          IsReadOnly="True" Width="45"/>
+                                <DataGridTextColumn Header="Quelle"       Binding="{Binding SourceIndicator}" IsReadOnly="True" Width="70"/>
+                                <DataGridTextColumn Header="Gruppe"       Binding="{Binding GroupNo}"       IsReadOnly="True" Width="50"/>
+                                <DataGridTextColumn Header="Untergr."     Binding="{Binding SubGroup}"      IsReadOnly="True" Width="50"/>
+                                <DataGridTextColumn Header="Beschreibung" Binding="{Binding Description}"   IsReadOnly="True" Width="*"/>
+                                <DataGridTextColumn Header="X"    Binding="{Binding TranslateX, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Width="65"/>
+                                <DataGridTextColumn Header="Y"    Binding="{Binding TranslateY, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Width="65"/>
+                                <DataGridTextColumn Header="Z"    Binding="{Binding TranslateZ, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Width="65"/>
+                                <DataGridTextColumn Header="RotX" Binding="{Binding RotXDeg,    UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Width="60"/>
+                                <DataGridTextColumn Header="RotY" Binding="{Binding RotYDeg,    UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Width="60"/>
+                                <DataGridTextColumn Header="RotZ" Binding="{Binding RotZDeg,    UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Width="60"/>
+                                <DataGridTextColumn Header="STEP" Binding="{Binding StepIndicator}" IsReadOnly="True" Width="55"/>
+                                <DataGridTextColumn Header="Mesh" Binding="{Binding MeshIndicator}" IsReadOnly="True" Width="55"/>
+                                <DataGridTextColumn Header="DXF"  Binding="{Binding DxfIndicator}"  IsReadOnly="True" Width="60"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </TabItem>
+
+                    <!-- TAB: TECHNOLOGIE — Schnittwerte je Werkstoff/Variante der
+                         Baugruppe. Quelle: ToolCutValues (Val-Belegung siehe
+                         ToolCutValue-Entity). 1:1 zum Komponenten-Technologie-Tab,
+                         aber nur die 8 in ToolCutValues vorhandenen Felder
+                         (ae, ap, Vc, n, fn, Vf, F↓, F↑) — fz/P/z gibt es dort nicht.
+                         Save liegt im Tab-Header, da der Tab in zwei Workspaces lebt. -->
+                    <TabItem Header="Technologie" DataContext="{Binding Detail.Techno}">
+                        <Grid Margin="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="240"/>
+                                <ColumnDefinition Width="6"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- LEFT: Werkstoff-Liste + Add/Remove -->
+                            <DockPanel Grid.Column="0">
+                                <Border DockPanel.Dock="Top" MinHeight="32" Margin="0,0,0,8">
+                                    <TextBlock Text="WERKSTOFFE" VerticalAlignment="Center"
+                                               Style="{StaticResource SectionHeader}" Margin="2,0,0,0"/>
+                                </Border>
+                                <Grid DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button Grid.Column="0" Content="+ Werkstoff" Padding="6,3" Margin="0,0,2,0"
+                                            Command="{Binding AddMaterialCommand}"/>
+                                    <Button Grid.Column="1" Content="− Entfernen" Padding="6,3" Margin="2,0,0,0"
+                                            Command="{Binding RemoveMaterialCommand}"
+                                            CommandParameter="{Binding SelectedMaterial}"/>
+                                </Grid>
+                                <ListBox ItemsSource="{Binding Materials}"
+                                         SelectedItem="{Binding SelectedMaterial, Mode=TwoWay}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Width="22" Height="22" CornerRadius="2"
+                                                        VerticalAlignment="Top" Margin="0,2,8,0"
+                                                        Background="{Binding SymbolColor}"
+                                                        Visibility="{Binding HasSymbol, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="{Binding SymbolText}" Foreground="White" FontWeight="Bold"
+                                                               FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="{Binding Display}" FontWeight="SemiBold"/>
+                                                    <TextBlock FontSize="10" Foreground="#888">
+                                                        <Run Text="{Binding Quality, StringFormat='Qualität {0}', Mode=OneWay}"/>
+                                                        <Run Text="·" Foreground="#BBB"/>
+                                                        <Run Text="{Binding TechCodeDisplay, Mode=OneWay}"/>
+                                                    </TextBlock>
+                                                    <TextBlock Text="{Binding Variants.Count, StringFormat='{}{0} Variante(n)'}"
+                                                               FontSize="10" Foreground="#666"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+
+                            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch"
+                                          Background="Transparent" ResizeBehavior="PreviousAndNext"/>
+
+                            <!-- RIGHT: Varianten als horizontale Karten -->
+                            <DockPanel Grid.Column="2">
+                                <Grid DockPanel.Dock="Top" MinHeight="32" Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="SCHNITTDATEN" Style="{StaticResource SectionHeader}"
+                                               VerticalAlignment="Center" Margin="2,0,0,0"/>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="+ Variante" Padding="8,3" Margin="0,0,6,0"
+                                                Command="{Binding AddVariantCommand}"/>
+                                        <Button Content="Speichern" Padding="8,3"
+                                                Command="{Binding SaveCommand}"
+                                                IsEnabled="{Binding IsDirty}"
+                                                ToolTip="Schnittdaten dieser Baugruppe in die DB schreiben"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Empty-State -->
+                                <Border DockPanel.Dock="Top" Background="#FFF8E1" BorderBrush="#F0D17B"
+                                        BorderThickness="1" CornerRadius="2" Padding="8,5" Margin="0,0,0,4"
+                                        Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="Keine Technologiedaten hinterlegt — '+ Werkstoff' anlegen."
+                                               FontSize="11" Foreground="#8A6300" TextWrapping="Wrap"/>
+                                </Border>
+
+                                <!-- Statuszeile -->
+                                <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusText}" FontSize="11"
+                                           Foreground="#666" Margin="2,4,0,0"/>
+
+                                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding SelectedMaterial.Variants}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Width="285" Margin="0,0,8,0" Padding="10" CornerRadius="3"
+                                                        BorderThickness="1" BorderBrush="#D0D7DE" Background="#F8FAFC">
+                                                    <Border.Resources>
+                                                        <Style x:Key="TFLabel" TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="#555"/>
+                                                            <Setter Property="FontSize" Value="11"/>
+                                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                                        </Style>
+                                                        <Style x:Key="TFUnit" TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="#999"/>
+                                                            <Setter Property="FontSize" Value="10"/>
+                                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                                            <Setter Property="Margin" Value="4,0,0,0"/>
+                                                        </Style>
+                                                        <Style x:Key="TFInput" TargetType="TextBox">
+                                                            <Setter Property="HorizontalContentAlignment" Value="Right"/>
+                                                            <Setter Property="Padding" Value="3,1"/>
+                                                            <Setter Property="MinHeight" Value="22"/>
+                                                        </Style>
+                                                    </Border.Resources>
+                                                    <StackPanel>
+                                                        <!-- Beschreibung (Remark) + Loeschen-Button -->
+                                                        <Grid Margin="0,0,0,8">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBox Grid.Column="0"
+                                                                     Text="{Binding User1, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}"
+                                                                     FontWeight="SemiBold" FontSize="13" Padding="3,2"/>
+                                                            <Button Grid.Column="1" Content="×" Width="22" Height="22" Margin="4,0,0,0"
+                                                                    FontWeight="Bold" Padding="0" Foreground="#A53" ToolTip="Variante löschen"
+                                                                    Command="{Binding DataContext.RemoveVariantCommand,
+                                                                              RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                    CommandParameter="{Binding}"/>
+                                                        </Grid>
+
+                                                        <!-- ap — Axiale Tiefe (Val8) -->
+                                                        <Grid Margin="0,2">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="32"/>
+                                                                <ColumnDefinition Width="95"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="55"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0" Text="ap" Style="{StaticResource TFLabel}" FontWeight="SemiBold"/>
+                                                            <TextBlock Grid.Column="1" Text="Axiale Tiefe" Style="{StaticResource TFLabel}"/>
+                                                            <TextBox Grid.Column="2" Style="{StaticResource TFInput}"
+                                                                     Text="{Binding AxialDepth, StringFormat=F2, UpdateSourceTrigger=LostFocus, TargetNullValue=''}"/>
+                                                            <TextBlock Grid.Column="3" Text="mm" Style="{StaticResource TFUnit}"/>
+                                                        </Grid>
+                                                        <!-- ae — Radiale Zustellung (Val7) -->
+                                                        <Grid Margin="0,2">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="32"/>
+                                                                <ColumnDefinition Width="95"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="55"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0" Text="ae" Style="{StaticResource TFLabel}" FontWeight="SemiBold"/>
+                                                            <TextBlock Grid.Column="1" Text="Radiale Zust." Style="{StaticResource TFLabel}"/>
+                                                            <TextBox Grid.Column="2" Style="{StaticResource TFInput}"
+                                                                     Text="{Binding RadialDepth, StringFormat=F2, UpdateSourceTrigger=LostFocus, TargetNullValue=''}"/>
+                                                            <TextBlock Grid.Column="3" Text="mm" Style="{StaticResource TFUnit}"/>
+                                                        </Grid>
+                                                        <!-- Vc — Schnittgeschwindigkeit (Val1) -->
+                                                        <Grid Margin="0,2">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="32"/>
+                                                                <ColumnDefinition Width="95"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="55"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0" Text="Vc" Style="{StaticResource TFLabel}" FontWeight="SemiBold"/>
+                                                            <TextBlock Grid.Column="1" Text="Schnittmeter" Style="{StaticResource TFLabel}"/>
+                                                            <TextBox Grid.Column="2" Style="{StaticResource TFInput}"
+                                                                     Text="{Binding Vc, StringFormat=F1, UpdateSourceTrigger=LostFocus, TargetNullValue=''}"/>
+                                                            <TextBlock Grid.Column="3" Text="m/min" Style="{StaticResource TFUnit}"/>
+                                                        </Grid>
+                                                        <!-- n — Drehzahl (Val6) -->
+                                                        <Grid Margin="0,2">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="32"/>
+                                                                <ColumnDefinition Width="95"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="55"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0" Text="n" Style="{StaticResource TFLabel}" FontWeight="SemiBold"/>
+                                                            <TextBlock Grid.Column="1" Text="Drehzahl" Style="{StaticResource TFLabel}"/>
+                                                            <TextBox Grid.Column="2" Style="{StaticResource TFInput}"
+                                                                     Text="{Binding Rpm, StringFormat=F0, UpdateSourceTrigger=LostFocus, TargetNullValue=''}"/>
+                                                            <TextBlock Grid.Column="3" Text="1/min" Style="{StaticResource TFUnit}"/>
+                                                        </Grid>
+                                                        <!-- fn — Vorschub pro Umdrehung (Val2) -->
+                                                        <Grid Margin="0,2">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="32"/>
+                                                                <ColumnDefinition Width="95"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="55"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0" Text="fn" Style="{StaticResource TFLabel}" FontWeight="SemiBold"/>
+                                                            <TextBlock Grid.Column="1" Text="Vorschub/Umdr." Style="{StaticResource TFLabel}"/>
+                                                            <TextBox Grid.Column="2" Style="{StaticResource TFInput}"
+                                                                     Text="{Binding Fn, StringFormat=F3, UpdateSourceTrigger=LostFocus, TargetNullValue=''}"/>
+                                                            <TextBlock Grid.Column="3" Text="mm/U" Style="{StaticResource TFUnit}"/>
+                                                        </Grid>
+                                                        <!-- Vf — Vorschubgeschwindigkeit (Val3) -->
+                                                        <Grid Margin="0,2">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="32"/>
+                                                                <ColumnDefinition Width="95"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="55"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0" Text="Vf" Style="{StaticResource TFLabel}" FontWeight="SemiBold"/>
+                                                            <TextBlock Grid.Column="1" Text="Vorschub" Style="{StaticResource TFLabel}"/>
+                                                            <TextBox Grid.Column="2" Style="{StaticResource TFInput}"
+                                                                     Text="{Binding Vf, StringFormat=F1, UpdateSourceTrigger=LostFocus, TargetNullValue=''}"/>
+                                                            <TextBlock Grid.Column="3" Text="mm/min" Style="{StaticResource TFUnit}"/>
+                                                        </Grid>
+                                                        <!-- F↓ — Eintauchvorschub (Val5) -->
+                                                        <Grid Margin="0,2">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="32"/>
+                                                                <ColumnDefinition Width="95"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="55"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0" Text="F↓" Style="{StaticResource TFLabel}" FontWeight="SemiBold"/>
+                                                            <TextBlock Grid.Column="1" Text="Eintauchen" Style="{StaticResource TFLabel}"/>
+                                                            <TextBox Grid.Column="2" Style="{StaticResource TFInput}"
+                                                                     Text="{Binding FPlunge, StringFormat=F1, UpdateSourceTrigger=LostFocus, TargetNullValue=''}"/>
+                                                            <TextBlock Grid.Column="3" Text="mm/min" Style="{StaticResource TFUnit}"/>
+                                                        </Grid>
+                                                        <!-- F↑ — Rückzugsvorschub (Val4) -->
+                                                        <Grid Margin="0,2">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="32"/>
+                                                                <ColumnDefinition Width="95"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="55"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0" Text="F↑" Style="{StaticResource TFLabel}" FontWeight="SemiBold"/>
+                                                            <TextBlock Grid.Column="1" Text="Rückzug" Style="{StaticResource TFLabel}"/>
+                                                            <TextBox Grid.Column="2" Style="{StaticResource TFInput}"
+                                                                     Text="{Binding FRetract, StringFormat=F1, UpdateSourceTrigger=LostFocus, TargetNullValue=''}"/>
+                                                            <TextBlock Grid.Column="3" Text="mm/min" Style="{StaticResource TFUnit}"/>
+                                                        </Grid>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
             </Border>
         </Grid>
     </Grid>

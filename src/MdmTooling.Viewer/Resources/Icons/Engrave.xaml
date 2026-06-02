@@ -1,0 +1,96 @@
+<?xml version="1.0" ?>
+<ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+    <DrawingGroup x:Key="Engrave">
+        <DrawingGroup.ClipGeometry>
+            <RectangleGeometry Rect="0.0,0.0,8.4666666,8.4666666"/>
+        </DrawingGroup.ClipGeometry>
+        <DrawingGroup Transform="0.0554795,0.0,0.0,0.0554795,-4.4995141,-5.1221625">
+            <DrawingGroup>
+                <DrawingGroup>
+                    <DrawingGroup>
+                        <DrawingGroup.ClipGeometry>
+                            <PathGeometry Figures="m 268.722 223.654 c 0 23.26 -18.855 42.114 -42.115 42.114 H 89.653 c -23.259 0 -42.115 -18.854 -42.115 -42.114 V 86.7 c 0 -23.259 18.855 -42.115 42.115 -42.115 h 136.953 c 23.26 0 42.115 18.855 42.115 42.115 v 136.954 z" FillRule="Nonzero"/>
+                        </DrawingGroup.ClipGeometry>
+                        <GeometryDrawing Brush="#ffffffff">
+                            <GeometryDrawing.Pen>
+                                <Pen Brush="#ff383838" Thickness="3.60493515" DashCap="Flat"/>
+                            </GeometryDrawing.Pen>
+                            <GeometryDrawing.Geometry>
+                                <PathGeometry Figures="m 182.001 216.565 c 0 0 1.79 -8.767 1.79 -17.884 c 0.27916 -0.68008 0.0218 -102.4 0.0218 -102.4 l -49.5222 0.04045 l -0.0566 95.0277 c 0 0 0.72 22.895 1.967 27.365 l 22.902 24.147 z" FillRule="Nonzero"/>
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                    </DrawingGroup>
+                    <DrawingGroup>
+                        <DrawingGroup.ClipGeometry>
+                            <PathGeometry Figures="m 268.722 223.654 c 0 23.26 -18.855 42.114 -42.115 42.114 H 89.653 c -23.259 0 -42.115 -18.854 -42.115 -42.114 V 86.7 c 0 -23.259 18.855 -42.115 42.115 -42.115 h 136.953 c 23.26 0 42.115 18.855 42.115 42.115 v 136.954 z" FillRule="Nonzero"/>
+                        </DrawingGroup.ClipGeometry>
+                        <GeometryDrawing Brush="#ff0a64ae">
+                            <GeometryDrawing.Pen>
+                                <Pen Brush="#ff383838" Thickness="2.7037" DashCap="Flat"/>
+                            </GeometryDrawing.Pen>
+                            <GeometryDrawing.Geometry>
+                                <PathGeometry Figures="m 136.071 217.391 l -1.605 -23.616 c 0.718 -5.181 6.34871 -10.021 7.865 -10.021 c 2.09113 0 0.72 30.594 0.72 30.594 c 0 0 17.4178 20.5871 13.543 24.611 z" FillRule="Nonzero"/>
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                        <GeometryDrawing Brush="#ff0a64ae">
+                            <GeometryDrawing.Pen>
+                                <Pen Brush="#ff383838" Thickness="2.7037" DashCap="Flat"/>
+                            </GeometryDrawing.Pen>
+                            <GeometryDrawing.Geometry>
+                                <PathGeometry Figures="M 157.26 237.161 L 148.774 212.744 c 12.885 -26.66 22.7202 -28.9236 22.7202 -28.9236 z" FillRule="Nonzero"/>
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                        <GeometryDrawing Brush="#ff0a64ae">
+                            <GeometryDrawing.Pen>
+                                <Pen Brush="#ff383838" Thickness="2.7037" DashCap="Flat"/>
+                            </GeometryDrawing.Pen>
+                            <GeometryDrawing.Geometry>
+                                <PathGeometry Figures="m 159.996 239.508 c -0.14903 3.42774 16.9815 -25.849 16.9815 -25.849 c 0 0 4.2565 -30.6783 3.4325 -33.1993 c -0.015 -0.044 -1.45342 3.94775 -3.10877 5.22378 L 167.386 215.531 Z" FillRule="Nonzero"/>
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                    </DrawingGroup>
+                    <DrawingGroup>
+                        <DrawingGroup.ClipGeometry>
+                            <PathGeometry Figures="m 268.722 223.654 c 0 23.26 -18.855 42.114 -42.115 42.114 H 89.653 c -23.259 0 -42.115 -18.854 -42.115 -42.114 V 86.7 c 0 -23.259 18.855 -42.115 42.115 -42.115 h 136.953 c 23.26 0 42.115 18.855 42.115 42.115 v 136.954 z" FillRule="Nonzero"/>
+                        </DrawingGroup.ClipGeometry>
+                        <GeometryDrawing Brush="#ffffffff">
+                            <GeometryDrawing.Pen>
+                                <Pen Brush="#ff383838" Thickness="2.7037" DashCap="Flat"/>
+                            </GeometryDrawing.Pen>
+                            <GeometryDrawing.Geometry>
+                                <PathGeometry Figures="M 143.424 214.348 L 158.973 241.54 L 157.334 238.021 L 148.774 212.744 c 0 0 -2.017 0.238 -3.207 0.564 c -1.19 0.326 -2.14342 1.04 -2.14342 1.04 z" FillRule="Nonzero"/>
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                    </DrawingGroup>
+                    <DrawingGroup>
+                        <DrawingGroup.ClipGeometry>
+                            <PathGeometry Figures="m 268.722 223.654 c 0 23.26 -18.855 42.114 -42.115 42.114 H 89.653 c -23.259 0 -42.115 -18.854 -42.115 -42.114 V 86.7 c 0 -23.259 18.855 -42.115 42.115 -42.115 h 136.953 c 23.26 0 42.115 18.855 42.115 42.115 v 136.954 z" FillRule="Nonzero"/>
+                        </DrawingGroup.ClipGeometry>
+                        <GeometryDrawing Brush="#ffffffff">
+                            <GeometryDrawing.Pen>
+                                <Pen Brush="#ff383838" Thickness="2.7037" DashCap="Flat"/>
+                            </GeometryDrawing.Pen>
+                            <GeometryDrawing.Geometry>
+                                <PathGeometry Figures="m 171.42 184.937 c 2.691 -2.688 7.36006 -4.47475 8.59858 -4.47475 c 1.45115 0 -11.0233 29.2316 -12.7463 33.7477 c -1.723 4.513 -8.61406 22.9142 -8.61406 22.9142 l -0.43568 -2.32576 c 0 0 2.83213 -16.4345 4.73313 -22.0175 c 1.901 -5.584 8.46432 -27.8438 8.46432 -27.8438 z" FillRule="Nonzero"/>
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                    </DrawingGroup>
+                    <DrawingGroup>
+                        <DrawingGroup.ClipGeometry>
+                            <PathGeometry Figures="m 268.722 223.654 c 0 23.26 -18.855 42.114 -42.115 42.114 H 89.653 c -23.259 0 -42.115 -18.854 -42.115 -42.114 V 86.7 c 0 -23.259 18.855 -42.115 42.115 -42.115 h 136.953 c 23.26 0 42.115 18.855 42.115 42.115 v 136.954 z" FillRule="Nonzero"/>
+                        </DrawingGroup.ClipGeometry>
+                        <GeometryDrawing Brush="#ffffffff">
+                            <GeometryDrawing.Pen>
+                                <Pen Brush="#ff383838" Thickness="2.70370135" DashCap="Flat"/>
+                            </GeometryDrawing.Pen>
+                            <GeometryDrawing.Geometry>
+                                <PathGeometry Figures="M 181.872 215.242 L 176.634 214.008 L 159.711 240.173 Z" FillRule="Nonzero"/>
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                    </DrawingGroup>
+                </DrawingGroup>
+            </DrawingGroup>
+        </DrawingGroup>
+    </DrawingGroup>
+    <DrawingImage Drawing="{StaticResource Engrave}" x:Key="di_Engrave"/>
+</ResourceDictionary>

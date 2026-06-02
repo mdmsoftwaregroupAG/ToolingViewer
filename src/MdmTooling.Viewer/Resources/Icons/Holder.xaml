@@ -1,0 +1,61 @@
+<?xml version="1.0" ?>
+<ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+    <DrawingGroup x:Key="Holder">
+        <DrawingGroup.ClipGeometry>
+            <RectangleGeometry Rect="0.0,0.0,8.4666664,8.4666666"/>
+        </DrawingGroup.ClipGeometry>
+        <DrawingGroup Transform="0.93766921,0.0,0.0,0.93766921,0.01584333,-0.03387662">
+            <DrawingGroup Transform="0.26458333,0.0,0.0,0.26458333,0.2770834,2.8968752">
+                <GeometryDrawing Brush="#ffffffff">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="0.80615372" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="m 24.5 14.5 l -4.656 7.484 C 19.629 22.306 19.267 22.5 18.88 22.5 h -5.76 c -0.387 0 -0.749 -0.194 -0.964 -0.516 L 7.5 14.5 v -14 h 17 z" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ffffffff">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.80615372" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M 31.4957 0.745212 L 0.537356 0.747624 L 0.501156 0.745212 L 0.540526 -3.35039 L 2.74525 -4.64961 V -5.83071 L 0.540526 -7.24803 L 0.501156 -9.88874 H 31.4957 v 2.71945 l -2.32283 1.14173 v 1.1811 l 2.32283 1.41732 z" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ffc8c6c4">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="0.80615372" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <LineGeometry StartPoint="7.5,14.098425" EndPoint="24.5,14.098425"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ffc8c6c4">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="0.587349" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <LineGeometry StartPoint="2.3888078,-4.6052775" EndPoint="29.510891,-4.6052775"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ffc8c6c4">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="0.58585" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <LineGeometry StartPoint="2.4197919,-5.9962101" EndPoint="29.32979,-5.9962101"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ff0a64ae">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="0.80615372" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry RadiusX="2.2415648" RadiusY="2.2415652" Center="15.992127,7.468504"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingGroup>
+    </DrawingGroup>
+    <DrawingImage Drawing="{StaticResource Holder}" x:Key="di_Holder"/>
+</ResourceDictionary>

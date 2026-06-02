@@ -1,0 +1,39 @@
+<?xml version="1.0" ?>
+<ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+    <DrawingGroup x:Key="AxialBoring">
+        <DrawingGroup.ClipGeometry>
+            <RectangleGeometry Rect="0.0,0.0,8.4666664,8.4666666"/>
+        </DrawingGroup.ClipGeometry>
+        <DrawingGroup Transform="0.0,-0.26458333,0.26458333,0.0,-36.63759,45.456749">
+            <DrawingGroup>
+                <DrawingGroup Transform="0.0,-0.20827877,0.20827877,0.0,127.92477,190.70433">
+                    <GeometryDrawing Brush="#ffffffff">
+                        <GeometryDrawing.Pen>
+                            <Pen Brush="#ff383838" Thickness="3.62929702" DashCap="Flat"/>
+                        </GeometryDrawing.Pen>
+                        <GeometryDrawing.Geometry>
+                            <PathGeometry Figures="m 102.466 118.328 c 0.846 7.13 1.557 13.877 2.538 20.584 c 0.151 1.032 1.367 2.329 2.396 2.742 c 4.998 2.009 10.191 3.542 15.142 5.653 c 6.767 2.885 13.704 3.692 21.028 3.647 c 33.346 -0.203 66.694 -0.089 100.042 -0.089 h 4.256 c 0 -4.107 -0.124 -7.706 0.045 -11.29 c 0.107 -2.271 -0.714 -3.626 -2.561 -4.965 c -21.378 -15.494 -42.716 -31.044 -63.974 -46.703 c -2.539 -1.871 -5.089 -2.732 -8.171 -2.898 c -10.697 -0.576 -21.384 -1.325 -32.075 -2.015 c -1.422 -0.092 -2.842 -0.222 -4.444 -0.349 c 0.083 1.272 0.114 2.109 0.195 2.941 c 0.805 8.342 1.657 16.68 2.417 25.025 c 0.552 6.065 -2.27 9.02 -8.292 8.726 c -5.933 -0.291 -11.859 -0.737 -17.793 -0.983 c -3.463 -0.143 -6.936 -0.026 -10.749 -0.026 z m 41.625 62.061 h 94.359 v -34.6026 h -94.359 z"/>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#ffffffff">
+                        <GeometryDrawing.Pen>
+                            <Pen Brush="#ff383838" Thickness="3.62929702" DashCap="Flat"/>
+                        </GeometryDrawing.Pen>
+                        <GeometryDrawing.Geometry>
+                            <PathGeometry Figures="m 102.466 118.328 c 3.813 0 7.287 -0.117 10.75 0.026 c 5.934 0.246 11.86 0.692 17.793 0.983 c 6.021 0.294 8.844 -2.66 8.292 -8.726 c -0.761 -8.346 -1.612 -16.684 -2.417 -25.025 c -0.081 -0.832 -0.112 -1.668 -0.195 -2.941 c 1.602 0.127 3.022 0.257 4.444 0.349 c 10.691 0.69 21.378 1.439 32.075 2.015 c 3.083 0.166 5.633 1.027 8.171 2.898 c 21.258 15.659 42.596 31.209 63.974 46.703 c 1.847 1.339 2.668 2.694 2.561 4.965 c -0.169 3.584 -0.045 7.183 -0.045 11.29 c -1.602 0 -2.929 0 -4.256 0 c -33.347 0 -66.695 -0.114 -100.042 0.089 c -7.324 0.045 -14.262 -0.762 -21.028 -3.647 c -4.951 -2.11 -10.144 -3.644 -15.142 -5.653 c -1.029 -0.414 -2.245 -1.71 -2.396 -2.742 c -0.982 -6.707 -1.693 -13.454 -2.539 -20.584 z"/>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#ff0a64ae">
+                        <GeometryDrawing.Pen>
+                            <Pen Brush="#ff383838" Thickness="3.62929702" DashCap="Flat"/>
+                        </GeometryDrawing.Pen>
+                        <GeometryDrawing.Geometry>
+                            <PathGeometry Figures="m 128.343 112.686 c -7.89211 -0.45819 -13.7423 -0.77782 -19.5892 -1.14505 c -3.2694 -0.20487 -5.71167 -2.09459 -6.27697 -5.30023 c -1.21475 -6.89497 -2.2748 -13.8188 -3.25749 -20.7512 c -0.36468 -2.57063 1.16631 -4.42295 3.81174 -4.26908 c 7.56653 0.43779 15.1263 1.0626 22.6656 1.83702 c 2.51283 0.257573 4.53771 3.09088 4.88199 6.07465 c 0.65966 5.71761 1.30572 11.4361 1.88292 17.1613 c 0.52025 5.16761 -0.85773 6.53454 -4.11862 6.39257 z"/>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingGroup>
+        </DrawingGroup>
+    </DrawingGroup>
+    <DrawingImage Drawing="{StaticResource AxialBoring}" x:Key="di_AxialBoring"/>
+</ResourceDictionary>

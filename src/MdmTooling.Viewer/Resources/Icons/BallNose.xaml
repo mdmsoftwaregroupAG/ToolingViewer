@@ -1,0 +1,37 @@
+<?xml version="1.0" ?>
+<ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+    <DrawingGroup x:Key="BallNose">
+        <DrawingGroup.ClipGeometry>
+            <RectangleGeometry Rect="0.0,0.0,8.4666666,8.4666666"/>
+        </DrawingGroup.ClipGeometry>
+        <DrawingGroup Transform="0.03609249,0.0,0.0,0.03609249,-1.4088021,-1.4130348">
+            <DrawingGroup Transform="1.250765,0.0,0.0,1.250765,-32.439225,-11.67832">
+                <GeometryDrawing Brush="#ffffffff">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="4.43034" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="m 123.133 42.8664 l 0.0744 59.5221 l 0.0368 14.102 c 0.88751 3.67005 5.71489 45.6195 5.71489 45.6195 c 0 0 -7.4033 18.1451 -6.90987 29.8197 c 0.13316 3.15066 -0.93223 12.487 3.53128 21.1198 c 1.77522 3.34505 4.77123 6.81584 8.55147 9.66083 c 0 0 5.30736 3.60215 9.54519 3.87584 l 5.30768 0.34278 l 4.50659 -0.0915 c 5.26238 -0.23681 9.76096 -1.83579 12.8823 -4.07681 c 3.46651 -2.48214 5.75721 -4.02929 9.43025 -8.80045 c 2.12787 -2.76403 4.04557 -5.1928 5.72953 -10.3499 c 2.02805 -5.54256 -0.86012 -21.891 -2.1251 -24.6234 c -3.83742 -8.28898 -4.84573 -12.5444 -3.47207 -18.3138 c 1.00736 -9.15777 2.67899 -22.7007 2.67899 -22.7007 l 2.81088 -36.3844 l 0.002 -58.3599 z" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ff0a64ae">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="2.21517" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="m 169.409 108.295 c 0 0 -18.1849 18.158 -27.9689 41.0774 c -5.35776 12.5508 -9.69322 30.1161 -9.69322 30.1161 c 0 0 -1.73544 11.8467 -0.77363 23.2953 c 0 0 2.01783 14.29 15.1625 14.6106 c 13.9871 -19.2971 13.6056 -33.0746 5.22806 -44.4814 c 0.71685 -9.83601 16.3143 -11.9186 14.428 -21.0694 c -5.53543 -26.8532 14.9449 -43.3428 14.9449 -43.3428 z m -1.94261 58.4618 c -10.2015 6.85765 2.18031 18.9273 -3.90668 33.303 c -3.75581 9.9723 -3.79949 9.72846 -9.95247 17.194 c 9.78152 0 11.7018 -2.78797 11.7018 -2.78797 c 9.94201 -10.5574 8.38806 -18.4726 8.38806 -18.4726 c 0 -13.2121 -6.23068 -23.1495 -6.23068 -29.2364 z" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingGroup>
+        <GeometryDrawing>
+            <GeometryDrawing.Pen>
+                <Pen Brush="#ff383838" LineJoin="Round" Thickness="0.2" DashCap="Flat"/>
+            </GeometryDrawing.Pen>
+            <GeometryDrawing.Geometry>
+                <PathGeometry Figures="M 2.96003 2.97656 H 5.55625" FillRule="Nonzero"/>
+            </GeometryDrawing.Geometry>
+        </GeometryDrawing>
+    </DrawingGroup>
+    <DrawingImage Drawing="{StaticResource BallNose}" x:Key="di_BallNose"/>
+</ResourceDictionary>

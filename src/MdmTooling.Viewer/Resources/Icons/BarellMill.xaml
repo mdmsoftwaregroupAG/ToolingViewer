@@ -1,0 +1,45 @@
+<?xml version="1.0" ?>
+<ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+    <DrawingGroup x:Key="BarellMill">
+        <DrawingGroup.ClipGeometry>
+            <RectangleGeometry Rect="0.0,0.0,8.4666666,8.4666666"/>
+        </DrawingGroup.ClipGeometry>
+        <DrawingGroup Transform="0.03609249,0.0,0.0,0.03609249,-1.3858924,-1.3871395">
+            <DrawingGroup Transform="1.250765,0.0,0.0,1.250765,-32.439225,-9.086525">
+                <GeometryDrawing Brush="#ffffffff">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="4.43034381" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="m 126.407 42.5687 c 0 0 -0.0539 87.674 -0.11866 87.663 c 0 0 -10.1918 2.8536 -14.1041 24.549 c -6.33237 23.8298 0.87335 47.5767 0.87335 47.5767 c 0 0 3.21245 10.7092 11.3055 17.8383 l 54.4785 0.0675 c 9.67477 -5.06065 12.2082 -20.7615 12.2082 -20.7615 c 0 0 5.21846 -20.5993 0.009 -41.7349 c -6.10255 -26.0475 -15.4135 -27.4403 -15.4135 -27.4403 l 1.57235 -87.3616 z" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ff0a64ae">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="4.43034" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="m 124.714 131.04 c -7.09141 2.19718 -12.6282 20.1389 -13.8258 29.5937 c -0.79908 6.30837 -1.07097 27.2141 -1.25204 23.6307 c 6.31588 -25.4523 27.8641 -29.4869 40.5321 -53.2064 z m 24.2309 38.0906 c -17.5146 13.8062 -31.6809 38.5609 -27.769 48.7152 c 4.91172 2.6838 10.8294 3.22732 16.3223 2.85965 c 3.27638 -14.3702 16.8425 -16.3201 29.1139 -38.2987 c 6.22728 -12.2714 16.7026 -27.9064 14.6309 -45.424 c 0 0 -0.26267 -5.76472 -4.407 -6.15325 z" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ff0a64ae">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" Thickness="4.43034" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="m 159.443 220.138 l 19.0413 -0.17061 c 0 0 15.8609 -2.28837 14.6701 -49.6203 c -3.09259 19.8683 -19.101 36.9522 -33.7114 49.7909 z" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#ff0a64ae">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#ff383838" LineJoin="Round" Thickness="3.86025" DashCap="Flat"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="m 149.749 130.793 l 25.1785 -0.0229" FillRule="Nonzero"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingGroup>
+    </DrawingGroup>
+    <DrawingImage Drawing="{StaticResource BarellMill}" x:Key="di_BarellMill"/>
+</ResourceDictionary>

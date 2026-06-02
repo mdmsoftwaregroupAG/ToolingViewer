@@ -13,6 +13,21 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="9.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="9.0.0" />
     <PackageReference Include="netDxf" Version="2023.11.10" />
+    <!-- SharpVectors.Reloaded: SVG → WPF DrawingImage zur Laufzeit. Wird vom -->
+    <!-- ParamDiagramLoader genutzt, der die *Params.svg-Dateien aus           -->
+    <!-- Resources/ParamDiagrams als ImageSource fuer die Filter-Sektion       -->
+    <!-- der Komponenten-Bibliothek aufloest.                                  -->
+    <PackageReference Include="SharpVectors.Reloaded" Version="1.8.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Parameter-Diagramme (Tool-Bemassungsskizzen) — werden zur Laufzeit -->
+    <!-- vom ParamDiagramLoader via SharpVectors gerendert. Liegen neben    -->
+    <!-- der EXE unter Resources\ParamDiagrams\.                            -->
+    <None Include="Resources\ParamDiagrams\*.svg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
   </ItemGroup>
 
   <ItemGroup>

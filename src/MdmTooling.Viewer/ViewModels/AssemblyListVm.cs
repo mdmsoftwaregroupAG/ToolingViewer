@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Windows;
 using System.Windows.Data;
+using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MdmTooling.Data.Repositories;
@@ -22,16 +24,37 @@ public partial class AssemblyListVm : ObservableObject
     [ObservableProperty] private string searchText = "";
     [ObservableProperty] private string statusText = "";
 
+    /// Aktiver Familien-/Untergruppen-Filter (Ribbon Bibliothek-Tab). Wird
+    /// vom <see cref="FilterByGroupCommand"/> gesetzt; <c>null</c> = kein
+    /// Familienfilter (alle Werkzeuge).
+    [ObservableProperty] private ToolFamily? selectedFamily;
+    [ObservableProperty] private string? selectedSubGroup;
+
+    /// Pro Top-Familie eine Sub-Item-Liste fuer die Ribbon-DropDownButtons —
+    /// identisch zur Komponenten-Bibliothek (<see cref="ComponentLibraryVm"/>),
+    /// dynamisch aus <see cref="ToolTaxonomy"/> befuellt.
+    public ObservableCollection<SubItemVm> SubsBohrgruppe      { get; } = new();
+    public ObservableCollection<SubItemVm> SubsFraesgruppe     { get; } = new();
+    public ObservableCollection<SubItemVm> SubsSpezialgruppe   { get; } = new();
+    public ObservableCollection<SubItemVm> SubsDrehgruppe      { get; } = new();
+    public ObservableCollection<SubItemVm> SubsWendeplatten    { get; } = new();
+    public ObservableCollection<SubItemVm> SubsWerkzeughalter  { get; } = new();
+    public ObservableCollection<SubItemVm> SubsVerlaengerungen { get; } = new();
+    public ObservableCollection<SubItemVm> SubsZubehoerteile   { get; } = new();
+    public ObservableCollection<SubItemVm> SubsMiscTools       { get; } = new();
+
     public AssemblyListVm(Func<AssemblyRepository> repoFactory, PartFileResolver resolver, AppPaths paths)
     {
         _repoFactory = repoFactory;
         _resolver = resolver;
         _paths = paths;
         View = CollectionViewSource.GetDefaultView(All);
-        View.Filter = o => o is AssemblyRowVm r && r.MatchesFilter(SearchText);
+        View.Filter = o => o is AssemblyRowVm r && r.MatchesFilter(SearchText, SelectedFamily, SelectedSubGroup);
     }
 
     partial void OnSearchTextChanged(string value) => View.Refresh();
+    partial void OnSelectedFamilyChanged(ToolFamily? value) => View.Refresh();
+    partial void OnSelectedSubGroupChanged(string? value) => View.Refresh();
 
     [RelayCommand]
     public async Task LoadAsync()
@@ -43,6 +66,12 @@ public partial class AssemblyListVm : ObservableObject
             var rows = await repo.ListAsync();
             All.Clear();
             foreach (var r in rows) All.Add(new AssemblyRowVm(r));
+
+            // Familien-Klassifikation aufbauen (gleiche Quelle wie die
+            // Komponenten-Bibliothek) und jede Baugruppe nach ihrer
+            // Schneidkomponente einsortieren.
+            await ClassifyAndFillGroupsAsync(repo);
+
             StatusText = $"{All.Count} Baugruppen geladen.";
 
             // Auto-Select erste Zeile — Detail-Panel und Viewport laden direkt
@@ -55,6 +84,117 @@ public partial class AssemblyListVm : ObservableObject
         {
             StatusText = "DB-Fehler: " + ex.Message;
         }
+    }
+
+    /// Baut <see cref="ToolTaxonomy"/> aus den DB-ToolGroups (idempotent —
+    /// die Komponenten-Bibliothek baut dieselbe Klassifikation), klassifiziert
+    /// jede Baugruppe via <see cref="AssemblyClassifier"/> nach ihrer
+    /// Schneidkomponente und befuellt die Ribbon-Sub-Item-Listen.
+    private async Task ClassifyAndFillGroupsAsync(AssemblyRepository repo)
+    {
+        var groups = await repo.ListToolGroupsAsync();
+        ToolTaxonomy.Build(groups);
+
+        PropertyMappingFile mapping;
+        try { mapping = PropertyMappingLoader.Load(_paths.PropertyMapping); }
+        catch { mapping = new PropertyMappingFile(); }
+
+        var childrenByAsm = (await repo.LoadAllChildGroupsAsync())
+            .GroupBy(c => c.AsmAutoId)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<AsmChildGroup>)g.ToList());
+
+        foreach (var row in All)
+        {
+            var children = childrenByAsm.TryGetValue(row.Source.Auto_ID, out var cs)
+                ? cs : Array.Empty<AsmChildGroup>();
+            var (family, sub) = AssemblyClassifier.ClassifyAssembly(
+                row.Source.GroupId, row.Source.SubGroup, children, mapping);
+            row.Family = family;
+            row.SubGroup = sub;
+        }
+
+        FillSubsCollection(SubsBohrgruppe,      ToolFamily.Bohrgruppe);
+        FillSubsCollection(SubsFraesgruppe,     ToolFamily.Fraesgruppe);
+        FillSubsCollection(SubsSpezialgruppe,   ToolFamily.Spezialgruppe);
+        FillSubsCollection(SubsDrehgruppe,      ToolFamily.Drehgruppe);
+        FillSubsCollection(SubsWendeplatten,    ToolFamily.Wendeplatten);
+        FillSubsCollection(SubsWerkzeughalter,  ToolFamily.Werkzeughalter);
+        FillSubsCollection(SubsVerlaengerungen, ToolFamily.Verlaengerungen);
+        FillSubsCollection(SubsZubehoerteile,   ToolFamily.Zubehoerteile);
+        FillSubsCollection(SubsMiscTools,       ToolFamily.MiscTools);
+
+        // Rows wurden vor der Klassifikation in All eingefuegt (Family=null).
+        // Falls beim Neuladen schon ein Familienfilter aktiv ist, wuerde die
+        // Liste sonst leer bleiben — jetzt gegen die klassifizierten Rows neu
+        // filtern.
+        View.Refresh();
+    }
+
+    /// Befuellt eine Ribbon-Sub-Item-Liste — 1:1 wie
+    /// <see cref="ComponentLibraryVm"/>: "Alle &lt;Familie&gt;" als Top-only-
+    /// Filter, danach die Sub-Aggregat-Namen aus der Taxonomie mit Icon.
+    private void FillSubsCollection(ObservableCollection<SubItemVm> target, ToolFamily family)
+    {
+        target.Clear();
+        var familyToken = family.ToString();
+        var familyName = family.DisplayName();
+
+        target.Add(new SubItemVm
+        {
+            Name = $"Alle {familyName}",
+            CommandParam = $"{familyToken}|",
+            Icon = null,
+            Command = FilterByGroupCommand,
+        });
+
+        foreach (var sub in ToolTaxonomy.GetSubs(family).OrderBy(s => s, StringComparer.OrdinalIgnoreCase))
+        {
+            var iconKey = ToolTaxonomy.GetIconKey(sub);
+            var icon = Application.Current?.TryFindResource(iconKey) as ImageSource;
+            target.Add(new SubItemVm
+            {
+                Name = sub,
+                CommandParam = $"{familyToken}|{sub}",
+                Icon = icon,
+                Command = FilterByGroupCommand,
+            });
+        }
+    }
+
+    /// Filter-Command. Param-Format: "Family" (Top-only) oder "Family|Sub".
+    /// Identisch zu <see cref="ComponentLibraryVm"/>.
+    [RelayCommand]
+    private void FilterByGroup(string? param)
+    {
+        if (string.IsNullOrEmpty(param))
+        {
+            SelectedFamily = null;
+            SelectedSubGroup = null;
+            return;
+        }
+        var parts = param.Split('|', 2);
+        var topToken = parts[0];
+        var subToken = parts.Length > 1 ? parts[1] : "";
+
+        if (!Enum.TryParse<ToolFamily>(topToken, ignoreCase: true, out var fam))
+        {
+            SelectedFamily = null;
+            SelectedSubGroup = null;
+            return;
+        }
+
+        SelectedFamily = fam;
+        SelectedSubGroup = string.IsNullOrEmpty(subToken) ? null : subToken;
+    }
+
+    /// "Zeige alle Werkzeuge" — hebt Familien-/Untergruppen-Filter UND
+    /// Textsuche auf, sodass die komplette Baugruppen-Liste sichtbar ist.
+    [RelayCommand]
+    private void ShowAllTools()
+    {
+        SelectedFamily = null;
+        SelectedSubGroup = null;
+        SearchText = "";
     }
 
     /// Computes STEP-coverage for every loaded assembly in one batch.

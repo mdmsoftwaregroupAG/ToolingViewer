@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HelixToolkit.Wpf;
 using MdmTooling.Core.Formats;
+using MdmTooling.Data;
 using MdmTooling.Data.Repositories;
 using MdmTooling.Data.Entities;
 using MdmTooling.Gtc;
@@ -27,6 +28,12 @@ public partial class AssemblyDetailVm : ObservableObject
     public ObservableCollection<Visual3D> SceneItems { get; } = new();
     public ObservableCollection<ChildRowVm> Children { get; } = new();
 
+    /// Technologiedaten-Tab (Schnittwerte) der aktuell selektierten Baugruppe.
+    /// Wird in <see cref="LoadAsync"/> bei jedem Baugruppen-Wechsel neu geladen.
+    /// Da <see cref="AssemblyDetailVm"/> zwischen Bibliothek und CAM-Liste
+    /// geteilt ist, erscheint der Tab automatisch in beiden Workspaces.
+    public AssemblyTechnoVm Techno { get; }
+
     // Maps a row to all visuals belonging to it. Wendeplatten multi-copy inserts and
     // AsmBuild-derived duplicates both end up with multiple visuals; bucketing by row
     // (instead of by CompId string) lets a duplicate row's edited translate propagate
@@ -38,6 +45,21 @@ public partial class AssemblyDetailVm : ObservableObject
     /// Read pro MouseMove anfaellt. Wird im LoadAsync-Reset auf null
     /// gesetzt und nach dem PropertyMappingLoader.Load(...) befuellt.
     private PropertyMappingFile? _hoverMapping;
+
+    /// Re-entrancy-Guard fuer <see cref="LoadAsync"/>. MainVm hat 2 Pfade
+    /// die parallel LoadAsync triggern koennen (SwitchDetailToActiveListAsync
+    /// beim Workspace-Wechsel + List.PropertyChanged-Handler beim Selection-
+    /// Wechsel). Ohne Cancellation laufen beide Calls parallel ihre Mesh-
+    /// Add-Pipelines runter → Doppel-Mesh in SceneItems. Beim neuen Call
+    /// wird der vorige gecancelt; nach jedem await wird IsCancellationRequested
+    /// geprueft und der Call kehrt ohne weitere Visual-Adds zurueck.
+    private CancellationTokenSource? _loadCts;
+
+    /// View-Hook fuer den 3D-Snapshot beim HTML-Export. Wird vom
+    /// ToolWorkspaceView im Loaded-Handler gesetzt: Funktion die das
+    /// aktuelle HelixViewport3D als BitmapSource rendert. Liefert null
+    /// wenn das View nicht verfuegbar ist (z.B. anderer Workspace).
+    public Func<BitmapSource?>? ViewportSnapshotProvider { get; set; }
     private readonly Dictionary<ChildRowVm, (double x, double y, double z)> _origTranslate = new();
     private readonly Dictionary<ChildRowVm, (double rx, double ry, double rz)> _origRotation = new();
     private bool _suppressRowEvents;
@@ -92,15 +114,25 @@ public partial class AssemblyDetailVm : ObservableObject
     private ModelVisual3D? _dimensionVisual;
     private Visual3D? _originVisual;
 
-    public AssemblyDetailVm(Func<AssemblyRepository> repoFactory, PartFileResolver resolver, AppPaths paths)
+    public AssemblyDetailVm(Func<AssemblyRepository> repoFactory, Func<MdmDbContext> dbFactory,
+        PartFileResolver resolver, AppPaths paths)
     {
         _repoFactory = repoFactory;
         _resolver = resolver;
         _paths = paths;
+        Techno = new AssemblyTechnoVm(dbFactory);
     }
 
     public async Task LoadAsync(AssemblyRowVm? asm)
     {
+        // Re-entrancy: vorigen Load abbrechen, neuen Token erstellen.
+        // Wenn ein vorheriger Call noch im await haengt, kehrt er nach
+        // dem Wakeup ueber die ct.IsCancellationRequested-Checks ohne
+        // weitere SceneItems.Add zurueck — kein Doppel-Mesh.
+        _loadCts?.Cancel();
+        _loadCts = new CancellationTokenSource();
+        var ct = _loadCts.Token;
+
         // Detach any previous PropertyChanged handlers to avoid leaks/double-fires.
         foreach (var oldRow in Children) oldRow.PropertyChanged -= OnChildRowChanged;
         SceneItems.Clear();
@@ -122,16 +154,21 @@ public partial class AssemblyDetailVm : ObservableObject
         HoverInfo = null;
         _hoverMapping = null;
 
-        if (asm is null) { Title = "(keine Baugruppe ausgewählt)"; Info = ""; StepCoverage = ""; SelectedManufactId = null; return; }
+        if (asm is null) { Title = "(keine Baugruppe ausgewählt)"; Info = ""; StepCoverage = ""; SelectedManufactId = null; Techno.Clear(); return; }
 
         SelectedManufactId = asm.ManufactId;
         Title = $"{asm.ManufactId} — {asm.Description}";
+
+        // Schnittdaten-Tab parallel laden (fire-and-forget, eigener DbContext) —
+        // analog zu den Komponenten-Detail-Tabs.
+        _ = Techno.LoadAsync(asm.ManufactId);
 
         var thumbPath = _resolver.FindAssemblyThumbnail(asm.ManufactId);
         if (thumbPath != null) Thumbnail = LoadBitmap(thumbPath);
 
         var repo = _repoFactory();
         var loaded = await repo.LoadAsync(asm.ManufactId);
+        if (ct.IsCancellationRequested) return;   // ← Cancellation-Check
         if (loaded is null) { Info = "DB-Ladevorgang fehlgeschlagen."; return; }
 
         var sb = new System.Text.StringBuilder();
@@ -514,51 +551,36 @@ public partial class AssemblyDetailVm : ObservableObject
         if (!ShowDimension || _oalValue <= 0) return;
 
         var root = new ModelVisual3D();
-        double arrowLen  = Math.Max(3.0, _oalValue * 0.025);
-        double arrowDiam = Math.Max(0.6, arrowLen * 0.35);
+        // Layout-Skala fuer Bemassungs-Positionierung (DC-Mass rechts neben
+        // OAL, vertikale Stapel-Abstaende). Pfeil-Groesse wird in
+        // Visual3DHelpers pro Mass aus der Mass-Laenge abgeleitet.
+        double arrowLen = Math.Max(3.0, _oalValue * 0.025);
 
         // CAD-Konvention: längstes Maß außen, kürzeres innen.
         double zVorspann = _radialExtent + 18.0;
         double zOal      = _radialExtent + 36.0;
 
         Visual3DHelpers.AddAxialDim(root, 0, _oalValue, zOal,
-            $"OAL  {_oalValue:F2} mm", arrowLen, arrowDiam);
+            $"OAL  {_oalValue:F2} mm", _oalValue);
 
         // LF — im Assembly-Kontext die Auskraglaenge (OAL_asm − LF_Halter),
         // ISO-Code als Prefix zur Konsistenz mit den Component-Beschriftungen.
         if (_lfValue > 0 && _lfValue < _oalValue)
             Visual3DHelpers.AddAxialDim(root, _oalValue - _lfValue, _oalValue, zVorspann,
-                $"LF  {_lfValue:F2} mm", arrowLen, arrowDiam);
+                $"LF  {_lfValue:F2} mm", _oalValue);
 
         if (_dcValue > 0)
             Visual3DHelpers.AddDiameterDim(root, _oalValue + arrowLen * 2, _dcValue,
-                $"Ø{_dcValue:F2} mm", arrowLen, arrowDiam);
+                $"Ø{_dcValue:F2} mm", _oalValue);
 
         _dimensionVisual = root;
         SceneItems.Add(_dimensionVisual);
     }
 
+    // Val-Extraktion liegt geteilt in MdmTooling.Gtc.ToolVals (genutzt von dieser
+    // Live-Ansicht UND vom GTC-Build) — eine Quelle, keine Duplizierung.
     private static IReadOnlyList<float?> ExtractVals(ToolComp? comp, ToolAssembly? asm)
-    {
-        var arr = new float?[25];
-        if (comp != null)
-        {
-            arr[0]  = comp.Val1;  arr[1]  = comp.Val2;  arr[2]  = comp.Val3;  arr[3]  = comp.Val4;  arr[4]  = comp.Val5;
-            arr[5]  = comp.Val6;  arr[6]  = comp.Val7;  arr[7]  = comp.Val8;  arr[8]  = comp.Val9;  arr[9]  = comp.Val10;
-            arr[10] = comp.Val11; arr[11] = comp.Val12; arr[12] = comp.Val13; arr[13] = comp.Val14; arr[14] = comp.Val15;
-            arr[15] = comp.Val16; arr[16] = comp.Val17; arr[17] = comp.Val18; arr[18] = comp.Val19; arr[19] = comp.Val20;
-            arr[20] = comp.Val21; arr[21] = comp.Val22; arr[22] = comp.Val23; arr[23] = comp.Val24; arr[24] = comp.Val25;
-        }
-        else if (asm != null)
-        {
-            arr[0]  = asm.Val1;  arr[1]  = asm.Val2;  arr[2]  = asm.Val3;  arr[3]  = asm.Val4;  arr[4]  = asm.Val5;
-            arr[5]  = asm.Val6;  arr[6]  = asm.Val7;  arr[7]  = asm.Val8;  arr[8]  = asm.Val9;  arr[9]  = asm.Val10;
-            arr[10] = asm.Val11; arr[11] = asm.Val12; arr[12] = asm.Val13; arr[13] = asm.Val14; arr[14] = asm.Val15;
-            arr[15] = asm.Val16; arr[16] = asm.Val17; arr[17] = asm.Val18; arr[18] = asm.Val19; arr[19] = asm.Val20;
-            arr[20] = asm.Val21; arr[21] = asm.Val22; arr[22] = asm.Val23; arr[23] = asm.Val24; arr[24] = asm.Val25;
-        }
-        return arr;
-    }
+        => ToolVals.Extract(comp, asm);
 
     /// Adds the child mesh/bbox to the scene and returns the created Visual3D so
     /// callers can index it for later transform updates (live-edit of X/Y/Z).
@@ -572,7 +594,7 @@ public partial class AssemblyDetailVm : ObservableObject
 
         Visual3D? visual = null;
         // Per-Body-Mesh mit Diffuse-Farben aus MdmPrt; fallback = Hash-Farbe.
-        var bodiesVisual = Visual3DHelpers.BuildBodiesVisual(doc, color);
+        var bodiesVisual = Visual3DHelpers.BuildBodiesVisual(doc, color, compId);
         if (bodiesVisual is ModelVisual3D mvBodies && mvBodies.Children.Count > 0)
         {
             mvBodies.Transform = transform;
@@ -908,6 +930,47 @@ public partial class AssemblyDetailVm : ObservableObject
         return int.TryParse(slot.AsSpan(3), out var i) ? i : int.MaxValue;
     }
 
+    /// HTML-Datenblatt fuer die aktuell selektierte Asm exportieren.
+    /// Speichert nach <c>%USERPROFILE%\OneDrive\Documents\MY MDM\TOOLING\&lt;asm-id&gt;\datasheet.html</c>.
+    /// Oeffnet die Datei nach dem Schreiben im Standard-Browser.
+    [RelayCommand]
+    public Task ExportHtmlAsync() => ExportHtmlAsync(null);
+
+    /// HTML-Datenblatt fuer die aktuell selektierte Asm exportieren.
+    /// Optionaler <paramref name="toolNumber"/> wird als T-Nr-Pill im Hero
+    /// angezeigt — fuer CAM-Werkzeuglisten-Aufrufe.
+    public async Task ExportHtmlAsync(string? toolNumber)
+    {
+        if (string.IsNullOrEmpty(SelectedManufactId))
+        {
+            ExportStatus = "Keine Baugruppe selektiert — kein HTML-Export.";
+            return;
+        }
+
+        try
+        {
+            ExportStatus = "Erzeuge HTML-Datenblatt …";
+            var snapshot = ViewportSnapshotProvider?.Invoke();
+            var exporter = new AssemblyHtmlExporter();
+            var renderer = new Rendering.ComponentMeshRenderer();
+            var path = await exporter.ExportAsync(
+                this, snapshot, _hoverMapping, _resolver, renderer, toolNumber);
+            ExportStatus = $"HTML-Datenblatt: {path}";
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path)
+                {
+                    UseShellExecute = true,
+                });
+            }
+            catch { /* Browser-Open ist best-effort */ }
+        }
+        catch (Exception ex)
+        {
+            ExportStatus = $"HTML-Export-Fehler: {ex.Message}";
+        }
+    }
+
     [RelayCommand]
     public async Task ExportGtcAsync()
     {
@@ -937,8 +1000,12 @@ public partial class AssemblyDetailVm : ObservableObject
 
         // 2) Ziel-ZIP vom User abfragen — Default-Filename aus ManufactId,
         //    Default-Verzeichnis aus persistierter Last-Used-Praeferenz.
-        var safeName = SelectedManufactId
-            .Replace(' ', '_').Replace(';', '_').Replace('.', '_');
+        // Sanitize plus ';' separat (FileNameSanitizer behaelt ';' bewusst,
+        // weil es im Filesystem zulaessig ist — fuer Default-ZIP-Filenames
+        // wirkt es aber zu kryptisch. Daher ';' hier zusaetzlich auf '_'.)
+        var safeName = MdmTooling.Core.Util.FileNameSanitizer
+            .Sanitize(SelectedManufactId)
+            .Replace(';', '_');
         var lastDir = ExportPreferences.LoadLastExportDir();
         var initialDir = !string.IsNullOrEmpty(lastDir) && Directory.Exists(lastDir)
             ? lastDir
@@ -970,77 +1037,18 @@ public partial class AssemblyDetailVm : ObservableObject
         try
         {
             Directory.CreateDirectory(tempRoot);
+            var (ok, zipPath, status) = await RunGtcBuildAsync(preCheckLoaded, preCheckMapping, tempRoot);
 
-            // Pre-Check-Resultate wiederverwenden — sind frisch geladen.
-            var repo    = preCheckRepo;
-            var loaded  = preCheckLoaded;
-            var mapping = preCheckMapping;
-
-            // Schaft-Ø Patch: Drills wie A3389DPL haben Val10 (=DMM/DCON) in
-            // der DB nicht gepflegt; ohne diesen Patch faellt CatalogBuilder
-            // auf DcVal (=DC) zurueck und MC zeigt einen Schaft = Schneid-
-            // durchmesser (z.B. 10.5 statt echte 12). Wir leiten den
-            // korrekten Schaft-Ø geometrisch aus dem Mesh ab und patchen die
-            // in-memory ToolComp-Val-Spalte VOR dem Catalog-Build (alle
-            // Repos lesen mit AsNoTracking — keine DB-Auswirkung).
-            PatchMissingShankDiameters(loaded, mapping);
-
-            // Wendeplattenfräser-RE-Patch: bei Messerkopf / Multifunktions-
-            // fräser kommt der effektive Eckenradius des Werkzeugs aus den
-            // gemounteten Wendeplatten — nicht aus dem Cutter-Body selbst,
-            // dessen Val11 typischerweise leer ist. Wir uebernehmen die
-            // Wendeplatten-RE (Val5 in 1000:0) auf den Host-RE-Slot
-            // (Val11 in 130:*), damit MC den korrekten Eckenradius zeigt.
-            PatchInsertCornerRadiusOnHost(loaded, mapping);
-
-            var docResolver = new DocumentResolver
-            {
-                StepDir = _paths.StepDir,
-                PictureDir = _paths.PictureDir,
-                DrawingDir = _paths.DrawingDir,
-            };
-            var builder = new CatalogBuilder(mapping, docResolver);
-            var exporter = new GtcExporter(builder);
-
-            var stack = await Task.Run(() => BuildStackerOutput(loaded, mapping));
-
-            // Wendeplatten-Geometrie in den Cutter-STP einbacken: jede Insert-Kopie
-            // bekommt ihre eigene Translation+Rotation (transformiert in die Cutter-
-            // lokale Frame), so dass im finalen STP alle 5 Schneiden an der richtigen
-            // Stelle sitzen. Der Override sorgt dafür dass die merged.stp statt der
-            // Original-STP ins Staging kopiert wird.
-            var stepOverrides = await Task.Run(() => BuildStepOverrides(loaded, mapping, stack, docResolver, tempRoot));
-
-            var result = await Task.Run(() => exporter.Export(loaded, new GtcExportOptions(
-                OutputDirectory:     tempRoot,
-                PropertyMappingPath: _paths.PropertyMapping,
-                GtcDllDirectory:     _paths.GtcDllDir,
-                AssetSearchPath:     _paths.StepDir,
-                StepDir:             _paths.StepDir,
-                PictureDir:          _paths.PictureDir,
-                DrawingDir:          _paths.DrawingDir,
-                AssembliesDir:       _paths.AssembliesDir,
-                StrictValidation:    false,
-                GenerateZip:         true,
-                StepOverrides:       stepOverrides), stack));
-
-            // 3) ZIP aus Temp ins User-Ziel umziehen + Praeferenz updaten.
-            if (result.ConverterResult is { Success: true } cr
-                && !string.IsNullOrEmpty(cr.ZipPath)
-                && File.Exists(cr.ZipPath))
+            if (ok && zipPath != null)
             {
                 if (File.Exists(targetZipPath)) File.Delete(targetZipPath);
-                File.Move(cr.ZipPath, targetZipPath);
+                File.Move(zipPath, targetZipPath);
                 ExportPreferences.SaveLastExportDir(Path.GetDirectoryName(targetZipPath) ?? "");
-                ExportStatus = $"OK — {cr.ProductsWritten}/{cr.ProductsTotal} → {targetZipPath}";
-            }
-            else if (result.ConverterResult is { } cr2)
-            {
-                ExportStatus = $"FEHLGESCHLAGEN — {cr2.Error}";
+                ExportStatus = $"OK — {status} → {targetZipPath}";
             }
             else
             {
-                ExportStatus = "DLL nicht gefunden — kein ZIP erzeugt";
+                ExportStatus = status;
             }
         }
         catch (Exception ex)
@@ -1059,6 +1067,146 @@ public partial class AssemblyDetailVm : ObservableObject
             }
             catch { /* ignore */ }
         }
+    }
+
+    /// Gemeinsamer GTC-Build-Kern (Patches + Stacker + GtcExporter) in das
+    /// uebergebene Temp-Verzeichnis. Liefert <c>(ok, zipPath, status)</c> —
+    /// <c>zipPath</c> ist der erzeugte ZIP-Pfad im Temp, den der Caller an sein
+    /// Ziel verschiebt. Wird von <see cref="ExportGtcAsync"/> (User-ZIP) und
+    /// <see cref="ExportGo2CamAsync"/> (Transfer-Verzeichnis) genutzt.
+    private async Task<(bool ok, string? zipPath, string status)> RunGtcBuildAsync(
+        AssemblyWithChildren loaded, PropertyMappingFile mapping, string tempRoot)
+    {
+        // Build-Kern liegt geteilt in GtcBuildService — IDENTISCHE Logik fuer
+        // GUI (hier) und CLI, keine Duplizierung. Der Viewer mappt nur seine
+        // AppPaths auf GtcBuildPaths.
+        var paths = new GtcBuildPaths(
+            StepDir:             _paths.StepDir,
+            PartsDir:            _paths.PartsDir,
+            AssembliesDir:       _paths.AssembliesDir,
+            PictureDir:          _paths.PictureDir,
+            DrawingDir:          _paths.DrawingDir,
+            PropertyMappingPath: _paths.PropertyMapping,
+            GtcDllDir:           _paths.GtcDllDir);
+
+        var r = await new GtcBuildService().BuildAsync(loaded, mapping, paths, tempRoot);
+        return (r.Ok, r.ZipPath, r.Status);
+    }
+
+    /// CAM-Liste → "Export GO2cam": exportiert das selektierte Tool als GTC-ZIP
+    /// in das Transfer-Verzeichnis (<see cref="AppPaths.GtcTransferDir"/> =
+    /// GO2cams ZZPDMGTC) und stoesst GO2cam per Fenster-Message zur Konvertierung
+    /// an. Laeuft GO2cam nicht (kein GO2CAMWND-Handle), bleibt das ZIP liegen und
+    /// der User wird per Hinweis gebeten, GO2cam zu starten.
+    [RelayCommand]
+    public async Task ExportGo2CamAsync()
+    {
+        if (string.IsNullOrEmpty(SelectedManufactId)) return;
+
+        // Pre-Check: gleiche Mapping-Pruefung wie beim GTC-Export.
+        var repo = _repoFactory();
+        var loaded = await repo.LoadAsync(SelectedManufactId);
+        if (loaded is null) { ExportStatus = "Baugruppe nicht gefunden"; return; }
+
+        var mapping = PropertyMappingLoader.Load(_paths.PropertyMapping);
+        var missing = FindUnmappedChildren(loaded, mapping);
+        if (missing.Count > 0)
+        {
+            var msg = "Folgende Komponenten haben keinen Eintrag in property_mapping.json:\n\n"
+                    + string.Join("\n", missing.Select(m => $"  • {m.CompId}  (Group {m.GroupNo}/{m.SubGroup})  {m.Description}"))
+                    + "\n\nBitte erst die fehlenden Mappings ergänzen, bevor du nach GO2cam exportierst.";
+            System.Windows.MessageBox.Show(msg, "GO2cam-Export — Mapping fehlt",
+                System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+            ExportStatus = $"Abgebrochen — {missing.Count} Komponente(n) ohne Mapping.";
+            return;
+        }
+
+        var safeName = MdmTooling.Core.Util.FileNameSanitizer.Sanitize(SelectedManufactId).Replace(';', '_');
+        var tempRoot = Path.Combine(Path.GetTempPath(), "MdmToolingViewer", "Export-" + Guid.NewGuid().ToString("N"));
+        ExportStatus = "Exportiere für GO2cam ...";
+        try
+        {
+            Directory.CreateDirectory(tempRoot);
+            var (ok, zipPath, status) = await RunGtcBuildAsync(loaded, mapping, tempRoot);
+            if (!ok || zipPath is null) { ExportStatus = status; return; }
+
+            // 1) ZIP ins GO2cam-Transfer-Verzeichnis (ZZPDMGTC) KOPIEREN.
+            //    File.Copy statt File.Move: laufwerksuebergreifend robust
+            //    (Temp liegt auf C:, Transfer-Dir oft auf D:). Ein cross-volume
+            //    File.Move ist Copy+Delete und kann scheitern, solange die native
+            //    GTC-DLL/Antivirus noch ein Handle auf das frische ZIP haelt — dann
+            //    landet KEIN ZIP im Transfer-Verzeichnis. Copy liest nur die Quelle;
+            //    das Temp-ZIP raeumt der finally-Block weg. Das kopierte ZIP ist
+            //    byte-identisch zum GTC-Export (gleicher RunGtcBuildAsync-Output).
+            Directory.CreateDirectory(_paths.GtcTransferDir);
+            var target = Path.Combine(_paths.GtcTransferDir, safeName + ".zip");
+            File.Copy(zipPath, target, overwrite: true);
+            if (!File.Exists(target))
+            {
+                ExportStatus = $"GO2cam-Export-Fehler: ZIP nicht im Transfer-Verzeichnis ({target}).";
+                return;
+            }
+            var sizeKb = new FileInfo(target).Length / 1024;
+
+            // 2) Eigenes Fenster-Handle in PDMWND hinterlegen (Rueckkanal fuer GO2cam).
+            var mdmHwnd = TryGetMainWindowHandle();
+            if (mdmHwnd is { } h)
+                MdmRegistry.WriteHkcuDword(MdmRegistry.Go2CamSubKey, MdmRegistry.PdmWndValue, h);
+
+            // 3) GO2cam-Handle aus GO2CAMWND lesen und Konvertierung anstoßen.
+            var wnd = MdmRegistry.ReadHkcuHandle(MdmRegistry.Go2CamSubKey, MdmRegistry.Go2CamWndValue);
+            if (wnd is { } w && w != 0)
+            {
+                var res = Go2CamInterop.RaiseAndConvert(new IntPtr(w));
+                if (res.Success)
+                {
+                    // Erfolgsfall: kein Popup — nur Status. Die MessageBox erscheint
+                    // bewusst nur im Fehlerfall (Signal fehlgeschlagen / GO2cam läuft nicht).
+                    ExportStatus = $"GO2cam: {res.Message} ({status}, {sizeKb} KB) → {target}";
+                }
+                else
+                {
+                    ExportStatus = $"Export OK ({target}, {sizeKb} KB), aber GO2cam-Signal fehlgeschlagen: {res.Message}";
+                    System.Windows.MessageBox.Show(
+                        $"GTC-Paket exportiert nach\n{target}\n\nAber das GO2cam-Signal ist fehlgeschlagen:\n{res.Message}",
+                        "GO2cam-Signal fehlgeschlagen", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+                }
+            }
+            else
+            {
+                ExportStatus = $"GTC exportiert ({status}, {sizeKb} KB) → {target} — GO2cam läuft nicht.";
+                System.Windows.MessageBox.Show(
+                    $"GTC-Paket wurde nach\n{target}\n({sizeKb} KB) exportiert.\n\nGO2cam scheint nicht zu laufen — bitte GO2cam starten und den Export erneut auslösen.",
+                    "GO2cam nicht aktiv", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+            }
+        }
+        catch (Exception ex)
+        {
+            ExportStatus = "GO2cam-Export-Fehler: " + ex.Message;
+        }
+        finally
+        {
+            try
+            {
+                if (Directory.Exists(tempRoot))
+                    Directory.Delete(tempRoot, recursive: true);
+            }
+            catch { /* ignore */ }
+        }
+    }
+
+    /// HWND des MDM-Hauptfensters als 32-Bit-Wert (fuer den PDMWND-Registry-
+    /// Eintrag). <c>null</c> wenn das Fenster (noch) nicht verfuegbar ist.
+    private static int? TryGetMainWindowHandle()
+    {
+        try
+        {
+            var w = System.Windows.Application.Current?.MainWindow;
+            if (w is null) return null;
+            var h = new System.Windows.Interop.WindowInteropHelper(w).Handle;
+            return h == IntPtr.Zero ? null : (int)h;
+        }
+        catch { return null; }
     }
 
     /// Liefert alle Children deren Group:Sub keinen (auch keinen Wildcard-)
@@ -1088,461 +1236,4 @@ public partial class AssemblyDetailVm : ObservableObject
         return result;
     }
 
-    /// Fuer jeden Child mit gemapptem DMM/DCON-Slot, dessen DB-Val null/0 ist,
-    /// den Schaft-Ø geometrisch aus dem Mesh ableiten und in die in-memory
-    /// ToolComp-Val-Spalte schreiben. Damit landet der korrekte Schaft-Ø
-    /// sowohl in p.Properties (DMM) als auch im machine-Connection-Interface
-    /// (DCON) des GTC-Catalogs — der Empty-Properties-Fallback im
-    /// CatalogBuilder, der sonst DC einsetzt, wird umgangen.
-    /// Reihenfolge der Slot-Suche: main value_to_property zuerst (das ist
-    /// der "kanonische" Slot), dann machine-side connection_interfaces.
-    private void PatchMissingShankDiameters(AssemblyWithChildren loaded, PropertyMappingFile mapping)
-    {
-        foreach (var child in loaded.Children)
-        {
-            if (child.Component is null) continue;
-            var compGm = mapping.Find(child.GroupNo, child.SubGroup)
-                      ?? mapping.Find(child.Component.GroupId, child.Component.SubGroup);
-            if (compGm is null) continue;
-
-            int? slotIdx = FindValSlotForProperty(compGm, "DMM")
-                        ?? FindValSlotForProperty(compGm, "DCON");
-            if (slotIdx is null) continue;
-
-            var current = child.Component.GetVal(slotIdx.Value);
-            if (current.HasValue && current.Value > 0) continue;
-
-            var meshPath = _resolver.FindMdmPrt(child.CompId);
-            if (meshPath is null) continue;
-
-            try
-            {
-                var doc = _prtReader.Read(meshPath, decodeMesh: true);
-                var derived = ComponentDetailVm.DeriveShankDiameter(doc);
-                if (derived <= 0) continue;
-                var prop = typeof(MdmTooling.Data.Entities.ToolComp)
-                    .GetProperty($"Val{slotIdx.Value}");
-                prop?.SetValue(child.Component, (float)derived);
-            }
-            catch { /* mesh unreadable, skip */ }
-        }
-    }
-
-    /// Wendeplattenfräser: der effektive Eckenradius (RE) des Werkzeugs ist
-    /// der RE der gemounteten Wendeplatten, nicht der Cutter-Body-eigene Val.
-    /// Pro ToolMountInsert wird die zugeordnete Wendeplatte gesucht (via
-    /// MatchInsert-Wildcard) und ihr Val5=RE auf den Host-Val-Slot des
-    /// Cutter-Bodies (z.B. Val11 fuer 130:*) kopiert. Wendeplatten selbst
-    /// sind via include_in_catalog=false aus dem Catalog raus, deshalb muss
-    /// die RE auf das Host-Item migriert werden.
-    private void PatchInsertCornerRadiusOnHost(AssemblyWithChildren loaded, PropertyMappingFile mapping)
-    {
-        var insertGm = mapping.Find(1000, 0);
-        if (insertGm is null) return;
-        int? insertReSlot = FindValSlotForProperty(insertGm, "RE");
-        if (insertReSlot is null) return;
-
-        foreach (var mi in loaded.MountInserts)
-        {
-            if (string.IsNullOrWhiteSpace(mi.Manufact_ID)) continue;
-            var hostId = mi.Manufact_ID.Trim();
-            var hostChild = loaded.Children.FirstOrDefault(c =>
-                string.Equals(c.CompId.Trim(), hostId, StringComparison.OrdinalIgnoreCase));
-            if (hostChild?.Component is null) continue;
-
-            var insertChild = FindMatchingInsertChild(loaded.Children, mi);
-            if (insertChild?.Component is null) continue;
-
-            var reValue = insertChild.Component.GetVal(insertReSlot.Value);
-            if (!reValue.HasValue || reValue.Value <= 0) continue;
-
-            var hostGm = mapping.Find(hostChild.GroupNo, hostChild.SubGroup)
-                      ?? mapping.Find(hostChild.Component.GroupId, hostChild.Component.SubGroup);
-            if (hostGm is null) continue;
-            int? hostReSlot = FindValSlotForProperty(hostGm, "RE");
-            if (hostReSlot is null) continue;
-
-            var prop = typeof(MdmTooling.Data.Entities.ToolComp)
-                .GetProperty($"Val{hostReSlot.Value}");
-            prop?.SetValue(hostChild.Component, reValue.Value);
-        }
-    }
-
-    /// Sucht das Wendeplatten-Child (Group 1000), dessen CompId/Description/
-    /// KeyWord/ClampMe auf das MatchInsert-Wildcard-Pattern matcht. Liefert
-    /// das ERSTE matchende Child — bei mehreren identischen Wendeplatten an
-    /// einem Halter haben sie alle den gleichen RE.
-    private static AssemblyChildRow? FindMatchingInsertChild(
-        IReadOnlyList<AssemblyChildRow> children, MdmTooling.Data.Entities.ToolMountInsert mi)
-    {
-        var pattern = mi.MatchInsert?.Trim();
-        if (string.IsNullOrWhiteSpace(pattern)) return null;
-        foreach (var c in children)
-        {
-            if (c.Component is null) continue;
-            if (c.GroupNo != 1000 && c.Component.GroupId != 1000) continue;
-            if (MatchesWildcard(c.CompId.Trim(), pattern)
-                || MatchesWildcard(c.Component.Description?.Trim() ?? "", pattern)
-                || MatchesWildcard(c.Component.KeyWord?.Trim() ?? "", pattern)
-                || MatchesWildcard(c.Component.ClampMe?.Trim() ?? "", pattern))
-                return c;
-        }
-        return null;
-    }
-
-    /// Sucht den ersten Val-Slot, der in main value_to_property ODER in einem
-    /// connection_interface[machine].value_to_property auf <c>propCode</c>
-    /// abbildet. Behandelt Mehrfach-Codes per Semikolon ("DMM;DCON").
-    private static int? FindValSlotForProperty(GroupMapping gm, string propCode)
-    {
-        int? Match(IEnumerable<KeyValuePair<string, string>> map)
-        {
-            foreach (var kv in map)
-            {
-                foreach (var code in kv.Value.Split(';',
-                             StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-                {
-                    if (!string.Equals(code, propCode, StringComparison.OrdinalIgnoreCase)) continue;
-                    if (!kv.Key.StartsWith("Val", StringComparison.OrdinalIgnoreCase)) continue;
-                    if (int.TryParse(kv.Key.AsSpan(3), out var idx) && idx >= 1 && idx <= 25)
-                        return idx;
-                }
-            }
-            return null;
-        }
-
-        var found = Match(gm.ValueToProperty);
-        if (found.HasValue) return found;
-
-        if (gm.ConnectionInterfaces != null)
-        {
-            foreach (var iface in gm.ConnectionInterfaces)
-            {
-                if (!string.Equals(iface.Side, "machine", StringComparison.OrdinalIgnoreCase)) continue;
-                found = Match(iface.ValueToProperty);
-                if (found.HasValue) return found;
-            }
-        }
-        return null;
-    }
-
-    /// Runs the stacker on the loaded assembly and packages the result so the
-    /// CatalogBuilder can fill axis_placements per ISO 13399.
-    private CatalogBuilder.StackerOutput? BuildStackerOutput(AssemblyWithChildren loaded, PropertyMappingFile mapping)
-    {
-        var asmIdTrim = loaded.Assembly.Manufact_ID.Trim();
-        var stackInfos = new List<(AssemblyChildRow Child, MdmTooling.Core.Models.MdmPrtDocument Doc, IReadOnlyList<float?> Vals)>();
-        var bboxes = new Dictionary<string, MdmTooling.Core.Models.BoundingBox>(StringComparer.OrdinalIgnoreCase);
-
-        foreach (var c in loaded.Children)
-        {
-            var mesh = _resolver.FindMdmPrt(c.CompId);
-            if (mesh == null) continue;
-            var compIdTrim = c.CompId.Trim();
-            var isSelfRef = string.Equals(compIdTrim, asmIdTrim, StringComparison.OrdinalIgnoreCase);
-            if (isSelfRef) continue;
-            try
-            {
-                var doc = _prtReader.Read(mesh, decodeMesh: false);
-                if (doc.BoundingBox.IsEmpty) continue;
-                var vals = ExtractVals(c.Component, null);
-                stackInfos.Add((c, doc, vals));
-                bboxes[compIdTrim] = doc.BoundingBox;
-            }
-            catch { /* unreadable */ }
-        }
-        if (stackInfos.Count == 0) return null;
-
-        var asmVals = ExtractVals(null, loaded.Assembly);
-        var ctx = new AssemblyStacker.AssemblyContext(loaded.Assembly.GroupId, asmVals);
-        var stacker = new AssemblyStacker(mapping, loaded.MountInserts, ctx);
-
-        // Cross-Section-Offsets aus .AsmBuild-Datei — siehe LoadAsync fuer Details.
-        Dictionary<string, (float Y, float Z)>? crossOffsets = null;
-        var asmBuildPath = _resolver.FindAsmBuild(loaded.Assembly.Manufact_ID);
-        if (asmBuildPath != null)
-        {
-            try
-            {
-                var doc = _asmReader.Read(asmBuildPath);
-                if (doc.Children.Count > 0
-                    && doc.Children[0].BackInterface is { } bi
-                    && (Math.Abs(bi.Y) > 1e-3 || Math.Abs(bi.Z) > 1e-3))
-                {
-                    crossOffsets = new Dictionary<string, (float Y, float Z)>(
-                        StringComparer.OrdinalIgnoreCase)
-                    {
-                        [doc.PartNumber.Trim()] = (bi.Y, bi.Z)
-                    };
-                }
-            }
-            catch { /* unreadable .AsmBuild → fall back to algorithmic only */ }
-        }
-
-        var placements = stacker.Place(stackInfos.Select(s => new AssemblyStacker.ChildInput(
-            s.Child.PosIndex, s.Child.CompId, s.Doc.BoundingBox, s.Vals,
-            s.Child.GroupNo, s.Child.SubGroup,
-            s.Child.Component?.Description?.Trim(),
-            s.Child.Component?.KeyWord?.Trim(),
-            s.Child.Component?.ClampMe?.Trim())), crossOffsets);
-
-        // Index placements by trimmed CompId (strip "#N" multi-copy suffix).
-        var byId = new Dictionary<string, AssemblyStacker.ChildPlacement>(StringComparer.OrdinalIgnoreCase);
-        foreach (var p in placements)
-        {
-            var key = p.CompId.Trim();
-            var hashIdx = key.IndexOf('#');
-            if (hashIdx > 0) key = key.Substring(0, hashIdx);
-            if (!byId.ContainsKey(key)) byId[key] = p;
-        }
-
-        // Assembly OAL = farthest cutting tip along the tool axis (MDM +X).
-        // = max over children of (translateX + bbox.MaxX).
-        // Assembly DC = 2 × max radial extent in der YZ-Ebene =
-        //              2 × max sqrt((ty + cornerY)² + (tz + cornerZ)²) über alle Bbox-
-        //              Eckpunkte. Achtung: ist eine OBERSCHRANKE — für zylindrische
-        //              Body-Komponenten (deren AABB den Zylinder umschreibt) zu groß
-        //              um √2. Der CatalogBuilder bevorzugt deshalb diesen geometrischen
-        //              Wert nur, wenn er > 0; sonst fällt er auf den DC des Cutter-
-        //              Body-Kindes zurück (per Val→DC-Mapping).
-        float oal = 0f;
-        float maxRadial = 0f;
-        foreach (var p in placements)
-        {
-            var key = p.CompId.Trim();
-            var hashIdx = key.IndexOf('#');
-            if (hashIdx > 0) key = key.Substring(0, hashIdx);
-            if (!bboxes.TryGetValue(key, out var bb)) continue;
-            var tip = p.TranslateX + bb.MaxX;
-            if (tip > oal) oal = tip;
-
-            float[] ys = { bb.MinY, bb.MaxY };
-            float[] zs = { bb.MinZ, bb.MaxZ };
-            foreach (var cy in ys)
-            foreach (var cz in zs)
-            {
-                var wy = p.TranslateY + cy;
-                var wz = p.TranslateZ + cz;
-                var r = (float)Math.Sqrt(wy * wy + wz * wz);
-                if (r > maxRadial) maxRadial = r;
-            }
-        }
-        var dc = 2f * maxRadial;
-
-        return new CatalogBuilder.StackerOutput(byId, bboxes, oal, dc, placements.ToList());
-    }
-
-    /// Erzeugt für jede Cutter-Komponente, an der mindestens eine Wendeplatte mountet,
-    /// eine merged.stp die das Cutter-Original PLUS alle Wendeplatten-Kopien an ihren
-    /// jeweiligen Position+Rotation enthält. Liefert eine Map kanonischer-Asset-Name
-    /// → Pfad-zur-merged-Datei zurück, die GtcExporter bevorzugt vor dem normalen
-    /// DocumentResolver verwendet.
-    private IReadOnlyDictionary<string, string>? BuildStepOverrides(
-        AssemblyWithChildren loaded,
-        PropertyMappingFile mapping,
-        CatalogBuilder.StackerOutput? stack,
-        DocumentResolver docResolver,
-        string outDir)
-    {
-        if (stack?.AllPlacements is null || stack.AllPlacements.Count == 0) return null;
-
-        // Gruppiere Insert-Placements nach ihrem HOST-Cutter (über ToolMountInsert.Manufact_ID).
-        // Jede Wendeplatten-Zeile in loaded.Children → suche zugehörigen Mount-Insert →
-        // dessen Manufact_ID ist der Cutter-Host. Kopien einer Wendeplatte teilen sich
-        // ihren Compid (mit "#N"-Suffix für i≥2).
-        var mountByPattern = loaded.MountInserts; // already pre-loaded from AssemblyRepository
-        var insertsByHost = new Dictionary<string, List<AssemblyStacker.ChildPlacement>>(StringComparer.OrdinalIgnoreCase);
-
-        // Map child CompId → mount-insert host id. Match via ToolMountInsert.MatchInsert
-        // (Wildcard-Pattern wie "XDGX175***") gegen Wendeplatten-Beschreibungs/CompId-Felder.
-        foreach (var c in loaded.Children)
-        {
-            if (c.Component is null) continue;
-            if (c.GroupNo != 1000 && c.Component.GroupId != 1000) continue;
-            var compIdTrim = c.CompId.Trim();
-            // Versuche, einen ToolMountInsert-Eintrag zu finden, dessen MatchInsert auf diese
-            // Wendeplatte passt. Manufact_ID dieses Eintrags = Host-CompId (= Cutter-Body).
-            foreach (var mi in mountByPattern)
-            {
-                if (string.IsNullOrWhiteSpace(mi.MatchInsert)) continue;
-                var pat = mi.MatchInsert.Trim();
-                if (!MatchesWildcard(compIdTrim, pat)
-                    && !MatchesWildcard(c.Component.Description?.Trim() ?? "", pat)
-                    && !MatchesWildcard(c.Component.KeyWord?.Trim() ?? "", pat)
-                    && !MatchesWildcard(c.Component.ClampMe?.Trim() ?? "", pat))
-                    continue;
-                var host = mi.Manufact_ID.Trim();
-
-                // Hole alle Placements für diese Wendeplatte (auch #2..#N Kopien)
-                foreach (var p in stack.AllPlacements!)
-                {
-                    var pKey = p.CompId.Trim();
-                    var hash = pKey.IndexOf('#');
-                    var pBase = hash > 0 ? pKey.Substring(0, hash) : pKey;
-                    if (!string.Equals(pBase, compIdTrim, StringComparison.OrdinalIgnoreCase)) continue;
-                    if (!insertsByHost.TryGetValue(host, out var list))
-                        insertsByHost[host] = list = new List<AssemblyStacker.ChildPlacement>();
-                    list.Add(p);
-                }
-                break;
-            }
-        }
-
-        var mergedDir = System.IO.Path.Combine(outDir, "_merged");
-        var overrides = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        if (insertsByHost.Count > 0)
-            System.IO.Directory.CreateDirectory(mergedDir);
-
-        foreach (var (hostId, insertPlacements) in insertsByHost)
-        {
-            // Cutter-STP-Quelle (Original) finden
-            var canonical = "CAD_" + DocumentResolver.ToFileNameStem(hostId, prefix: "");
-            // ToFileNameStem für hostId="AXD4000-063A05RA" → "AXD4000-063A05RA"; mit prefix "CAD_" gehändelt manuell:
-            var cutterStem = DocumentResolver.ToFileNameStem(hostId, prefix: "CAD_");
-            var cutterCanonical = cutterStem + ".stp";
-            if (!docResolver.TryFindSource(cutterCanonical, isAssembly: false, out var cutterSrc) || cutterSrc is null)
-                continue;
-
-            // Cutter-Placement im Stacker
-            if (!stack.Placements.TryGetValue(hostId, out var cutterPlace)) continue;
-
-            // Insert-STP-Quelle finden (alle Kopien teilen die gleiche Quelle)
-            var firstInsertCompId = insertPlacements[0].CompId.Trim();
-            var hash0 = firstInsertCompId.IndexOf('#');
-            var insertBase = hash0 > 0 ? firstInsertCompId.Substring(0, hash0) : firstInsertCompId;
-            var insertCanonical = "CAD_" + DocumentResolver.ToFileNameStem(insertBase, prefix: "") + ".stp";
-            // ToFileNameStem ohne prefix gibt nur den base-stem; mit prefix:
-            var insertStem = DocumentResolver.ToFileNameStem(insertBase, prefix: "CAD_");
-            var insertCanonical2 = insertStem + ".stp";
-            if (!docResolver.TryFindSource(insertCanonical2, isAssembly: false, out var insertSrc) || insertSrc is null)
-                continue;
-
-            // Insert-Placements in Cutter-LOCAL-Frame: Welt-Position minus Cutter-Welt-Position.
-            // Wendeplattenfräser-Bake: Z-Translation und RotZ werden hart genullt — der
-            // GTC-Konsument verteilt die Schneiden über ZEFP, die merged.stp dient als
-            // referenzielle Cutter+Schneide-Geometrie ohne Plane-Tilt-Komponente. Das
-            // Viewer-Bild ist davon unberührt, weil dort die Original-Stacker-Placements
-            // pro Visual angewendet werden.
-            var stepPlacements = insertPlacements
-                .Select(p => new MdmTooling.Core.Formats.StepInsertPlacement(
-                    insertSrc,
-                    p.TranslateX - cutterPlace.TranslateX,
-                    p.TranslateY - cutterPlace.TranslateY,
-                    0,
-                    p.RotXDeg, p.RotYDeg, 0))
-                .ToList();
-
-            var mergedPath = System.IO.Path.Combine(mergedDir, cutterCanonical);
-            try
-            {
-                MdmTooling.Core.Formats.StepMerger.Merge(cutterSrc, stepPlacements, mergedPath);
-                overrides[cutterCanonical] = mergedPath;
-            }
-            catch
-            {
-                // Merge fehlgeschlagen → Original-STP bleibt im Staging.
-            }
-        }
-
-        // ER-Spannsystem- ODER PG-Spannsystem-Merge: alle Sub-Komponenten (Spannzange
-        // 3:50, Dichtscheibe 3:62, Spannmutter 3:61) werden in den Halter-STP
-        // eingebacken — analog zu Wendeplatten im Cutter. Mastercam bekommt einen
-        // einzigen Halter-STP der die komplette konzentrische Anordnung enthält,
-        // statt N separate Komponenten die über die Chain falsch komponiert werden
-        // würden.
-        // Trigger: Spannzange (3:50) ist vorhanden — gilt für ER (mit/ohne Dicht-
-        // scheibe + Spannmutter) und für PG (Halter+Spannzange, keine Spannmutter).
-        var smRowEr = loaded.Children.FirstOrDefault(c =>
-            c.Component != null && c.GroupNo == 3 && c.SubGroup == 61);
-        var dsRowEr = loaded.Children.FirstOrDefault(c =>
-            c.Component != null && c.GroupNo == 3 && c.SubGroup == 62);
-        var szRowEr = loaded.Children.FirstOrDefault(c =>
-            c.Component != null && c.GroupNo == 3 && c.SubGroup == 50);
-
-        // Halter = nicht-koaxiale, nicht-Group-3, nicht-Group-4-Komponente mit
-        // adaptive_item-Mapping und höchstem PosIndex (= maschinenseitig).
-        AssemblyChildRow? holderRowEr = null;
-        if (szRowEr != null)
-        {
-            holderRowEr = loaded.Children
-                .Where(c => c.Component != null
-                         && c.GroupNo != 3 && c.GroupNo != 4 && c.GroupNo != 1000)
-                .Select(c =>
-                {
-                    var m = mapping.Find(c.GroupNo, c.SubGroup) ?? mapping.Find(c.Component!.GroupId, c.Component.SubGroup);
-                    return new { Row = c, Mapping = m };
-                })
-                .Where(x => x.Mapping is not null
-                         && string.Equals(x.Mapping.ToolType, "adaptive_item", StringComparison.OrdinalIgnoreCase))
-                .OrderByDescending(x => x.Row.PosIndex)
-                .Select(x => x.Row)
-                .FirstOrDefault();
-        }
-
-        if (holderRowEr != null && stack?.Placements != null
-            && stack.Placements.TryGetValue(holderRowEr.CompId.Trim(), out var holderPlace))
-        {
-            var holderStem = DocumentResolver.ToFileNameStem(holderRowEr.CompId.Trim(), prefix: "CAD_");
-            var holderCanonical = holderStem + ".stp";
-            if (docResolver.TryFindSource(holderCanonical, isAssembly: false, out var holderSrc) && holderSrc is not null)
-            {
-                var subPlacements = new List<MdmTooling.Core.Formats.StepInsertPlacement>();
-                foreach (var sub in new[] { szRowEr, dsRowEr, smRowEr })
-                {
-                    if (sub is null) continue;
-                    if (!stack.Placements.TryGetValue(sub.CompId.Trim(), out var subPlace)) continue;
-                    var subStem = DocumentResolver.ToFileNameStem(sub.CompId.Trim(), prefix: "CAD_");
-                    var subCanonical = subStem + ".stp";
-                    if (!docResolver.TryFindSource(subCanonical, isAssembly: false, out var subSrc) || subSrc is null)
-                        continue;
-                    subPlacements.Add(new MdmTooling.Core.Formats.StepInsertPlacement(
-                        subSrc,
-                        subPlace.TranslateX - holderPlace.TranslateX,
-                        subPlace.TranslateY - holderPlace.TranslateY,
-                        subPlace.TranslateZ - holderPlace.TranslateZ,
-                        subPlace.RotXDeg - holderPlace.RotXDeg,
-                        subPlace.RotYDeg - holderPlace.RotYDeg,
-                        subPlace.RotZDeg - holderPlace.RotZDeg));
-                }
-
-                if (subPlacements.Count > 0)
-                {
-                    System.IO.Directory.CreateDirectory(mergedDir);
-                    var mergedPath = System.IO.Path.Combine(mergedDir, holderCanonical);
-                    try
-                    {
-                        MdmTooling.Core.Formats.StepMerger.Merge(holderSrc, subPlacements, mergedPath);
-                        overrides[holderCanonical] = mergedPath;
-                    }
-                    catch { /* Original bleibt im Staging */ }
-
-                    // Spannzange ist via include_in_catalog=false aus dem Catalog raus.
-                    // Ihre Geometrie steckt im merged Halter-STP. Damit Halter→Tool die
-                    // Chain bilden kann (Halter hat workpiece SZD-02, Tool hat machine
-                    // ZYL-01), muss der Halter die Spannzangen-workpiece-Connection
-                    // (ZYL-01) übernehmen — siehe ER-Override im CatalogBuilder.
-                }
-            }
-        }
-
-        return overrides.Count > 0 ? overrides : null;
-    }
-
-    private static bool MatchesWildcard(string s, string pattern)
-    {
-        if (string.IsNullOrEmpty(s) || string.IsNullOrEmpty(pattern)) return false;
-        // CAD-Tool-Konvention: Pattern matcht als SUBSTRING (kein ^...$ Anker) —
-        // gleicher Konvention wie AssemblyStacker.WildcardToRegex. Beispiel
-        // ToolMountInsert.MatchInsert "XDHT*******FR" muss auf
-        // "XDHT 11T302FR-27 H216T" (endet mit H216T, nicht FR) matchen, weil
-        // das Pattern den XDHT...FR-Schluessel im Insert-Code findet, nicht
-        // das Ende der Bezeichnung. Mit Anker schlaegt das fehl und der
-        // StepMerger backt die Wendeplatte nicht in die Cutter-STP ein.
-        var escaped = System.Text.RegularExpressions.Regex.Escape(pattern)
-            .Replace("\\*\\*", ".*")
-            .Replace("\\*",   ".*")
-            .Replace("\\?",   ".");
-        return System.Text.RegularExpressions.Regex.IsMatch(s, escaped,
-            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-    }
 }

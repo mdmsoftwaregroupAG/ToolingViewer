@@ -2,6 +2,8 @@
 bin/
 obj/
 out/
+out_zip_only/
+Temp_viewer_build_check/
 
 # IDE / editor metadata
 .vs/

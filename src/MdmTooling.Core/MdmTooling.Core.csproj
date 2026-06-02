@@ -6,4 +6,12 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Registry-Zugriff (NET_PATH) für die geteilte Zero-Config-Auflösung.
+         Auf net9.0 (cross) nicht im Framework enthalten — Windows-only via
+         [SupportedOSPlatform] markiert. Der net9.0-windows-Viewer hat die
+         Typen bereits; das Paket wird dort type-forwarded. -->
+    <PackageReference Include="Microsoft.Win32.Registry" Version="5.0.0" />
+  </ItemGroup>
+
 </Project>

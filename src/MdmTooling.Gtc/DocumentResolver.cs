@@ -87,10 +87,11 @@ public class DocumentResolver
     /// "ASM 615.301;1"   → "ASM_615_301;1"
     /// "615.301"         → "CAD_615_301"
     /// "112.125"         → "CAD_112_125"
+    /// "212910 50/5"     → "CAD_212910_50_5"
     public static string ToFileNameStem(string manufactId, string prefix)
     {
         if (string.IsNullOrWhiteSpace(manufactId)) return "";
-        var s = manufactId.Trim().Replace(' ', '_').Replace('.', '_');
+        var s = MdmTooling.Core.Util.FileNameSanitizer.Sanitize(manufactId);
         if (s.StartsWith("ASM_", StringComparison.OrdinalIgnoreCase))
             return s; // assemblies already carry their own prefix
         return prefix + s;

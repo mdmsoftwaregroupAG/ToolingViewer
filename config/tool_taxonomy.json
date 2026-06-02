@@ -1,0 +1,103 @@
+{
+  "_comment": "Werkzeug-Taxonomie. 2-stufig: Top-Familie → Sub-Gruppe → DB-Group-Keys ('MGroup:SGroup', 'M:*'-Wildcard). Wird in der Komponenten-Bibliothek für die Filter-Dropdowns verwendet. Sub-Items im Ribbon kommen aus diesem File. DB-Groups die nicht aufgeführt sind, fallen via Heuristik (gtc_generic_class_id-Präfix) auf eine Top-Familie und SubGroup '' (= Sonstige).",
+
+  "Bohrgruppe": {
+    "Zentrierbohrer":     [],
+    "NC Senker":          [],
+    "Spiralbohrer":       ["30:0"],
+    "Stufenbohrer":       ["29:0"],
+    "Wendeplattenbohrer": ["35:0"],
+    "Gewindebohrer":      ["40:0", "41:0", "42:0", "43:0", "44:0", "51:0", "58:0"],
+    "Reibahle":           [],
+    "Bohrstange":         [],
+    "Feinbohrkopf":       [],
+    "Senkbohrer":         [],
+    "Kegelsenker":        [],
+    "Rückwärtssenker":    []
+  },
+
+  "Fräsgruppe": {
+    "Schaftfräser":           ["100:0", "101:0"],
+    "Kugelfräser":            ["110:0"],
+    "Fasenfräser":            [],
+    "Messerkopf":             ["130:*"],
+    "Scheibenfräser":         ["140:0"],
+    "T-Nutenfräser":          [],
+    "Radiusfräser Konkav":    [],
+    "Schwalbenschwanzfräser": [],
+    "Konikfräser":            [],
+    "Lollipopfräser":         [],
+    "Eckenradiusfräser":      [],
+    "Gravierstichel":         ["120:0"],
+    "Gewindefräser":          [],
+    "Tonnenfräser":           []
+  },
+
+  "Spezialgruppe": {},
+
+  "Drehgruppe": {
+    "Aussendrehwerkzeug":         [],
+    "Innendrehwerkzeug":          [],
+    "Einstechwerkzeug Aussen":    [],
+    "Einstechwerkzeug Innen":     [],
+    "Einstechwerkzeug Stirnseite":[],
+    "Gewindedrehhalter Aussen":   [],
+    "Gewindebohrstange":          []
+  },
+
+  "Wendeplatten": {
+    "Wendeplatten": ["1000:*"]
+  },
+
+  "Werkzeughalter": {
+    "Weldonhalter":                   [],
+    "ABS Zylindrische - Halter":      [],
+    "Halter für Ausdrehsysteme":      [],
+    "Capto Halter":                   [],
+    "Whistle Notch Halter":           [],
+    "Schrumpffutter":                 ["1:30"],
+    "Tribos Halter":                  ["1:32"],
+    "ER Spannzangenhalter":           ["1:52"],
+    "OZ Spannzangenhalter":           [],
+    "Kraftspannfutter mit Spannzange":[],
+    "MLA Gewindeschneidhalter":       [],
+    "Morse- und allg.- Konushalter":  [],
+    "Kombi-Fräser-Aufsteckdorn":      [],
+    "Konische Schraubverbindung":     [],
+    "Zylindrische Schraubverbindung": [],
+    "HD-Kraft-Spannfutter ohne SZ":   [],
+    "Bohrfutter":                     [],
+    "Drehhalteraufnahmen":            []
+  },
+
+  "Verlängerungen": {
+    "Weldonverlängerungen":           [],
+    "ABS Zylindrische Verlängerungen":[],
+    "Verlängerungen für Ausdrehsysteme":[],
+    "Capto Verlängerungen":           [],
+    "Whistle Notch Verlängerung":     [],
+    "Schrumpffutterverlängerungen":   [],
+    "ER Spannzangenverlängerungen":   [],
+    "OZ Spannzangenverlängerungen":   [],
+    "Kraftspannfutter mit Spannzange":[],
+    "MLA Gewindeschneidverlängerungen":[],
+    "Morse- allg.-Konusverlängerungen":[],
+    "Kombi-Fräser-Aufsteckdorn":      ["2:71"],
+    "Konische Schraubverbindung":     [],
+    "Zylindrische Schraubverbindung": [],
+    "HD-Kraft-Spannfutter ohne SZ":   [],
+    "Bohrfutter Verlängerungen":      [],
+    "Reduzierhülsen":                 []
+  },
+
+  "Zubehörteile": {
+    "Feinbohrkopf":                  [],
+    "Aufbohrkopf":                   [],
+    "Distanz.-Mitnehmerring Schraube":[],
+    "Spannzangenzubehör":            [],
+    "Spannzangen":                   ["3:50"],
+    "Allgemeine Zubehörteile":       ["3:61", "3:62"]
+  },
+
+  "MiscTools": {}
+}

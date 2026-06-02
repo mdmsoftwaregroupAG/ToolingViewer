@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using MdmTooling.Data.Entities;
+using MdmTooling.Viewer.Services;
 
 namespace MdmTooling.Viewer.ViewModels;
 
@@ -28,6 +29,14 @@ public partial class AssemblyRowVm : ObservableObject
 
     public AssemblyRowVm(ToolAssembly src) { Source = src; }
 
+    /// Familien-Klassifikation der Baugruppe nach ihrer Schneidkomponente —
+    /// vom <see cref="AssemblyListVm"/> nach dem Laden gesetzt (via
+    /// <see cref="MdmTooling.Viewer.Services.AssemblyClassifier"/>). Treibt
+    /// den Ribbon-Familienfilter im Bibliothek-Tab.
+    public ToolFamily? Family { get; set; }
+    public string SubGroup { get; set; } = "";
+    public string FamilyDisplay => Family?.DisplayName() ?? "—";
+
     public string ManufactId => Source.Manufact_ID.Trim();
     public string Description => Source.Description?.Trim() ?? "";
     public string Group => $"{Source.GroupId}/{Source.SubGroup}";
@@ -52,6 +61,17 @@ public partial class AssemblyRowVm : ObservableObject
         false => "Mindestens eine Komponente fehlt im property_mapping.json.",
         _     => "Mapping-Status noch nicht ausgewertet — Coverage-Lauf starten."
     };
+
+    /// Familien-/Untergruppen-Filter (Ribbon Bibliothek-Tab) plus Textsuche.
+    /// Spiegelt <see cref="ComponentRowVm.MatchesFilter(string?, ToolFamily?, string?)"/>.
+    public bool MatchesFilter(string? text, ToolFamily? familyFilter, string? subFilter)
+    {
+        if (familyFilter.HasValue && Family != familyFilter.Value) return false;
+        if (!string.IsNullOrEmpty(subFilter)
+            && !string.Equals(SubGroup, subFilter, StringComparison.OrdinalIgnoreCase))
+            return false;
+        return MatchesFilter(text);
+    }
 
     public bool MatchesFilter(string? text)
     {

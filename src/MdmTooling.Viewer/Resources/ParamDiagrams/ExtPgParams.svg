@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="300"
+   height="300"
+   viewBox="0 0 300 300"
+   version="1.1"
+   id="svg1"
+   xml:space="preserve"
+   inkscape:version="1.3.2 (091e20e, 2023-11-25, custom)"
+   sodipodi:docname="ExtPgParams.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"><sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#ffffff"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="false"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="mm"
+     inkscape:zoom="1.4142136"
+     inkscape:cx="312.5412"
+     inkscape:cy="174.30182"
+     inkscape:window-width="1920"
+     inkscape:window-height="1129"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" /><defs
+     id="defs1" /><g
+     inkscape:label="ExtPgParams"
+     inkscape:groupmode="layer"
+     id="layer1"
+     style="display:inline"><g
+       id="g7"
+       inkscape:label="outlines"
+       style="display:inline;stroke-width:0.880226"
+       transform="matrix(-3.4277963,0,0,3.6412413,345.81355,51.466535)"><path
+         class="st4"
+         d="m 95.483112,31.53 -66.423444,0 -0.529925,-0.438372 0.0012,-1.287099 -3.50687,0.0081 9.81e-4,1.332218 -0.432511,0.315337 -1.693585,-0.0075 -0.720582,-0.338192 -1.082848,-1.919314 0.0011,-13.278009 1.083164,-1.769587 0.720849,-0.471973 1.695655,0.01022 0.43804,0.311759 0.0014,1.35682 h 3.508456 l 0.0012,-1.264788 0.524219,-0.36962 66.433474,0 z"
+         id="path104"
+         style="fill:none;stroke:#383838;stroke-width:0.566106;stroke-dasharray:none;stroke-opacity:1"
+         sodipodi:nodetypes="ccccccccccccccccccccc" /><path
+         style="fill:none;fill-rule:evenodd;stroke:#383838;stroke-width:0.283053;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+         d="M 24.894444,15.334582 V 29.899124"
+         id="path3" /><path
+         style="fill:none;fill-rule:evenodd;stroke:#383838;stroke-width:0.283053;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+         d="M 28.684952,15.334582 V 30.044769"
+         id="path4" /><path
+         id="line175-0"
+         style="fill:none;stroke:#383838;stroke-width:0.283053;stroke-miterlimit:10"
+         class="st21"
+         d="M 17.464146,29.112528 V 54.700007"
+         sodipodi:nodetypes="cc" /><path
+         id="line176-6"
+         style="fill:none;stroke:#383838;stroke-width:0.283053;stroke-miterlimit:10"
+         class="st21"
+         d="M 95.53463,31.618828 V 54.693289"
+         sodipodi:nodetypes="cc" /><g
+         id="g182"
+         transform="matrix(0.88212324,0,0,0.88212322,0.46736038,3.3018754)"
+         style="stroke-width:0.880226">
+		<polygon
+   class="st23"
+   points="22.85,53.78 19.17,52.93 22.85,52.08 "
+   id="polygon181"
+   style="clip-rule:evenodd;fill:#383838;fill-opacity:1;fill-rule:evenodd;stroke-width:0.880226" />
+		<polygon
+   class="st23"
+   points="71.13,53.61 71.13,51.91 74.82,52.76 "
+   id="polygon182"
+   style="clip-rule:evenodd;fill:#383838;fill-opacity:1;fill-rule:evenodd;stroke-width:0.880226"
+   transform="translate(33.000172)" />
+		<path
+   id="line182"
+   style="fill:none;stroke:#383838;stroke-width:0.35;stroke-miterlimit:2.6131"
+   class="st22"
+   d="M 106.19684,52.810001 H 21.728754"
+   sodipodi:nodetypes="cc" />
+	</g><text
+         transform="scale(-1.0113358,0.98879126)"
+         id="text201"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:6.00262px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:0.785273"
+         x="-62.038349"
+         y="49.213669"><tspan
+           x="-62.038349"
+           y="49.213669"
+           class="st28 st29"
+           id="tspan200"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:6.00262px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:0.785273">OAL</tspan></text></g><g
+       id="g2"
+       inkscape:label="Spannzange"
+       style="display:inline;stroke-width:2;stroke-dasharray:none"><path
+         style="fill:none;fill-rule:evenodd;stroke:#0a64ae;stroke-width:2;stroke-dasharray:8, 4;stroke-dashoffset:0;stroke-opacity:1"
+         d="m 273.75,109.5625 h 4.15625 l 2.75,-5.21875 h 1.90625 l 3.30498,5.72439 v 47.74925 l -3.30808,5.72976 h -1.26348 l -3.97748,-5.59717 h -3.44715"
+         id="path1" /><path
+         style="fill:none;fill-rule:evenodd;stroke:#0a64ae;stroke-width:2;stroke-dasharray:8, 4;stroke-dashoffset:0;stroke-opacity:1"
+         d="M 277.36263,157.94998 V 109.60155"
+         id="path2" /></g><g
+       id="g6"
+       inkscape:label="unsichtbare"
+       style="display:inline;stroke:#0a64ae;stroke-width:0.880226;stroke-opacity:1"
+       transform="matrix(-3.2459567,0,0,3.4480788,328.03612,55.949734)"><g
+         id="g150"
+         style="stroke:#0a64ae;stroke-width:0.880226;stroke-opacity:1"
+         transform="translate(-6.9198979,7.8254807)">
+		<g
+   id="g149-4"
+   style="stroke:#0a64ae;stroke-width:0.880226;stroke-opacity:1">
+			
+			<path
+   id="line148-0"
+   style="fill:none;stroke-width:0.35;stroke-dasharray:1.9025, 0.9512"
+   class="st12"
+   d="m 60.119999,20.18 -36.339931,0"
+   sodipodi:nodetypes="cc" />
+			
+		</g>
+	</g><g
+         id="g150-5"
+         style="display:inline;stroke:#0a64ae;stroke-width:0.880226;stroke-opacity:1"
+         transform="translate(-6.9658319,-2.9519484)">
+		<g
+   id="g149-4-4"
+   style="stroke:#0a64ae;stroke-width:0.880226;stroke-opacity:1">
+			
+			<path
+   id="line148-0-5"
+   style="fill:none;stroke-width:0.35;stroke-dasharray:1.9025, 0.9512"
+   class="st12"
+   d="m 60.119999,20.18 -36.41695,0"
+   sodipodi:nodetypes="cc" />
+			
+		</g>
+	</g><g
+         id="g150-5-2"
+         style="display:inline;stroke:#0a64ae;stroke-width:0.880226;stroke-opacity:1"
+         transform="translate(9.2599405,-0.84480085)">
+		<g
+   id="g149-4-4-8"
+   style="stroke:#0a64ae;stroke-width:0.880226;stroke-opacity:1">
+			
+			<path
+   id="line148-0-5-6"
+   style="fill:none;stroke-width:0.35;stroke-dasharray:1.9025, 0.9512"
+   class="st12"
+   d="m 85.998348,20.18 -41.962311,0"
+   sodipodi:nodetypes="cc" />
+			
+		</g>
+	</g><g
+         id="g150-5-2-3"
+         style="display:inline;stroke:#0a64ae;stroke-width:0.880226;stroke-opacity:1"
+         transform="translate(8.9748106,5.6426286)"
+         inkscape:label="g150-5-2-3">
+		<g
+   id="g149-4-4-8-6"
+   style="stroke:#0a64ae;stroke-width:0.880226;stroke-opacity:1">
+			
+			<path
+   id="line148-0-5-6-3"
+   style="fill:none;stroke-width:0.35;stroke-dasharray:1.9025, 0.9512"
+   class="st12"
+   d="m 86.460461,20.18 -42.424424,0"
+   sodipodi:nodetypes="cc" />
+			
+		</g>
+	</g><g
+         id="g158-7"
+         style="stroke:#0a64ae;stroke-width:0.880226;stroke-opacity:1"
+         transform="translate(14.017439)">
+		<g
+   id="g157-0"
+   style="stroke:#0a64ae;stroke-width:0.880226;stroke-opacity:1">
+			
+			
+			
+			
+			
+			
+			<path
+   id="line155"
+   style="fill:none;stroke-width:0.35;stroke-dasharray:1.6935, 0.8468"
+   class="st16"
+   d="m 39.139999,28.040116 0,-10.825208"
+   sodipodi:nodetypes="cc" /><path
+   id="line155-0"
+   style="display:inline;fill:none;stroke:#0a64ae;stroke-width:0.35;stroke-dasharray:1.6935, 0.8468;stroke-opacity:1"
+   class="st16"
+   d="M 4.7599659,27.950764 V 17.125556"
+   sodipodi:nodetypes="cc" />
+		</g>
+	</g></g><g
+       id="g5"
+       inkscape:label="Bemassung"><line
+         class="st21"
+         x1="273.08716"
+         y1="115.21018"
+         x2="301.60101"
+         y2="115.21018"
+         id="line173"
+         style="fill:none;stroke:#383838;stroke-width:0.269371;stroke-miterlimit:10;stroke-opacity:1" /><line
+         class="st21"
+         x1="273.17789"
+         y1="152.34117"
+         x2="301.6615"
+         y2="152.34117"
+         id="line174-4"
+         style="fill:none;stroke:#383838;stroke-width:0.269371;stroke-miterlimit:10;stroke-opacity:1" /><g
+         id="g185"
+         transform="matrix(-3.0237387,0,0,3.2120235,332.29198,61.11971)"
+         style="stroke-width:0.880226">
+		<g
+   id="g183"
+   style="stroke-width:0.880226">
+			
+			<polygon
+   class="st23"
+   points="13.69,32.02 11.99,32.02 12.84,28.34 "
+   id="polygon183"
+   style="clip-rule:evenodd;fill:#383838;fill-opacity:1;fill-rule:evenodd;stroke-width:0.880226"
+   transform="translate(0.22554725)" />
+		</g>
+		<g
+   id="g184"
+   style="stroke-width:0.880226">
+			<path
+   id="line184"
+   style="fill:none;stroke:#383838;stroke-width:0.308079;stroke-miterlimit:2.6131"
+   class="st22"
+   d="M 13.08,7.1312441 V 38.801292"
+   sodipodi:nodetypes="cc" />
+			<polygon
+   class="st23"
+   points="13.03,16.72 12.18,13.03 13.88,13.03 "
+   id="polygon184"
+   style="clip-rule:evenodd;fill:#383838;fill-opacity:1;fill-rule:evenodd;stroke-width:0.880226" />
+		</g>
+	</g><text
+         transform="scale(0.97024803,1.0306643)"
+         id="text8"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.2067px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:2.74319"
+         x="250.0507"
+         y="77.193214"><tspan
+           sodipodi:role="line"
+           id="tspan72782"
+           x="250.0507"
+           y="77.193214"
+           style="stroke-width:2.74319">DCON</tspan></text><g
+         id="g188"
+         transform="matrix(-3.0237387,0,0,3.2120235,212.01991,61.57397)"
+         style="stroke-width:0.880226">
+		
+		<polygon
+   class="st23"
+   points="4.23,33.97 3.38,30.29 5.08,30.29 "
+   id="polygon186"
+   style="clip-rule:evenodd;fill:#383838;fill-opacity:1;fill-rule:evenodd;stroke-width:0.880226"
+   transform="matrix(1,0,0,-1,0,66.266448)" /><polygon
+   class="st23"
+   points="5.13,14.98 3.42,14.98 4.27,11.29 "
+   id="polygon185"
+   style="clip-rule:evenodd;fill:#383838;fill-opacity:1;fill-rule:evenodd;stroke-width:0.880226"
+   transform="rotate(180,4.242779,11.980796)" /><path
+   id="line185"
+   style="fill:none;stroke:#383838;stroke-width:0.308079;stroke-miterlimit:2.6131"
+   class="st22"
+   d="M 4.2199998,38.367718 V -0.86721272"
+   sodipodi:nodetypes="cc" />
+	</g><text
+         transform="scale(0.97024803,1.0306643)"
+         id="text199"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.2067px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:2.74319"
+         x="192.45734"
+         y="51.718254"><tspan
+           x="192.45734"
+           y="51.718254"
+           class="st28 st29"
+           id="tspan198"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.2067px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:2.74319">BD</tspan><tspan
+           x="202.8663"
+           y="54.834724"
+           class="st28 st31"
+           id="tspan199"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.2067px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:2.74319" /></text></g></g></svg>

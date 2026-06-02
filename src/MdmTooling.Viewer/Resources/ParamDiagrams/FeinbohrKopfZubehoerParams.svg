@@ -1,0 +1,474 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="300"
+   height="300"
+   viewBox="0 0 300 300"
+   version="1.1"
+   id="svg1"
+   xml:space="preserve"
+   inkscape:version="1.3.2 (091e20e, 2023-11-25, custom)"
+   sodipodi:docname="FeinbohrKopfZubehoerParams.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"><sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#ffffff"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="false"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="mm"
+     inkscape:zoom="2"
+     inkscape:cx="106.5"
+     inkscape:cy="156.75"
+     inkscape:window-width="1920"
+     inkscape:window-height="1129"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" /><defs
+     id="defs1" /><g
+     inkscape:label="FeinbohrKopfZubeParams"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-13.99898,20.546647)"><g
+       id="Tool-0"
+       inkscape:label="SchneideTransparent"
+       transform="matrix(1.1627249,0,0,1.1627249,158.97073,-1.567616)">
+	<g
+   id="Werkzeug-9">
+		<path
+   class="Werkzeugfüllung"
+   d="M 85.55,6.7 H 69.41 L 48.22,18.91 48.23,18.9 C 37.53,27.98 25.29,35.05 12.08,39.78 v 0 l -14.9290603,6.07 -0.44,0.76 v 16.66 l 1.54,0.787457 H 52.31 l 7.45,-0.07126 V 41.659999 H 95.07 L 96.063341,39.711291 81.556422,30.355416 70.405276,15.514057 c 0,0 -0.317469,-0.860592 0.441792,-1.304055 L 85.527636,6.7088107"
+   id="path1-6"
+   style="fill:#a8a8a8;fill-opacity:0.5;stroke:#383838;stroke-width:0.804903;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0.5"
+   sodipodi:nodetypes="ccccscccccccccccccc" />
+	</g>
+	<g
+   id="Schneide"
+   style="display:inline">
+		<path
+   class="Wendeschneidplatte"
+   d="m 87.23,5.84 18.2,-2.24 c 0.06,-0.01 0.12,-0.01 0.18,-0.01 0.57,0.03 1,0.51 0.97,1.08 L 105.63,23 98.46,39.88 c -0.02,0.06 -0.05,0.11 -0.08,0.16 -0.31,0.48 -0.95,0.61 -1.42,0.3 L 81.58,30.35 70.54,15.7 c -0.04,-0.05 -0.07,-0.1 -0.1,-0.15 -0.26,-0.51 -0.06,-1.13 0.45,-1.38 z"
+   id="path2-0"
+   style="fill:#0964af;fill-opacity:0.5;stroke:#383838;stroke-width:0.804903;stroke-dasharray:none;stroke-opacity:0.5" />
+	</g>
+	<g
+   id="Werkzeuglinien">
+		<path
+   class="Linien_x0020_0_x002C_35_x0020_black"
+   d="m 81.7,19.73 c 0,-5.4 4.38,-9.77 9.77,-9.77 5.4,0 9.77,4.38 9.77,9.77 0,5.39 -4.38,9.77 -9.77,9.77 -5.39,0 -9.77,-4.37 -9.77,-9.77 z"
+   id="path3-7"
+   style="fill:none;stroke:#383838;stroke-width:0.603677;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:0.5" />
+		<path
+   class="kreis"
+   d="m 85.05,19.73 c 0,-3.55 2.88,-6.43 6.43,-6.43 3.55,0 6.43,2.88 6.43,6.43 0,3.55 -2.88,6.43 -6.43,6.43 -3.55,0 -6.43,-2.88 -6.43,-6.43 z"
+   id="path4"
+   style="fill:#ffffff;stroke:#383838;stroke-width:0.603677;stroke-dasharray:none;stroke-opacity:0.5" />
+		<path
+   class="Linien_x0020_0_x002C_35_x0020_black"
+   d="M 1.13,46.61 C 22.35,41.32 41.84,30.65 57.72,15.63"
+   id="path5"
+   style="fill:none;stroke:#383838;stroke-width:0.603677;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:0.5" />
+		<path
+   id="line5-3"
+   style="fill:none;stroke:#383838;stroke-width:0.603677;stroke-miterlimit:10;stroke-opacity:0.5"
+   class="Linien_x0020_0_x002C_35_x0020_black"
+   d="M 57.720001,63.950415 V 13.44"
+   sodipodi:nodetypes="cc" />
+		<path
+   class="Linien_x0020_0_x002C_35_x0020_black"
+   d="m 75.22,21.92 -0.71,0.36 c -1.9,0.97 -4.22,0.21 -5.19,-1.69 l -0.44,-0.87 c -0.94,-1.86 -0.25,-4.13 1.58,-5.13"
+   id="path6"
+   style="fill:none;stroke:#383838;stroke-width:0.603677;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:0.5" />
+		<path
+   class="Linien_x0020_0_x002C_35_x0020_black"
+   d="m 80.86,29.4 c 0.41,3.67 3.71,6.32 7.39,5.91 0.26,-0.03 0.51,-0.07 0.76,-0.13"
+   id="path7-1"
+   style="fill:none;stroke:#383838;stroke-width:0.603677;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:0.5" />
+	</g>
+	
+</g><g
+       id="g1"
+       transform="matrix(2.4705421,0,0,2.4705421,12.133309,44.084672)"><g
+         id="Tool"
+         transform="translate(-5.4643877,-0.20238473)">
+	<path
+   id="Wekrzeugfüllung"
+   class="Werkzeugfüllung"
+   d="m 83,7.7 c 0,0 0,0.8 0,0.8 h 2.2 l 0.2,0.2 V 12 h 7.2 l 0.2,0.2 v 4.3 c 0,0 0.6,0.2 0.6,0.2 l 8,5 v 42.1 h -8.8 l -8.7,1.9 H 72.3 l -8.7,-1.9 h -0.8 l -4.4,4.4 H 26.3 l -1,-1 V 52.4 c -0.1,0 -0.2,0 -0.3,0 L 23.9,52.8 11.7,51.1 C 11.1,51 10.6,50.5 10.6,49.9 V 25.1 c 0,-0.6 0.4,-1.1 1.1,-1.2 l 12.2,-1.7 1.1,0.4 c 0.1,0 0.2,0 0.3,0 0,0 0,-14.8 0,-14.8 l 1,-1 h 18.2 v 7 c 0,0.5 0.4,1 1,1 h 3.3 c 3.7,0.6 7.4,0.6 11,0 h 0.1 c 0.5,0 1,-0.4 1,-1 v -1.6 l 0.6,-0.4 h 9.3 V 8.7 L 71,8.5 c 0,0 2.2,0 2.2,0 V 7.7 L 69.8,4.5 V 3.6 h 16.6 0.1 v 0.9 z"
+   style="fill:none;stroke:#383838;stroke-width:0.809539;stroke-dasharray:none;stroke-opacity:1" />
+	
+	<g
+   id="Unsichtbare">
+		
+			<line
+   class="Linie_x0020_innen_x0020_0_x002C_35pt_x0020_Strich_x0020_2pt_x0020_Lücke_x0020_1pt"
+   x1="92.800003"
+   y1="63.799999"
+   x2="92.800003"
+   y2="16.4"
+   id="line3"
+   style="stroke:#0a64ae;stroke-width:0.404769;stroke-dasharray:2.31297, 1.15648, 2.31297, 1.15648;stroke-dashoffset:0;stroke-opacity:1" />
+		
+			<line
+   class="Linie_x0020_innen_x0020_0_x002C_35pt_x0020_Strich_x0020_2pt_x0020_Lücke_x0020_1pt"
+   x1="63.400002"
+   y1="11.8"
+   x2="63.400002"
+   y2="63.799999"
+   id="line4"
+   style="stroke:#0a64ae;stroke-width:0.404769;stroke-dasharray:2.31297, 1.15648, 2.31297, 1.15648;stroke-dashoffset:0;stroke-opacity:1" />
+	<g
+   id="Kühlkanal">
+		<polyline
+   class="Innenkühlung"
+   points="60.9,36.1 63,26.9 92.6,26.9 96.8,19 94.7,17.8 91.5,23.8 59,23.8 56.6,34.7   "
+   id="polyline1"
+   style="fill:none;stroke:#0a64ae;stroke-width:0.404769;stroke-dasharray:2.31297, 1.15648;stroke-dashoffset:0;stroke-opacity:1" />
+		<polyline
+   class="Innenkühlung"
+   points="10.9,40.3 60.4,40.3 61.4,37.5 60.4,34.7 10.9,34.7   "
+   id="polyline2"
+   style="fill:none;stroke:#0a64ae;stroke-width:0.404769;stroke-dasharray:2.31297, 1.15648;stroke-dashoffset:0;stroke-opacity:1" />
+		
+			<line
+   class="Linie_x0020_innen_x0020_0_x002C_35pt_x0020_Strich_x0020_2pt_x0020_Lücke_x0020_1pt"
+   x1="60.400002"
+   y1="40.299999"
+   x2="60.400002"
+   y2="34.700001"
+   id="line2"
+   style="stroke:#0a64ae;stroke-width:0.404769;stroke-dasharray:2.31297, 1.15648, 2.31297, 1.15648;stroke-dashoffset:0;stroke-opacity:1" />
+	</g></g>
+	<g
+   id="Werkzeug">
+		<line
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   x1="79"
+   y1="11.9"
+   x2="85.400002"
+   y2="11.9"
+   id="line5"
+   style="stroke:#383838;stroke-width:0.607154;stroke-dasharray:none;stroke-opacity:1" />
+		<line
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   x1="73.199997"
+   y1="7.6999998"
+   x2="83"
+   y2="7.6999998"
+   id="line6"
+   style="stroke:#383838;stroke-width:0.607154;stroke-dasharray:none;stroke-opacity:1" />
+		<line
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   x1="69.699997"
+   y1="4.5"
+   x2="86.400002"
+   y2="4.5"
+   id="line7"
+   style="stroke:#383838;stroke-width:0.607154;stroke-dasharray:none;stroke-opacity:1" />
+		<line
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   x1="25.299999"
+   y1="52.400002"
+   x2="25.299999"
+   y2="22.6"
+   id="line8"
+   style="stroke:#383838;stroke-width:0.607154;stroke-dasharray:none;stroke-opacity:1" />
+		<polyline
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   points="70.8,11.8 78.6,11.8 92.8,16.4   "
+   id="polyline8"
+   style="stroke:#383838;stroke-width:0.607154;stroke-dasharray:none;stroke-opacity:1" />
+		<line
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   x1="92.699997"
+   y1="63.799999"
+   x2="63.5"
+   y2="63.799999"
+   id="line9"
+   style="stroke:#383838;stroke-width:0.607154;stroke-dasharray:none;stroke-opacity:1" />
+		<line
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   x1="98.400002"
+   y1="63.799999"
+   x2="98.400002"
+   y2="19.700001"
+   id="line10"
+   style="stroke:#383838;stroke-width:0.607154;stroke-dasharray:none;stroke-opacity:1" />
+		<polygon
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   points="75.6,33.1 75.7,35.9 78.2,37.3 80.6,35.7 80.5,32.9 78,31.6 "
+   id="polygon10"
+   style="stroke:#383838;stroke-width:0.607154;stroke-dasharray:none;stroke-opacity:1" />
+		<path
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   d="m 72.9,34.4 c 0,-2.8 2.3,-5.2 5.2,-5.2 2.9,0 5.2,2.3 5.2,5.2 0,2.9 -2.3,5.2 -5.2,5.2 -2.9,0 -5.2,-2.3 -5.2,-5.2 z"
+   id="path10"
+   style="stroke:#383838;stroke-width:0.607154;stroke-dasharray:none;stroke-opacity:1" />
+		<line
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   x1="11.7"
+   y1="23.9"
+   x2="11.7"
+   y2="51.099998"
+   id="line11"
+   style="stroke:#383838;stroke-width:0.607154;stroke-dasharray:none;stroke-opacity:1" />
+		<line
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   x1="23.9"
+   y1="22.1"
+   x2="23.9"
+   y2="52.900002"
+   id="line12"
+   style="stroke:#383838;stroke-width:0.607154;stroke-dasharray:none;stroke-opacity:1" />
+		<line
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   x1="26.299999"
+   y1="68.199997"
+   x2="26.299999"
+   y2="6.8000002"
+   id="line13"
+   style="stroke:#383838;stroke-width:0.607154;stroke-dasharray:none;stroke-opacity:1" />
+		<line
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   x1="70.699997"
+   y1="10.2"
+   x2="85.400002"
+   y2="10.2"
+   id="line14"
+   style="stroke:#383838;stroke-width:0.607154;stroke-dasharray:none;stroke-opacity:1" />
+		<path
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   d="m 60.9,13.8 v 3.7 c 0,0.2 0,0.4 -0.1,0.5 -0.1,0.3 -0.2,0.5 -0.4,0.7 -0.1,0.1 -0.3,0.2 -0.5,0.2 H 45.5 C 45.3,18.9 45.1,18.8 45,18.7 44.9,18.6 44.8,18.5 44.7,18.3 44.6,18 44.5,17.7 44.5,17.5 v -3.7"
+   id="path14"
+   style="stroke:#383838;stroke-width:0.607154;stroke-dasharray:none;stroke-opacity:1" />
+		<path
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   d="m 86.1,34.4 c 0,-2.8 2.3,-5.2 5.2,-5.2 2.9,0 5.2,2.3 5.2,5.2 0,2.9 -2.3,5.2 -5.2,5.2 -2.9,0 -5.2,-2.3 -5.2,-5.2 z"
+   id="path15"
+   style="stroke:#383838;stroke-width:0.607154;stroke-dasharray:none;stroke-opacity:1" />
+		<line
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   x1="73.199997"
+   y1="8.5"
+   x2="83"
+   y2="8.5"
+   id="line15"
+   style="stroke:#383838;stroke-width:0.607154;stroke-dasharray:none;stroke-opacity:1" />
+	</g>
+</g><g
+         id="Measurements">
+	
+	
+	<line
+   class="Zentrierungslinie_x0020_0_x002C_35"
+   x1="72.635612"
+   y1="66.697617"
+   x2="72.635612"
+   y2="2.5976152"
+   id="line18"
+   style="stroke:#383838;stroke-opacity:1;stroke-width:0.40476946;stroke-dasharray:8.67363164,1.1564842,0.40476946,1.1564842;stroke-dashoffset:0" />
+	<line
+   class="Zentrierungslinie_x0020_0_x002C_35"
+   x1="97.235611"
+   y1="37.297615"
+   x2="3.935612"
+   y2="37.297615"
+   id="line19"
+   style="stroke:#383838;stroke-opacity:1;stroke-width:0.40476946;stroke-dasharray:8.67363164,1.1564842,0.40476946,1.1564842;stroke-dashoffset:0" />
+	<g
+   id="g22"
+   transform="translate(-5.4643877,-0.20238473)"><path
+   id="polygon1"
+   transform="matrix(-1,0,0,1,115.87546,-30.838005)"
+   d="m 5.2,64.4 h 2 l -1,3.8 z"
+   sodipodi:nodetypes="cccc"
+   style="stroke-width:1.00018534;stroke-dasharray:none;fill:#383838;fill-opacity:1" />
+		
+	</g>
+	<g
+   id="g25"
+   transform="translate(-5.4643877,-0.20238473)">
+		
+	<polygon
+   points="6.2,6.8 7.2,10.6 5.2,10.6 "
+   id="polygon21"
+   transform="matrix(-1,0,0,1,115.87546,5.2039133)"
+   style="stroke-width:1.00018534;stroke-dasharray:none;fill:#383838;fill-opacity:1" /><path
+   id="line21"
+   class="Pfeil_x0020_li"
+   style="fill:none;stroke:#383838;stroke-width:0.40476946;stroke-miterlimit:2.6131;stroke-opacity:1;stroke-dasharray:none"
+   d="m 109.67546,15.103913 v 4.408566"
+   sodipodi:nodetypes="cc" /><polygon
+   points="7.2,10.6 5.2,10.6 6.2,6.8 "
+   id="polygon23"
+   transform="matrix(-1,0,0,1,128.22093,-23.332334)"
+   style="stroke-width:1.00018534;stroke-dasharray:none;fill:#383838;fill-opacity:1" /><path
+   id="path23"
+   class="Pfeil_x0020_li"
+   style="fill:none;stroke:#383838;stroke-width:0.40476946;stroke-miterlimit:2.6131;stroke-opacity:1;stroke-dasharray:none"
+   d="M 122.02093,-13.432334 V 79.233249"
+   sodipodi:nodetypes="cc" /><path
+   id="path28"
+   class="Pfeil_x0020_li"
+   style="fill:none;stroke:#383838;stroke-width:0.40476946;stroke-miterlimit:2.6131;stroke-opacity:1;stroke-dasharray:none"
+   d="m 109.67546,29.877998 v 4.408566"
+   sodipodi:nodetypes="cc" /></g>
+	
+	
+	<line
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_2"
+   x1="72.635612"
+   y1="2.9791412"
+   x2="72.635612"
+   y2="-8.2208557"
+   id="line26"
+   style="stroke:#383838;stroke-opacity:1;stroke-width:0.40476946;stroke-dasharray:none" />
+	
+	<g
+   id="g30"
+   transform="matrix(1,0,0,-1,-5.4643877,68.779141)">
+		
+	<polygon
+   points="78.1,74.8 74.3,75.8 74.3,73.7 "
+   id="polygon28"
+   style="stroke-width:1.00018534;stroke-dasharray:none;fill:#383838;fill-opacity:1" /><path
+   id="line28"
+   class="Pfeil_x0020_li"
+   style="fill:none;stroke:#383838;stroke-width:0.40476946;stroke-miterlimit:2.6131;stroke-opacity:1;stroke-dasharray:none"
+   d="M 75,74.800003 H 27.989984"
+   sodipodi:nodetypes="cc" /></g><path
+   id="line27"
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_2"
+   style="fill:none;stroke:#383838;stroke-width:0.40476946;stroke-miterlimit:10;stroke-opacity:1;stroke-dasharray:none"
+   d="M 19.735613,6.589939 V -8.2208555"
+   sodipodi:nodetypes="cc" />
+	<g
+   id="g33"
+   transform="matrix(1,0,0,-1,-5.4643877,68.779141)">
+		
+	<polygon
+   points="25.2,74.8 29,73.7 29,75.8 "
+   id="polygon30"
+   style="stroke-width:1.00018534;stroke-dasharray:none;fill:#383838;fill-opacity:1" /></g>
+	
+	
+<path
+   id="line1"
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   style="fill:none;stroke:#383838;stroke-width:0.40476946;stroke-miterlimit:10;stroke-opacity:1;stroke-dasharray:none"
+   d="M 96.298092,37.295386 H 106.31108"
+   sodipodi:nodetypes="cc" /><path
+   id="path1"
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   style="fill:none;stroke:#383838;stroke-width:0.40476946;stroke-miterlimit:10;stroke-opacity:1;stroke-dasharray:none"
+   d="M 85.050671,11.801529 H 106.51107"
+   sodipodi:nodetypes="cc" /><path
+   id="path25"
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_3"
+   style="fill:none;stroke:#383838;stroke-width:0.40476946;stroke-miterlimit:10;stroke-opacity:1;stroke-dasharray:none"
+   d="m 109.56029,-16.734718 h 9.29625"
+   sodipodi:nodetypes="cc" /><text
+   transform="scale(1.0081712,0.99189502)"
+   id="text272-9-6"
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:6.47632px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:0.315056"
+   x="99.121536"
+   y="71.481606"><tspan
+     sodipodi:role="line"
+     id="tspan4-8"
+     x="99.121536"
+     y="71.481606"
+     style="stroke-width:0.315056">DCN-<tspan
+   x="99.121536"
+   y="71.481606"
+   font-family="Verdana, sans-serif"
+   font-size="21.8656px"
+   id="tspan271-5-7"
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:6.47632px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:0.0874323" /></tspan><tspan
+     sodipodi:role="line"
+     x="99.121536"
+     y="79.577003"
+     style="stroke-width:0.315056"
+     id="tspan2">DCX</tspan></text><text
+   transform="scale(1.0081712,0.99189502)"
+   id="text27"
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:6.47632px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:0.315056"
+   x="37.966415"
+   y="-8.2593327"><tspan
+     sodipodi:role="line"
+     x="37.966415"
+     y="-8.2593327"
+     style="stroke-width:0.315056"
+     id="tspan27">Z-Pos</tspan></text><text
+   transform="scale(1.0081712,0.99189502)"
+   id="text28"
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:6.47632px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:0.315056"
+   x="96.28257"
+   y="26.799973"><tspan
+     sodipodi:role="line"
+     x="96.28257"
+     y="26.799973"
+     style="stroke-width:0.315056"
+     id="tspan28">X-Pos</tspan></text><path
+   id="line29"
+   style="fill:none;stroke:#383838;stroke-width:0.404769;stroke-miterlimit:10"
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_2"
+   d="M 96.150191,63.391211 V 80.25798"
+   sodipodi:nodetypes="cc" /><g
+   id="g29"
+   transform="translate(-5.4643877,3.2579841)">
+		
+	<polygon
+   points="78.1,74.8 74.3,75.8 74.3,73.7 "
+   id="polygon29"
+   style="fill:#383838;fill-opacity:1;stroke-width:1.00019;stroke-dasharray:none"
+   transform="translate(23.577821)" /><path
+   id="path29"
+   class="Pfeil_x0020_li"
+   style="fill:none;stroke:#383838;stroke-width:0.404769;stroke-miterlimit:2.6131;stroke-dasharray:none;stroke-opacity:1"
+   d="m 98.577821,74.800003 -70.587837,0"
+   sodipodi:nodetypes="cc" /></g><path
+   id="path30"
+   class="Linien_x0020_0_x002C_35_x0020_black_x0020_2"
+   style="fill:none;stroke:#383838;stroke-width:0.404769;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1"
+   d="M 19.735613,65.447186 V 80.257981"
+   sodipodi:nodetypes="cc" /><g
+   id="g31"
+   transform="translate(-5.4643877,3.2579841)">
+		
+	<polygon
+   points="29,75.8 25.2,74.8 29,73.7 "
+   id="polygon31"
+   style="fill:#383838;fill-opacity:1;stroke-width:1.00019;stroke-dasharray:none" /></g><text
+   transform="scale(1.0081712,0.99189502)"
+   id="text31"
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:6.47632px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:0.315056"
+   x="56.836388"
+   y="77.23278"><tspan
+     sodipodi:role="line"
+     x="56.836388"
+     y="77.23278"
+     style="stroke-width:0.315056"
+     id="tspan31">LF</tspan></text></g></g></g><style
+     type="text/css"
+     id="style1">
+	.Linien_x0020_0_x002C_35_x0020_black_x0020_3{fill:none;stroke:#000000;stroke-width:0.35;stroke-miterlimit:10;}
+	.Pfeil_x0020_li{fill:none;stroke:#000000;stroke-width:0.35;stroke-miterlimit:2.6131;}
+	.Innenkühlung{fill:#00B5ED;stroke:#000000;stroke-width:0.35;stroke-dasharray:2,1;}
+	
+		.Linie_x0020_innen_x0020_0_x002C_35pt_x0020_Strich_x0020_2pt_x0020_Lücke_x0020_1pt{fill:none;stroke:#000000;stroke-width:0.35;stroke-miterlimit:10;stroke-dasharray:2,1,2,1;}
+	
+		.Zentrierungslinie_x0020_0_x002C_35{fill:none;stroke:#000000;stroke-width:0.35;stroke-miterlimit:2.6131;stroke-dasharray:7.5,1,0.35,1;}
+	.Werkzeugfüllung{fill:#D9DADA;stroke:#000000;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;}
+	.Linien_x0020_0_x002C_35_x0020_black_x0020_2{fill:none;stroke:#000000;stroke-width:0.35;stroke-miterlimit:10;}
+	.st0{fill:#FFFFFF;}
+	.st1{font-family:'Arial';}
+	.st2{font-size:6px;}
+	.st3{font-size:5px;}
+</style></svg>

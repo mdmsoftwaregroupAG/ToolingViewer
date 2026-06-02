@@ -155,15 +155,22 @@ public class CatalogBuilder
             if (erHalterAbsorbed && isHolderAdapter && p.ConnectionInterfaces is { } cis)
             {
                 // Finde das Tool (tool_item) und dessen machine-Connection-Code.
+                // Aufloesung per-Komponente via ConnectionResolver — sonst koennte
+                // der Code bei from_db-Mappings leer sein (statischer ConnectionCode
+                // existiert dann nicht).
                 var toolMachineCode = input.Children
                     .Where(c => c.Component is not null)
-                    .Select(c => _mapping.Find(c.GroupNo, c.SubGroup) ?? _mapping.Find(c.Component!.GroupId, c.Component.SubGroup))
-                    .Where(m => m is not null
-                             && string.Equals(m.ToolType, "tool_item", StringComparison.OrdinalIgnoreCase)
-                             && !string.Equals(m.GtcGenericClassId, "ITINSRT", StringComparison.OrdinalIgnoreCase))
-                    .SelectMany(m => m!.ConnectionInterfaces ?? new())
-                    .FirstOrDefault(ci => string.Equals(ci.Side, "machine", StringComparison.OrdinalIgnoreCase))
-                    ?.ConnectionCode;
+                    .Select(c => new {
+                        Map  = _mapping.Find(c.GroupNo, c.SubGroup) ?? _mapping.Find(c.Component!.GroupId, c.Component.SubGroup),
+                        Comp = c.Component!,
+                    })
+                    .Where(x => x.Map is not null
+                             && string.Equals(x.Map.ToolType, "tool_item", StringComparison.OrdinalIgnoreCase)
+                             && !string.Equals(x.Map.GtcGenericClassId, "ITINSRT", StringComparison.OrdinalIgnoreCase))
+                    .SelectMany(x => (x.Map!.ConnectionInterfaces ?? new())
+                        .Where(ci => string.Equals(ci.Side, "machine", StringComparison.OrdinalIgnoreCase))
+                        .Select(ci => ConnectionResolver.ResolveConnectionCode(ci, x.Map!, x.Comp.ClampMe, x.Comp.ClampNext)))
+                    .FirstOrDefault(code => !string.IsNullOrEmpty(code));
 
                 var holderWorkpiece = cis.FirstOrDefault(ci =>
                     string.Equals(ci.Side, "workpiece", StringComparison.OrdinalIgnoreCase));
@@ -251,7 +258,7 @@ public class CatalogBuilder
             Manufacturer = ResolveVendorName(comp.Manuf_Code, vendors),
             ToolType    = groupMapping?.ToolType ?? "tool_item",
             GtcGenericClassId = groupMapping?.GtcGenericClassId,
-            GtcVendorClassId  = ResolveVendorClassId(groupMapping),
+            GtcVendorClassId  = ResolveVendorClassId(groupMapping, comp),
             Documents   = _docs.Resolve(compId, prefix: "CAD_", isAssembly: false),
             Effectivity = new Effectivity(),
         };
@@ -269,7 +276,7 @@ public class CatalogBuilder
         ApplyConditionalValueMapping(p.Properties, groupMapping, comp.GetVal);
         ApplyScopedProperties(p.Properties, groupMapping, comp.GetVal);
         ApplyStaticProperties(p.Properties, groupMapping?.StaticProperties);
-        ApplyConnectionInterfaces(p, groupMapping, comp.GetVal, clampOverride);
+        ApplyConnectionInterfaces(p, groupMapping, comp.GetVal, clampOverride, comp);
         p.AxisPlacements = BuildComponentAxisPlacements(compId, p.ToolType, p.GtcGenericClassId, stack, p.Properties);
 
         return p;
@@ -359,13 +366,15 @@ public class CatalogBuilder
         // Ohne diesen Fallback hat die Assembly keine DC-Property und CAM muss den
         // Durchmesser aus dem Cutter-Kind ableiten — was bei mehreren tool_items
         // (Wendeplatten als ITINSRT plus Cutter-Body) nicht eindeutig ist.
-        // AssemblyDc aus Stacker (geometrische Hülle inkl. Wendeplatten-Tip) hat
-        // Vorrang; wenn 0, fallen wir auf den Cutter-Body-DC zurück.
+        // ResolveCutterDc (Val→DC-Mapping des Cutters) hat Vorrang — der Stacker-
+        // AssemblyDc ist eine AABB-Eckpunkt-Hülle ALLER Placements (inkl. Holder)
+        // und damit für jede Drill-/Mill-Assembly mit HSK63-Halter ~89mm (= 63·√2),
+        // völlig unbrauchbar als Cutting-Diameter. Hülle nur als Last-Resort, wenn
+        // kein tool_item-Cutter mit DC-Mapping gefunden wurde.
         if (!p.Properties.ContainsKey("DC"))
         {
-            double dc = 0;
-            if (stack is { AssemblyDc: > 0 }) dc = stack.AssemblyDc;
-            else dc = ResolveCutterDc(children);
+            double dc = ResolveCutterDc(children);
+            if (dc <= 0 && stack is { AssemblyDc: > 0 }) dc = stack.AssemblyDc;
             if (dc > 0)
             {
                 p.Properties["DC"]  = Clean(dc);
@@ -679,11 +688,32 @@ public class CatalogBuilder
         return string.IsNullOrEmpty(trimmed) ? null : trimmed;
     }
 
-    /// Vendor-Class-Id: aus Mapping wenn gesetzt, sonst Fallback auf
-    /// "{generic_class_id}_DEFAULT" — der GTC-Converter erwartet ein nicht-leeres Feld.
-    private static string ResolveVendorClassId(GroupMapping? gm)
+    /// Vendor-Class-Id-Resolver mit Template-Substitution:
+    /// <list type="number">
+    ///  <item>Wenn das Mapping ein <c>gtc_vendor_class_id</c> mit Platzhaltern
+    ///        (<c>{ClampMe}</c> / <c>{ClampNext}</c>) enthaelt UND eine Komponente
+    ///        vorliegt, werden die Platzhalter aus
+    ///        <c>ToolComp.ClampMe</c>/<c>ToolComp.ClampNext</c> befuellt
+    ///        (mit optionalem Alias-Mapping aus
+    ///        <see cref="GroupMapping.ConnectionAliases"/>, Bindestriche entfernt).
+    ///        Beispiel: <c>"ADPRS_M{ClampMe}_W{ClampNext}"</c> mit
+    ///        <c>ClampMe="ZYL-01"</c>, <c>ClampNext="HORN-V06"</c>
+    ///        → <c>"ADPRS_MZYL01_WHORNV06"</c>. Damit kann dieselbe Group:Sub
+    ///        beliebig viele Varianten ohne pro-Variante-Override tragen —
+    ///        Datentriebigkeit im Vendor-ID-Schema.</item>
+    ///  <item>Statischer Wert (kein <c>{...}</c>) wird verbatim uebernommen —
+    ///        Legacy-Verhalten fuer eindeutige Gruppen.</item>
+    ///  <item>Fallback <c>{generic}_DEFAULT</c> wenn kein Template gesetzt
+    ///        (GTC-Converter erwartet ein nicht-leeres Feld).</item>
+    /// </list>
+    private static string ResolveVendorClassId(GroupMapping? gm, ToolComp? comp)
     {
-        if (!string.IsNullOrWhiteSpace(gm?.GtcVendorClassId)) return gm.GtcVendorClassId!;
+        if (gm?.GtcVendorClassId is { Length: > 0 } template)
+        {
+            return comp is not null
+                ? ConnectionResolver.ResolveVendorClassIdTemplate(template, gm, comp.ClampMe, comp.ClampNext)
+                : template;
+        }
         if (!string.IsNullOrWhiteSpace(gm?.GtcGenericClassId)) return gm.GtcGenericClassId + "_DEFAULT";
         return "";
     }
@@ -774,17 +804,20 @@ public class CatalogBuilder
     }
 
     private static void ApplyConnectionInterfaces(Product p, GroupMapping? mapping, Func<int, float?> getVal,
-                                                  ClampMeOverride? clampOverride = null)
+                                                  ClampMeOverride? clampOverride = null,
+                                                  ToolComp? comp = null)
     {
         if (mapping?.ConnectionInterfaces is null) return;
         p.ConnectionInterfaces = new();
         foreach (var iface in mapping.ConnectionInterfaces)
         {
-            // Machine-Side Connection-Code-Override per ClampMe (siehe
-            // GroupMapping.ClampMeOverrides). Greift nur fuer side="machine"
-            // — workpiece-Side bleibt unveraendert weil sie tool-intrinsisch
-            // ist (z.B. die Insert-Schnittstelle des Eckmesserkopfes).
-            string connectionCode = iface.ConnectionCode;
+            // Connection-Code-Aufloesung in Reihenfolge:
+            //  1. ClampMeOverride.MachineConnectionCode (nur machine-Seite) — Legacy.
+            //  2. from_db (ClampMe / ClampNext) per-Komponente — datengetrieben, skaliert
+            //     auf beliebig viele Schnittstellen-Varianten innerhalb derselben Group:Sub.
+            //  3. Statischer iface.ConnectionCode aus dem Mapping — Default.
+            string? connectionCode = ConnectionResolver.ResolveConnectionCode(
+                iface, mapping, comp?.ClampMe, comp?.ClampNext);
             if (clampOverride?.MachineConnectionCode is { Length: > 0 } overrideCode
                 && string.Equals(iface.Side, "machine", StringComparison.OrdinalIgnoreCase))
             {
@@ -793,7 +826,7 @@ public class CatalogBuilder
             var ci = new ConnectionInterface
             {
                 Side = iface.Side,
-                ConnectionCode = connectionCode,
+                ConnectionCode = connectionCode ?? "",
             };
             ApplyValueMapping(ci.Properties, new GroupMapping { ValueToProperty = iface.ValueToProperty }, getVal);
             ApplyStaticProperties(ci.Properties, iface.StaticProperties);

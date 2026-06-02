@@ -17,6 +17,15 @@ public sealed record AssemblyChildRow(
     int? Count,
     ToolComp? Component);
 
+/// Eine Kind-Komponente einer Baugruppe, reduziert auf die fuer die
+/// Familien-Klassifikation noetigen Felder. <see cref="AsmAutoId"/> ist der
+/// Gruppierungs-Schluessel (= <see cref="ToolAssembly.Auto_ID"/>).
+public sealed record AsmChildGroup(
+    int AsmAutoId,
+    int PosIndex,
+    int ChildGroupId,
+    int ChildSubGroup);
+
 public class AssemblyRepository
 {
     private readonly MdmDbContext _db;
@@ -27,6 +36,27 @@ public class AssemblyRepository
     {
         var q = _db.ToolAssemblies.AsNoTracking().OrderBy(x => x.GroupId).ThenBy(x => x.Manufact_ID);
         return (top is { } t ? q.Take(t) : q).ToListAsync(ct);
+    }
+
+    /// Alle ToolGroups-Zeilen — fuer <c>ToolTaxonomy.Build</c>, damit der
+    /// Bibliothek-Tab dieselbe Familien-Klassifikation aufbauen kann wie
+    /// die Komponenten-Bibliothek (die das ueber den DbContext direkt macht).
+    public Task<List<ToolGroup>> ListToolGroupsAsync(CancellationToken ct = default) =>
+        _db.ToolGroups.AsNoTracking().ToListAsync(ct);
+
+    /// Flache Liste der Kind-Komponenten ALLER Baugruppen in EINEM Join
+    /// (ToolAssembly → ToolAsmComps → ToolComps). Pro Kind die fuer die
+    /// Familien-Klassifikation relevante <c>ToolComp</c>-(GroupId, SubGroup)
+    /// plus die Assembly-<c>Auto_ID</c> zum Gruppieren und die <c>PosIndex</c>
+    /// fuer die Schneidkomponenten-Auswahl. Kein N+1-Roundtrip.
+    public Task<List<AsmChildGroup>> LoadAllChildGroupsAsync(CancellationToken ct = default)
+    {
+        var q =
+            from asm in _db.ToolAssemblies.AsNoTracking()
+            join ac in _db.ToolAsmComps.AsNoTracking() on asm.Auto_ID equals ac.AsmNoId
+            join comp in _db.ToolComps.AsNoTracking() on ac.CompId equals comp.Manufact_ID
+            select new AsmChildGroup(asm.Auto_ID, ac.PosIndex, comp.GroupId, comp.SubGroup);
+        return q.ToListAsync(ct);
     }
 
     /// CAM-Werkzeugliste für eine MDM-Operation: liefert die Assemblies aus

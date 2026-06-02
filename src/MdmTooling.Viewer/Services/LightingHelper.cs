@@ -33,33 +33,32 @@ public static class LightingHelper
     {
         var group = new Model3DGroup();
 
-        // +Z (top): leicht warmweiss als Key-Licht. Frueher dominant
-        // (RGB 155/145/130) — jetzt nur noch ~10% ueber Side-Niveau,
-        // sodass eine Top-Face nicht ausbrennt.
-        group.Children.Add(new DirectionalLight(
-            Color.FromRgb(115, 110, 105), new Vector3D(0, 0, -1)));
+        // OpenCascade-aehnlicher Look: hoher Ambient-Floor + dezente
+        // Richtungslichter. Dadurch bleiben dunkle (lichtabgewandte) Flaechen
+        // farbig statt schwarz, und lichtzugewandte / diagonale Flaechen
+        // brennen nicht mehr aus. Tonwertbereich grob: Floor ~0.51, Spitze
+        // ~0.92 der Basisfarbe (vorher 0.31..0.97 = zu kontrastreich).
 
-        // -Z (bottom): leicht kuehler Fill, jetzt deutlich heller (frueher
-        // 65/70/80). So bleiben Unterseiten beim Rotieren / "Unten"-View
-        // klar lesbar, ohne den Top-Bottom-Kontrast komplett platt-
-        // zumachen.
+        // +Z (top): leicht warm als Key-Licht — auf ~35 gesenkt, damit bei
+        // hohem Ambient die hellen Flaechen nicht ausbrennen.
         group.Children.Add(new DirectionalLight(
-            Color.FromRgb(95, 100, 110), new Vector3D(0, 0, 1)));
+            Color.FromRgb(38, 35, 32), new Vector3D(0, 0, -1)));
 
-        // ±X / ±Y: neutralweisse Seiten-Lichter. Summieren sich an
-        // Diagonal-Flaechen (kein flacher Look), beleuchten aber achsen-
-        // aligned Side-Faces ohne Schwarzfall.
-        var sideColor = Color.FromRgb(105, 105, 110);
+        // -Z (bottom): leicht kuehler Fill.
+        group.Children.Add(new DirectionalLight(
+            Color.FromRgb(32, 34, 38), new Vector3D(0, 0, 1)));
+
+        // ±X / ±Y: neutrale Seiten-Lichter, niedrig gehalten, damit Diagonal-/
+        // Iso-Flaechen (die 2-3 Lichter gleichzeitig fangen) nicht ausbrennen.
+        var sideColor = Color.FromRgb(35, 35, 37);
         group.Children.Add(new DirectionalLight(sideColor, new Vector3D(-1, 0, 0)));
         group.Children.Add(new DirectionalLight(sideColor, new Vector3D( 1, 0, 0)));
         group.Children.Add(new DirectionalLight(sideColor, new Vector3D(0, -1, 0)));
         group.Children.Add(new DirectionalLight(sideColor, new Vector3D(0,  1, 0)));
 
-        // Ambient als gleichmaessiger Floor — minimal hochgezogen
-        // (frueher 40/40/45). Hilft Diagonal- und Ueberhang-Bereiche
-        // zwischen den Direktional-Polen, ohne Specular-Highlights flach
-        // zu waschen.
-        group.Children.Add(new AmbientLight(Color.FromRgb(55, 55, 60)));
+        // Ambient als kraeftiger, gleichmaessiger Floor — das Herz des
+        // OCC-Looks. Haelt die Material-Eigenfarbe ueberall klar lesbar.
+        group.Children.Add(new AmbientLight(Color.FromRgb(180, 180, 186)));
 
         return new ModelVisual3D { Content = group };
     }
@@ -71,9 +70,10 @@ public static class LightingHelper
     {
         var group = new MaterialGroup();
         group.Children.Add(new DiffuseMaterial(diffuse));
-        // Specular dezent — heller Highlight-Punkt, aber nicht flaechig.
+        // Specular dezent + weicher (war 180/180/180) — kleiner, nicht
+        // ausbrennender Highlight-Punkt, passend zum ruhigen OCC-Look.
         group.Children.Add(new SpecularMaterial(
-            new SolidColorBrush(Color.FromRgb(180, 180, 180)),
+            new SolidColorBrush(Color.FromRgb(120, 120, 120)),
             specularPower: 100));
         // Emissive raus — wuerde die Beleuchtung nochmal aufhellen, gibt Plastik-Look.
         group.Freeze();

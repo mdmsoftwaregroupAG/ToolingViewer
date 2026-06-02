@@ -1,5 +1,6 @@
 using System.IO;
 using Microsoft.Extensions.Configuration;
+using MdmTooling.Core.Config;
 
 namespace MdmTooling.Viewer.Services;
 
@@ -21,8 +22,20 @@ public class AppPaths
     public string DrawingDir { get; set; } = "";
 
     public string GtcDllDir { get; set; } = "";
+
+    /// GTC-Transfer-Verzeichnis fuer den GO2cam-Export — MUSS dem in der
+    /// GO2cam-Config definierten <c>ZZPDMGTC</c>-Pfad entsprechen (dort liest
+    /// GO2cam die zu konvertierenden GTC-ZIPs). Konfigurierbar via
+    /// appsettings.json (Paths:GtcTransferDir); Default <c>D:\temp\gtc</c>.
+    public string GtcTransferDir { get; set; } = "";
     public string PlibRegistry { get; set; } = "";
     public string PropertyMapping { get; set; } = "";
+    /// JSON-Datei mit User-Body-Farb-Overrides (vom <c>BodyColorEditor</c>
+    /// gespeichert). Format: flaches Dict <c>"{compId}::{bodyName-or-#index}"
+    /// → "#RRGGBB"</c>. Bevorzugt unter Tooling/, sonst neben EXE — analog
+    /// zu PropertyMapping / PlibRegistry.
+    public string BodyColorOverrides { get; set; } = "";
+
 
     /// <summary>
     /// Lade-Strategie (zero-config-first):
@@ -87,14 +100,17 @@ public class AppPaths
     {
         if (!string.IsNullOrEmpty(MdmDataRoot))
         {
-            var tooling = Path.Combine(MdmDataRoot, "Tooling");
-            if (string.IsNullOrEmpty(ToolingRoot))   ToolingRoot   = tooling;
-            if (string.IsNullOrEmpty(AssembliesDir)) AssembliesDir = Path.Combine(tooling, "Assemblies");
-            if (string.IsNullOrEmpty(PartsDir))      PartsDir      = Path.Combine(tooling, "MdmPart");
-            if (string.IsNullOrEmpty(StepDir))       StepDir       = Path.Combine(tooling, "Step");
-            if (string.IsNullOrEmpty(PictureDir))    PictureDir    = Path.Combine(tooling, "MdmBitmaps");
-            // DrawingDir = DXF-Bibliothek (nicht "MdmDraw" — das enthält proprietäre .MdmDrw).
-            if (string.IsNullOrEmpty(DrawingDir))    DrawingDir    = Path.Combine(tooling, "DXF_lib");
+            // Tooling-Verzeichnisbaum aus der GETEILTEN Konvention ableiten
+            // (MdmEnvironment) — exakt dieselbe Auflösung wie der CLI nutzt,
+            // damit GUI und CLI identische Pfade sehen. Nur leere Felder füllen,
+            // explizite config-Overrides bleiben erhalten.
+            var t = MdmEnvironment.ResolveToolingPaths(MdmDataRoot);
+            if (string.IsNullOrEmpty(ToolingRoot))   ToolingRoot   = t.ToolingRoot;
+            if (string.IsNullOrEmpty(AssembliesDir)) AssembliesDir = t.AssembliesDir;
+            if (string.IsNullOrEmpty(PartsDir))      PartsDir      = t.PartsDir;
+            if (string.IsNullOrEmpty(StepDir))       StepDir       = t.StepDir;
+            if (string.IsNullOrEmpty(PictureDir))    PictureDir    = t.PictureDir;
+            if (string.IsNullOrEmpty(DrawingDir))    DrawingDir    = t.DrawingDir;
         }
 
         var baseDir = AppContext.BaseDirectory;
@@ -112,12 +128,27 @@ public class AppPaths
         else if (!Path.IsPathRooted(PlibRegistry))
             PlibRegistry = Path.Combine(baseDir, PlibRegistry);
 
+        // BodyColorOverrides: bevorzugt unter Tooling/, sonst neben EXE.
+        // Datei wird beim ersten Save vom Editor angelegt, also kein Self-
+        // Seeding noetig — ResolvePreferTooling liefert den Tooling-Pfad
+        // auch wenn die Datei dort noch nicht existiert.
+        if (string.IsNullOrEmpty(BodyColorOverrides))
+            BodyColorOverrides = ResolvePreferTooling("body_colors.json", baseDir);
+        else if (!Path.IsPathRooted(BodyColorOverrides))
+            BodyColorOverrides = Path.Combine(baseDir, BodyColorOverrides);
+
+
         // GtcDllDir bleibt am EXE-Folder — der C++-DLL-Loader sucht via Windows-DLL-
         // Search-Path und das ist konsistent neben der EXE.
         if (string.IsNullOrEmpty(GtcDllDir))
             GtcDllDir = baseDir;
         else if (!Path.IsPathRooted(GtcDllDir))
             GtcDllDir = Path.Combine(baseDir, GtcDllDir);
+
+        // GTC-Transfer-Verzeichnis (GO2cam-Export). Default entspricht dem
+        // ueblichen GO2cam-ZZPDMGTC-Pfad; via appsettings ueberschreibbar.
+        if (string.IsNullOrEmpty(GtcTransferDir))
+            GtcTransferDir = @"D:\temp\gtc";
     }
 
     /// Bevorzugt <c>{ToolingRoot}\fileName</c>. Wenn die Datei dort noch nicht

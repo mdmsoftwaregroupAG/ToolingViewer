@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="300"
+   height="300"
+   viewBox="0 0 79.374998 79.375"
+   version="1.1"
+   id="svg1"
+   xml:space="preserve"
+   inkscape:version="1.3.2 (091e20e, 2023-11-25, custom)"
+   sodipodi:docname="ExtArborParams.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"><sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#ffffff"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="false"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="mm"
+     inkscape:zoom="1.485"
+     inkscape:cx="59.259259"
+     inkscape:cy="143.09764"
+     inkscape:window-width="1920"
+     inkscape:window-height="1129"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" /><defs
+     id="defs1" /><g
+     inkscape:label="ExtArborParams"
+     inkscape:groupmode="layer"
+     id="layer1"><path
+       style="fill:#0a64ae;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.264583;stroke-dasharray:5.93241, 0.791027, 0.276831, 0.791027;stroke-dashoffset:0;stroke-opacity:1"
+       d="m 61.134529,31.370423 v 7.748117 l 2.777088,0.103005 0.08909,6.007298 h 3.68508 L 68.457444,44.45718 V 26.016034 l -0.732292,-0.732292 h -3.629959 l -0.04724,5.972508 z"
+       id="path9"
+       sodipodi:nodetypes="ccccccccccc"
+       inkscape:label="Screw" /><g
+       id="g1"
+       inkscape:label="Kanten"
+       style="display:inline;stroke-width:0.50578172;stroke:#383838;stroke-dasharray:none;stroke-opacity:1"
+       transform="matrix(-0.77698071,0,0,0.79244841,84.10335,11.511396)"><line
+         class="st8"
+         x1="43.653847"
+         y1="40.610001"
+         x2="43.653847"
+         y2="48.810001"
+         id="line192"
+         style="display:inline;stroke:#383838;stroke-width:0.505782;stroke-dasharray:none;stroke-opacity:1" /><line
+         class="st8"
+         x1="43.643742"
+         y1="11"
+         x2="43.643742"
+         y2="19.33"
+         id="line193"
+         style="display:inline;stroke:#383838;stroke-width:0.505782;stroke-dasharray:none;stroke-opacity:1" /><line
+         class="st8"
+         x1="20.25"
+         y1="25.049999"
+         x2="25.73"
+         y2="25.049999"
+         id="line184"
+         style="display:inline;stroke:#383838;stroke-width:0.50578172;stroke-dasharray:none;stroke-opacity:1" /><line
+         class="st8"
+         x1="20.25"
+         y1="34.580002"
+         x2="25.73"
+         y2="34.580002"
+         id="line185"
+         style="display:inline;stroke:#383838;stroke-width:0.50578172;stroke-dasharray:none;stroke-opacity:1" /><path
+         id="line188"
+         style="display:inline;fill:none;stroke-width:0.505782;stroke:#383838;stroke-opacity:1"
+         class="st8"
+         d="M 25.701012,23.752543 V 36.057968"
+         sodipodi:nodetypes="cc" /><line
+         class="st8"
+         x1="29.622665"
+         y1="25.129999"
+         x2="29.622665"
+         y2="34.82"
+         id="line189"
+         style="display:inline;stroke:#383838;stroke-width:0.505782;stroke-dasharray:none;stroke-opacity:1" /><line
+         class="st8"
+         x1="41.915081"
+         y1="20.719999"
+         x2="41.915081"
+         y2="39.23"
+         id="line190"
+         style="display:inline;stroke:#383838;stroke-width:0.505782;stroke-dasharray:none;stroke-opacity:1" /><line
+         class="st8"
+         x1="43.649731"
+         y1="20.76"
+         x2="43.649731"
+         y2="39.23"
+         id="line191"
+         style="display:inline;stroke:#383838;stroke-width:0.505782;stroke-dasharray:none;stroke-opacity:1" /></g><g
+       id="g2"
+       inkscape:label="Bemassung"
+       style="display:inline;stroke-width:0.937351"
+       transform="matrix(0.73551738,0,0,0.73551738,-18.985292,-18.449584)"><g
+         id="g4"
+         style="display:inline;stroke-width:0.937351"><line
+           class="st5"
+           x1="126.68677"
+           y1="68.930176"
+           x2="126.68677"
+           y2="51.22847"
+           id="line117"
+           style="stroke:#383838;stroke-opacity:1;stroke-width:0.35972411;stroke-dasharray:none" /><line
+           class="st5"
+           x1="126.68677"
+           y1="76.612053"
+           x2="126.68677"
+           y2="94.798607"
+           id="line118"
+           style="stroke:#383838;stroke-opacity:1;stroke-width:0.35972411;stroke-dasharray:none" /><polygon
+           class="st6"
+           points="4.93,10.69 5.78,7 6.63,10.69 "
+           id="polygon117"
+           style="fill:#383838;fill-opacity:1;stroke-width:0.937351"
+           transform="matrix(-1.056373,0,0,1.0774027,132.7926,40.734565)" /><polygon
+           class="st6"
+           points="6.63,49.49 5.78,53.18 4.93,49.49 "
+           id="polygon118"
+           style="fill:#383838;fill-opacity:1;stroke-width:0.937351"
+           transform="matrix(-1.056373,0,0,1.0774027,132.7926,40.734565)" /><path
+           id="line104"
+           style="display:inline;fill:none;stroke:#383838;stroke-width:0.35972411;stroke-miterlimit:10;stroke-dasharray:none"
+           class="st4"
+           d="m 94.209846,48.091316 36.729314,0"
+           sodipodi:nodetypes="cc" /><path
+           id="line105"
+           style="display:inline;fill:none;stroke:#383838;stroke-width:0.35972411;stroke-miterlimit:10;stroke-dasharray:none"
+           class="st4"
+           d="m 94.411858,97.975731 36.550612,0"
+           sodipodi:nodetypes="cc" /><text
+           transform="scale(0.99687093,1.0031389)"
+           id="text232"
+           x="123.77085"
+           y="74.442131"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.75558px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:0.276855"><tspan
+             x="123.77085"
+             y="74.442131"
+             font-family="Verdana, sans-serif"
+             font-size="21.6205px"
+             id="tspan231"
+             dy="0 0"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.75558px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:0.0768315">BD<tspan
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.75558px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:0.276855"
+   id="tspan3" /></tspan></text></g><g
+         id="g3"
+         transform="translate(-13.928712)"><polygon
+           class="st6"
+           points="14.77,16.29 13.92,19.97 13.07,16.29 "
+           id="polygon116"
+           style="fill:#383838;fill-opacity:1;stroke-width:0.937351"
+           transform="matrix(-1.056373,0,0,1.0774027,133.00671,40.734565)" /><polygon
+           class="st6"
+           points="12.89,43.7 13.74,40.01 14.59,43.7 "
+           id="polygon115"
+           style="fill:#383838;fill-opacity:1;stroke-width:0.937351"
+           transform="matrix(-1.056373,0,0,1.0774027,132.85683,40.734565)" /><path
+           id="line115"
+           style="display:inline;fill:none;stroke:#383838;stroke-width:0.35972411;stroke-miterlimit:2.6131;stroke-dasharray:none"
+           class="st5"
+           d="m 118.33086,90.284317 0,-48.968178"
+           sodipodi:nodetypes="cc"
+           transform="translate(-4.6675667e-6)" /><text
+           id="text230"
+           x="97.174629"
+           y="38.57608"
+           style="display:inline;stroke-width:0.276855;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.75558px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1"
+           transform="matrix(0.99687094,0,0,1.0031389,13.928712,-1.7359833e-7)"><tspan
+             sodipodi:role="line"
+             id="tspan3473"
+             x="97.174629"
+             y="38.57608"
+             style="stroke-width:0.276855">DCONWS</tspan></text><text
+           id="text230-6"
+           x="40.342903"
+           y="38.545292"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.75558px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;display:inline;fill:#383838;fill-opacity:1;stroke-width:0.276855"
+           transform="scale(0.99687093,1.0031389)"><tspan
+             sodipodi:role="line"
+             id="tspan3473-1"
+             x="40.342903"
+             y="38.545292"
+             style="stroke-width:0.276855">DCONMS</tspan></text></g><g
+         id="g8"
+         style="display:inline;stroke-width:0.937351"
+         transform="matrix(-1,0,0,1,156.86107,0)"><path
+           id="line5"
+           style="fill:none;stroke:#383838;stroke-width:0.35972411;stroke-miterlimit:2.6131;stroke-dasharray:none"
+           class="st5"
+           d="m 126.68677,40.155165 0,65.786415"
+           sodipodi:nodetypes="cc" /><polygon
+           class="st6"
+           points="5.78,7 6.63,10.69 4.93,10.69 "
+           id="polygon5"
+           style="fill:#383838;fill-opacity:1;stroke-width:0.937351"
+           transform="matrix(-1.056373,0,0,-1.0774027,132.7926,55.661485)" /><polygon
+           class="st6"
+           points="5.78,53.18 4.93,49.49 6.63,49.49 "
+           id="polygon6"
+           style="fill:#383838;fill-opacity:1;stroke-width:0.937351"
+           transform="matrix(-1.056373,0,0,-1.0774027,132.7926,155.18408)"
+           inkscape:label="polygon6" /><path
+           id="path6"
+           style="display:inline;fill:none;stroke:#383838;stroke-width:0.35972411;stroke-miterlimit:10;stroke-dasharray:none"
+           class="st4"
+           d="M 94.209846,48.091316 H 130.93916"
+           sodipodi:nodetypes="cc" /><path
+           id="path7"
+           style="display:inline;fill:none;stroke:#383838;stroke-width:0.35972411;stroke-miterlimit:10;stroke-dasharray:none"
+           class="st4"
+           d="M 94.411858,97.975731 H 130.96247"
+           sodipodi:nodetypes="cc" /></g><g
+         id="g9-8"
+         style="display:inline;stroke-width:0.937351"
+         transform="matrix(-0.77698073,0,0,0.7924484,102.54833,11.090848)"><path
+           id="line109-8"
+           style="fill:none;stroke:#383838;stroke-width:0.45843622;stroke-miterlimit:10;stroke-dasharray:none"
+           class="st4"
+           d="M 87.062213,97.815358 V 128.31544"
+           sodipodi:nodetypes="cc" /><path
+           id="line110-5"
+           style="fill:none;stroke:#383838;stroke-width:0.45843622;stroke-miterlimit:10;stroke-dasharray:none"
+           class="st4"
+           d="m 10.656706,108.73308 0,19.67463"
+           sodipodi:nodetypes="cc" /><path
+           id="line119-4"
+           style="fill:none;stroke:#383838;stroke-width:0.45843622;stroke-miterlimit:2.6131;stroke-dasharray:none"
+           class="st5"
+           d="M 13.564413,124.51273 H 83.713516"
+           sodipodi:nodetypes="cc" /><polygon
+           class="st6"
+           points="66.3,67.39 66.3,65.69 69.99,66.54 "
+           id="polygon119-4"
+           style="clip-rule:evenodd;fill:#383838;fill-opacity:1;fill-rule:evenodd;stroke-width:0.937351"
+           transform="matrix(-1.056373,0,0,1.0774027,84.513189,52.822371)" /><polygon
+           class="st6"
+           points="43.44,66.53 47.13,65.68 47.13,67.39 "
+           id="polygon120-7"
+           style="clip-rule:evenodd;fill:#383838;fill-opacity:1;fill-rule:evenodd;stroke-width:0.937351"
+           transform="matrix(-1.056373,0,0,1.0774027,132.7926,52.822371)" /><text
+           transform="matrix(-1.2975498,0,0,1.251684,131.98311,-9.4565025)"
+           id="text272-9"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.75558px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;display:inline;fill:#383838;fill-opacity:1;stroke-width:0.279995"
+           x="60.993401"
+           y="106.22076"><tspan
+             sodipodi:role="line"
+             id="tspan4"
+             x="60.993401"
+             y="106.22076"
+             style="stroke-width:0.279995"><tspan
+               x="60.993401"
+               y="106.22076"
+               font-family="Verdana, sans-serif"
+               font-size="21.8656px"
+               id="tspan271-5"
+               dy="0"
+               style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.75558px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#383838;fill-opacity:1;stroke-width:0.0777023">LB</tspan></tspan></text></g></g><g
+       id="g9"
+       inkscape:label="CenterLines"
+       style="display:inline;stroke-width:0.937351"
+       transform="matrix(-0.77698071,0,0,0.79244841,78.685969,11.511396)"><path
+         id="line123"
+         style="display:inline;fill:none;stroke:#383838;stroke-width:0.337188;stroke-dasharray:7.56033, 1.00809, 0.352795, 1.00809;stroke-dashoffset:0"
+         class="st10"
+         inkscape:label="CenterLine"
+         d="m 9.300268,29.599988 87.794217,0"
+         sodipodi:nodetypes="cc" /><g
+         id="g198"
+         style="display:inline;stroke-width:0.937351"
+         transform="translate(-6.9723497)"
+         inkscape:label="Center"><g
+           id="g197"
+           style="stroke-width:0.937351"><line
+             class="st8"
+             x1="37.380001"
+             y1="44.82"
+             x2="41.130001"
+             y2="44.82"
+             id="line194"
+             style="stroke:#383838;stroke-opacity:1;stroke-width:0.33718781;stroke-dasharray:none" /><line
+             class="st29"
+             x1="41.919998"
+             y1="44.82"
+             x2="42.59"
+             y2="44.82"
+             id="line195"
+             style="stroke:#383838;stroke-opacity:1;stroke-width:0.33718781;stroke-dasharray:0.26618571,0.76059937;stroke-dashoffset:0" /><line
+             class="st30"
+             x1="42.990002"
+             y1="44.82"
+             x2="50.369999"
+             y2="44.82"
+             id="line196"
+             style="stroke:#383838;stroke-opacity:1;stroke-width:0.33718781;stroke-dasharray:5.70415806,0.76059941,0.26618571,0.76059941;stroke-dashoffset:0" /><line
+             class="st8"
+             x1="50.77"
+             y1="44.82"
+             x2="54.52"
+             y2="44.82"
+             id="line197"
+             style="stroke:#383838;stroke-opacity:1;stroke-width:0.33718781;stroke-dasharray:none" /></g></g><g
+         id="g13"
+         style="display:inline;stroke-width:0.937351"
+         transform="translate(-6.9723497,-30.047742)"
+         inkscape:label="Center"><g
+           id="g12"
+           style="stroke-width:0.937351"><line
+             class="st8"
+             x1="37.380001"
+             y1="44.82"
+             x2="41.130001"
+             y2="44.82"
+             id="line9"
+             style="stroke:#383838;stroke-width:0.337188;stroke-dasharray:none;stroke-opacity:1" /><line
+             class="st29"
+             x1="41.919998"
+             y1="44.82"
+             x2="42.59"
+             y2="44.82"
+             id="line10"
+             style="stroke:#383838;stroke-width:0.337188;stroke-dasharray:0.266186, 0.760599;stroke-dashoffset:0;stroke-opacity:1" /><line
+             class="st30"
+             x1="42.990002"
+             y1="44.82"
+             x2="50.369999"
+             y2="44.82"
+             id="line11"
+             style="stroke:#383838;stroke-width:0.337188;stroke-dasharray:5.70416, 0.760599, 0.266186, 0.760599;stroke-dashoffset:0;stroke-opacity:1" /><line
+             class="st8"
+             x1="50.77"
+             y1="44.82"
+             x2="54.52"
+             y2="44.82"
+             id="line12"
+             style="stroke:#383838;stroke-width:0.337188;stroke-dasharray:none;stroke-opacity:1" /></g></g></g><path
+       class="st3"
+       d="M 92.856925,53 H 36.577649 v -4.05 h -4.96 v -7.84 h 4.98 v -1.88 h -1.57 v 0.44 h -11.03 c -0.48,0 -1.43,-0.52 -1.43,-1.23 v -3.61 h -2.78 c -0.44,0 -0.99,0.56 -0.99,1.31 v 6.39 h -4.64 c -0.52,0 -0.99,-0.56 -0.99,-0.99 V 29.99 29.98 18.43 c 0,-0.44 0.48,-0.99 0.99,-0.99 h 4.64 v 6.39 c 0,0.75 0.56,1.31 0.99,1.31 h 2.78 v -3.61 c 0,-0.71 0.95,-1.23 1.43,-1.23 h 11.03 v 0.44 h 1.56 v -1.95 h -4.98 V 11 h 4.96 V 6.95 h 56.27121 l 0.0081,46.383221"
+       id="path103"
+       style="display:inline;stroke-width:0.674376;fill:none;stroke:#383838;stroke-dasharray:none;stroke-opacity:1"
+       sodipodi:nodetypes="cccccccccsscsscssccsscsscsscccccccccc"
+       inkscape:label="Outline"
+       transform="matrix(-0.77698071,0,0,0.79244841,78.685969,11.511396)" /></g><style
+     type="text/css"
+     id="style1"
+     xml:space="preserve">.st0{fill:none;}
+	.st1{fill:#F7BC60;}
+	.st2{fill:#FFFFFF;}
+	.st3{fill:#D1D3D4;stroke:#000000;stroke-width:0.7;}
+	.st4{fill:none;stroke:#000000;stroke-width:0.35;stroke-miterlimit:10;}
+	.st5{fill:none;stroke:#000000;stroke-width:0.35;stroke-miterlimit:2.6131;}
+	.st6{fill-rule:evenodd;clip-rule:evenodd;}
+	.st7{fill:none;stroke:#000000;stroke-width:0.35;stroke-miterlimit:2.6131;stroke-dasharray:7.5,1,0.35,1;}
+	.st8{fill:none;stroke:#000000;stroke-width:0.35;}
+	.st9{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:0.3662,1.0464;}
+	.st10{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:7.8476,1.0464,0.3662,1.0464;}
+	.st11{fill-rule:evenodd;clip-rule:evenodd;fill:none;}
+	.st12{font-family:'Arial';}
+	.st13{font-size:4px;}
+	.st14{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:2.0128,1.0064;}
+	.st15{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:2.6345,1.3173;}
+	.st16{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:1.8726,0.9363;}
+	.st17{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:2.5886,1.2943;}
+	.st18{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:1.817,0.9085;}
+	.st19{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:2.543,1.2715;}
+	.st20{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:1.895,0.9475;}
+	.st21{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:1.9441,0.9721;}
+	.st22{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:1.8945,0.9473;}
+	.st23{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:2.498,1.249;}
+	.st24{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:1.8786,0.9393;}
+	.st25{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:1.8529,0.9265;}
+	.st26{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:2.0574,1.0287;}
+	.st27{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:2.0828,1.0414;}
+	.st28{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:1.9082,0.9541;}
+	.st29{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:0.2763,0.7895;}
+	.st30{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:5.9209,0.7895,0.2763,0.7895;}
+	.st31{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:0.177,0.5057;}
+	.st32{display:none;}</style><style
+     type="text/css"
+     id="style1-3">
+	.st0{fill:none;}
+	.st1{fill:#F7BC60;}
+	.st2{fill:#FFFFFF;}
+	.st3{fill:#D1D3D4;stroke:#000000;stroke-width:0.7;}
+	.st4{fill:none;stroke:#000000;stroke-width:0.35;stroke-miterlimit:10;}
+	.st5{fill:none;stroke:#000000;stroke-width:0.35;stroke-miterlimit:2.6131;}
+	.st6{fill-rule:evenodd;clip-rule:evenodd;}
+	.st7{fill:none;stroke:#000000;stroke-width:0.35;stroke-miterlimit:2.6131;stroke-dasharray:7.5,1,0.35,1;}
+	.st8{fill:none;stroke:#000000;stroke-width:0.35;}
+	.st9{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:0.3662,1.0464;}
+	.st10{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:7.8476,1.0464,0.3662,1.0464;}
+	.st11{fill-rule:evenodd;clip-rule:evenodd;fill:none;}
+	.st12{font-family:'Arial';}
+	.st13{font-size:4px;}
+	.st14{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:2.0128,1.0064;}
+	.st15{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:2.6345,1.3173;}
+	.st16{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:1.8726,0.9363;}
+	.st17{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:2.5886,1.2943;}
+	.st18{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:1.817,0.9085;}
+	.st19{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:2.543,1.2715;}
+	.st20{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:1.895,0.9475;}
+	.st21{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:1.9441,0.9721;}
+	.st22{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:1.8945,0.9473;}
+	.st23{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:2.498,1.249;}
+	.st24{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:1.8786,0.9393;}
+	.st25{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:1.8529,0.9265;}
+	.st26{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:2.0574,1.0287;}
+	.st27{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:2.0828,1.0414;}
+	.st28{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:1.9082,0.9541;}
+	.st29{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:0.2763,0.7895;}
+	.st30{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:5.9209,0.7895,0.2763,0.7895;}
+	.st31{fill:none;stroke:#000000;stroke-width:0.35;stroke-dasharray:0.177,0.5057;}
+	.st32{display:none;}
+</style></svg>

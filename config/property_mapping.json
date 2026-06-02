@@ -103,19 +103,24 @@
       "auto_detected": false
     },
     "30:0": {
-      "description": "Spiralbohrer HSS/E DIN1897 (Vollbohrer)",
+      "description": "Spiralbohrer HSS/E DIN1897 (Vollbohrer). Erweitertes Form-Set verifiziert via Sample 113020 6,7: Val1=DC=6.7, Val2=LU=27.15 (Mastercam 'Cutting length'), Val3=APMX;LCF=56 (Form-Label 'Max. Tiefe(LCF)' — APMX=depth-of-cut-max UND LCF=length-chip-flute beide emittieren, da CAM-Systeme unterschiedlich lesen), Val4=SIG=135 (Spitzenwinkel/point angle), Val5=OAL=70, Val6=NOF=2 (Anzahl Schneiden, nicht im Form-UI), Val7=FHA=38 (Spiralwinkel/flute helix angle), Val10=DMM/DCON=6.7 (Schaftdurchmesser). Erweiterte Form-Felder (ab Val16): Val16=Hals Typ (kategorisch 1/2/3, KEIN ISO13399-Code, daher unmapped), Val17=Winkel Rechts→RAR=60, Val18=Winkel Links→RAL=61, Val19=Länge Freischnitt→LN (neck length, relief-Grinding-Länge)=53, Val20=Vorspannlänge→LAS;LPR;OVHX=56 (LAS=tool assembly length ist DAS Property das Mastercam als 'Shoulder length' anzeigt — ohne LAS fällt Mastercam auf LU zurueck und zeigt fälschlich 'Shoulder length=Cutting length'; Sandvik 8652399 emittiert LAS=43+OVHX=43, daher beide Codes für maximale CAM-Kompatibilität), Val21=Halsdurchmesser→DN=6.6.",
       "gtc_generic_class_id": "DRLFIS",
       "gtc_vendor_class_id": "DRLFIS_MZYLA",
       "tool_type": "tool_item",
       "value_to_property": {
         "Val1":  "DC",
         "Val2":  "LU",
-        "Val3":  "APMX",
+        "Val3":  "APMX;LCF",
         "Val4":  "SIG",
         "Val5":  "OAL",
         "Val6":  "NOF",
         "Val7":  "FHA",
-        "Val10": "DMM;DCON"
+        "Val10": "DMM;DCON",
+        "Val17": "RAR",
+        "Val18": "RAL",
+        "Val19": "LN",
+        "Val20": "LAS;LPR;OVHX",
+        "Val21": "DN"
       },
       "oal_val": "Val5",
       "dc_val": "Val1",
@@ -126,6 +131,40 @@
           "connection_code": "ZYL-A",
           "value_to_property": {
             "Val10": "DMM;DCON"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "60:0": {
+      "description": "VHM-NC-Reibahle (Sandvik REASCYLS-Konvention, 1:1 nachgebaut aus gtc-package Reibahle 6266785). DB-Val-Belegung verifiziert via Sample 162900 9, ISO13399-Codes verifiziert via plib_property_registry.json (inkl. der 4 nachgepflegten Sandvik-UUIDs PLEN/PANG/LAS/OVHX). Val-Mapping: Val1=DC, Val2=L+LCF (cutting edge length und length chip flute — fuer MCs 'Cutting length'-Display), Val3=LU+LAS+OVHX (usable length, tool assembly length und overhang maximum, alle drei vom selben Wert — MCs 'Shoulder length' liest LU unter der REASCYLS-Klasse 71E01A07BC535), Val4=FHA, Val5=LF;OAL, Val6=ZEFP+ZEFF+NOF (peripheral, face und total flute count), Val7=PLEN (plug length — ISO-Code mit BSU 726E372E4FBE9 — Sandviks reamer-spezifische Property; MC computet 'Chamfer distance' = PLEN × tan(PANG)), Val10=DMM. Static PANG=45° (NC-Reibahlen-Standard-Lead-Angle; mit tan45°=1 ergibt MC's Chamfer-distance = PLEN direkt = Val7).",
+      "gtc_generic_class_id": "REASCYLS",
+      "gtc_vendor_class_id": "REASCYLS_MZYL01",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1":  "DC",
+        "Val2":  "L;LCF",
+        "Val3":  "LU;LAS;OVHX",
+        "Val4":  "FHA",
+        "Val5":  "LF;OAL",
+        "Val6":  "ZEFP;ZEFF;NOF",
+        "Val7":  "PLEN",
+        "Val10": "DMM"
+      },
+      "static_properties": {
+        "HAND": "R",
+        "BMC": "H",
+        "PANG": 45
+      },
+      "oal_val": "Val5",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "ZYL-01",
+          "value_to_property": {
+            "Val10": "DCON"
           }
         }
       ],
@@ -279,8 +318,9 @@
       "auto_detected": false
     },
     "1:25": {
-      "description": "Weldon-Aufnahme (Flächenspannfutter)",
-      "gtc_generic_class_id": "ADHCYL",
+      "description": "Weldon-Aufnahme (Flächenspannfutter). KORREKTUR: Klasse vorher 'ADHCYL' war keine offizielle GTC-Klasse (nicht in GTC_generic_hierarchy_V1R10_Rev12). Korrekt ist 'ADPRS' (Rotation symmetrical adaptor), wie auch der Sandvik-Halter im gtc-package(12)-Nutfraeser-Referenzpaket nutzt (8330724 = ADPRS_MHSK01_WZYL10). Vendor-Class-ID dynamisch via Template 'ADPRS_M{ClampMe}_W{ClampNext}' — Maschinenseite typischerweise statisch (HSK-A63 → DB ClampMe 'HSK01' o.ae.), Werkstueckseite variiert je nach Cutter-Schaft (z.B. ClampNext='ZYL-?' fuer 16mm-Schaft). DB-Sample 6063041-06 (HORN-FR-D21.7-B4 Halter): OAL=80 (Val6), Maschine HSK-A63, Werkstueck = Schaft-Bohrung. connection_aliases falls DB-Strings nicht GTC-konform sind.",
+      "gtc_generic_class_id": "ADPRS",
+      "gtc_vendor_class_id": "ADPRS_M{ClampMe}_W{ClampNext}",
       "tool_type": "adaptive_item",
       "value_to_property": {
         "Val1": "DCON",
@@ -296,7 +336,7 @@
       "connection_interfaces": [
         {
           "side": "machine",
-          "connection_code": "HSKA63",
+          "from_db": "ClampMe",
           "value_to_property": {},
           "static_properties": {
             "DCON": 63,
@@ -305,7 +345,7 @@
         },
         {
           "side": "workpiece",
-          "connection_code": "ZYL-B",
+          "from_db": "ClampNext",
           "value_to_property": {
             "Val1": "DCON"
           }
@@ -579,8 +619,9 @@
       "auto_detected": false
     },
     "1:51": {
-      "description": "PG-Spannzangenhalter (PowerGrip / powRgrip)",
-      "gtc_generic_class_id": "ADHPGSPC",
+      "description": "PG-Spannzangenhalter (PowerGrip / powRgrip). KORREKTUR: Klasse vorher 'ADHPGSPC' war keine offizielle GTC-Klasse (GO2cam erwartet ADP-Präfix für Adapter, analog 1:35-Korrektur ADHCYL→ADPRS). Korrekt ist 'ADPRS' (Rotation symmetrical adaptor). Vendor-Template 'ADPRS_M{ClampMe}_W{ClampNext}' wird per-Komponente substituiert.",
+      "gtc_generic_class_id": "ADPRS",
+      "gtc_vendor_class_id": "ADPRS_M{ClampMe}_W{ClampNext}",
       "tool_type": "adaptive_item",
       "value_to_property": {
         "Val1": "DCON",
@@ -728,9 +769,9 @@
       "auto_detected": false
     },
     "2:71": {
-      "description": "Zirkular-Fräskörper / Verlängerungsschaft (Sandvik ADPRS-Konvention, 1:1 nachgebaut aus gtc-package Nutenfräser 8610065). Stepped Shaft: ClampMe=ZYLS16 (Maschinenseite ZYL-01, 16mm-Schaft ins Schrumpffutter), ClampNext='PolyMill P20' (Workpiece für die Sicherungsring-Schneide 140:0). DB-Sample 123592: Val1=16 (Schaft-Ø Maschinenseite), Val3=LF=33, Val4=intern (skip), Val5=13.6 (Pin-Schulter Workpiece-Side), Val6=OAL=79.6, Val7=DCX=16 (Kollisions-Ø). MDM-Form-DCONWS/DCONMS-Labels sind im Vergleich zur ISO13399-Tool-Chain gespiegelt — geometrische ZYLS16-Seite entspricht ISO-machine, kleinere PolyMill-Seite ISO-workpiece.",
+      "description": "Zirkular-Fräskörper / Verlängerungsschaft (Sandvik ADPRS-Konvention, 1:1 nachgebaut aus gtc-package Nutenfräser 8610065). Stepped Shaft mit Maschinen- und Werkstueckseite. KOMPLETT DATENGETRIEBEN per Komponente: connection_code via from_db (ClampMe machine, ClampNext workpiece), gtc_vendor_class_id via Template-Substitution. Template 'ADPRS_M{ClampMe}_W{ClampNext}' wird zur Laufzeit mit den per-Komponente aufgeloesten DB-Werten (mit Aliases, hyphen-stripped) befuellt — Beispiele: Sandvik-Sicherungsring-Schaft 123592 (ClampMe='ZYLS16'→Alias 'ZYL-01', ClampNext='PolyMill P20'→Alias 'POLY-P20') liefert 'ADPRS_MZYL01_WPOLYP20'; HORN-Schaft M313.0016.01B (ClampNext='HORN-V06') liefert 'ADPRS_MZYL01_WHORNV06'. Damit kann dieselbe Group:Sub beliebig viele Verlängerungsschaft-Varianten ohne pro-Variante-Override tragen. connection_aliases normalisiert nicht-GTC-konforme DB-Strings; bei sauberer DB (GTC-Codes direkt) kann der Block entfernt werden. DB-Sample 123592: Val1=16 (Schaft-Ø Maschinenseite), Val3=LF=33, Val4=intern (skip), Val5=13.6 (Pin-Schulter Workpiece-Side), Val6=OAL=79.6, Val7=DCX=16 (Kollisions-Ø). MDM-Form-DCONWS/DCONMS-Labels sind im Vergleich zur ISO13399-Tool-Chain gespiegelt — geometrische ZYLS16-Seite entspricht ISO-machine, kleinere PolyMill-Seite ISO-workpiece.",
       "gtc_generic_class_id": "ADPRS",
-      "gtc_vendor_class_id": "ADPRS_MZYL01_WPOLYP20",
+      "gtc_vendor_class_id": "ADPRS_M{ClampMe}_W{ClampNext}",
       "tool_type": "adaptive_item",
       "value_to_property": {
         "Val1": "DCON",
@@ -751,24 +792,28 @@
       "lf_val": "Val3",
       "dc_val": "Val1",
       "axis": "X",
+      "connection_aliases": {
+        "ZYLS16": "ZYL-01",
+        "PolyMill P20": "POLY-P20"
+      },
       "connection_interfaces": [
         {
           "side": "machine",
-          "connection_code": "ZYL-01",
+          "from_db": "ClampMe",
           "value_to_property": { "Val1": "DCON" }
         },
         {
           "side": "workpiece",
-          "connection_code": "POLY-P20",
+          "from_db": "ClampNext",
           "value_to_property": { "Val5": "DCON" }
         }
       ],
       "auto_detected": false
     },
     "140:0": {
-      "description": "Sicherungsring-Einstich / Zirkular-Schneide (Sandvik MILGS-Konvention, 1:1 nachgebaut aus gtc-package Nutenfräser 8609979). Form-Felder (Image 23) → Val-Slots aus DB-Sample 142643 (ClampMe='PolyMill P20'): Val1=DC=26, Val2=CW=3.15 (Schneidbreite), Val3=LF=4.55 (Nominal Länge — bei einer Saw-Blade gleich OAL), Val4=CDX=2.2 (Max. S-Tiefe), Val5=intern (skip, 62.2 in Sample), Val6=ZEFP=6, Val7=RE=0.2, Val8=ZPSC=0, Val9=DCON (Innendurchmesser/Bore — aktuell NULL). Maschinenseite POLY-P20 matcht 2:71 Verlängerung-Workpiece. WICHTIG: oal_val zeigt auf ToolAssembly.Val5 (= Assembly-OAL, z.B. 140 mm bei ASM 142643;1, 122.55 mm bei 142643;2). Der Stacker positioniert die Saw an X=Val5-saw.bbox.MaxX, damit Vorspannlänge (= OAL - holder.LF) korrekt ist (z.B. 140 - 95 = 45 mm). Falls die Verlängerungs-Mesh-Geometrie nicht zur Cumulative-Summe passt (Mesh reicht ~30mm forward, DB-OAL erwartet ~40mm), entsteht ein visueller Spalt zwischen Verlängerung-Tip und Saw — DB-Werte haben Vorrang über Mesh-Geometrie.",
-      "gtc_generic_class_id": "MILGS",
-      "gtc_vendor_class_id": "MILGS_MPOLYP20",
+      "description": "Sicherungsring-Einstich / Zirkular-Schneide (Scheibenfräser → GO2cam TOOL_MILL_DISC). Klasse weicht bewusst von Sandvik-Referenzpaket 8609979 (MILGS=Nutenfräser) ab, weil GO2cam MILGS als TOOL_MILL_WOODRUFF importiert (T-Slot, falsche Geometrie für Saw-Blade); MILSFFS=Full-Slot ergibt korrekt TOOL_MILL_DISC. Form-Felder (Image 23) → Val-Slots aus DB-Sample 142643 (ClampMe='PolyMill P20'): Val1=DC=26, Val2=CW=3.15 (Schneidbreite), Val3=LF=4.55 (Nominal Länge — bei einer Saw-Blade gleich OAL), Val4=CDX=2.2 (Max. S-Tiefe), Val5=intern (skip, 62.2 in Sample), Val6=ZEFP=6, Val7=RE=0.2, Val8=ZPSC=0, Val9=DCON (Innendurchmesser/Bore — aktuell NULL). Maschinenseite POLY-P20 matcht 2:71 Verlängerung-Workpiece. WICHTIG: oal_val zeigt auf ToolAssembly.Val5 (= Assembly-OAL, z.B. 140 mm bei ASM 142643;1, 122.55 mm bei 142643;2). Der Stacker positioniert die Saw an X=Val5-saw.bbox.MaxX, damit Vorspannlänge (= OAL - holder.LF) korrekt ist (z.B. 140 - 95 = 45 mm). Falls die Verlängerungs-Mesh-Geometrie nicht zur Cumulative-Summe passt (Mesh reicht ~30mm forward, DB-OAL erwartet ~40mm), entsteht ein visueller Spalt zwischen Verlängerung-Tip und Saw — DB-Werte haben Vorrang über Mesh-Geometrie.",
+      "gtc_generic_class_id": "MILSFFS",
+      "gtc_vendor_class_id": "MILSFFS_MPOLYP20",
       "tool_type": "tool_item",
       "value_to_property": {
         "Val1": "DC",
@@ -791,6 +836,36 @@
           "side": "machine",
           "connection_code": "POLY-P20",
           "value_to_property": { "Val9": "DCON" }
+        }
+      ],
+      "auto_detected": false
+    },
+    "145:0": {
+      "description": "HORN-Nutfräser / Zirkular-Schneide (Scheibenfräser → GO2cam TOOL_MILL_DISC). Klasse weicht bewusst von Sandvik-Referenzpaket (12) ab, das Cutter '6010103' als MILGS klassifiziert — GO2cam importiert MILGS als TOOL_MILL_WOODRUFF (T-Slot, falsche Geometrie); MILSFFS=Full-Slot ergibt korrekt TOOL_MILL_DISC. Top-level Properties {DC, CW, CDX, LF, OAL, RE, ZEFP, ZEFF, BMC, HAND, RPMX, ...}, machine-conn-interface emittiert DCON (= Schaft-Ø) — NICHT DMM. DB-Sample V06.0400.020.22 G (HORN-FR-D21.7-B4) Form-Felder → Val-Slots: Val1=DC=21.7, Val2=CW=4, Val3=LU=4 (Max. Tiefe — MDM-Extension), Val4=CDX=4.5, Val5=LF=6.2 (Funktionslänge = OAL bei Saw-Blade), Val6=ZEFP=6, Val7=RE=0.2, Val8=Schaftdurchmesser=11.7 → DCON in machine connection_interface. Vendor-Class-ID dynamisch: Template 'MILSFFS_M{ClampMe}' wird per-Komponente substituiert (ClampMe='HORN-V06' → 'MILSFFS_MHORNV06'). WICHTIG: oal_val zeigt auf ToolAssembly.Val5 (= Assembly-OAL nominal 129 mm bei ASM V06.0400.020.22 G;1) — NICHT zu verwechseln mit ToolComp.Val5 (= cutter LF=6.2). Stacker positioniert Cutter an X=ToolAssembly.Val5-cutter.bbox.MaxX → Vorspannlänge = 129-80 = 49 mm.",
+      "gtc_generic_class_id": "MILSFFS",
+      "gtc_vendor_class_id": "MILSFFS_M{ClampMe}",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1": "DC",
+        "Val2": "CW",
+        "Val3": "LU",
+        "Val4": "CDX",
+        "Val5": "LF;OAL",
+        "Val6": "ZEFP;ZEFF",
+        "Val7": "RE"
+      },
+      "static_properties": {
+        "HAND": "R",
+        "BMC": "H"
+      },
+      "oal_val": "Val5",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "from_db": "ClampMe",
+          "value_to_property": { "Val8": "DCON" }
         }
       ],
       "auto_detected": false

@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="300"
+   height="300"
+   viewBox="0 0 300 300"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.3.2 (091e20e, 2023-11-25, custom)"
+   sodipodi:docname="DistanzRingParams.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#616161"
+     bordercolor="#ffffff"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="false"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="mm"
+     inkscape:zoom="1.485"
+     inkscape:cx="144.10774"
+     inkscape:cy="111.44781"
+     inkscape:window-width="1920"
+     inkscape:window-height="1129"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1" />
+  <g
+     inkscape:label="DistanzRingParams"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-0.67340067,9.4276094)">
+    <g
+       id="g4"
+       inkscape:label="Ring">
+      <rect
+         style="fill:none;fill-opacity:0.5;fill-rule:evenodd;stroke:#383838;stroke-width:2;stroke-dasharray:none;stroke-opacity:1"
+         id="rect1"
+         width="66.890823"
+         height="267.56329"
+         x="116.55504"
+         y="15.881649" />
+      <path
+         style="fill:none;fill-opacity:0.5;fill-rule:evenodd;stroke:#0a64ae;stroke-width:2;stroke-dasharray:4, 8;stroke-dashoffset:0;stroke-opacity:1"
+         d="m 117.00337,60.26936 h 66.22639"
+         id="path2"
+         sodipodi:nodetypes="cc" />
+      <path
+         style="fill:none;fill-opacity:0.5;fill-rule:evenodd;stroke:#0a64ae;stroke-width:2;stroke-dasharray:4, 8;stroke-dashoffset:0;stroke-opacity:1"
+         d="m 115.99327,238.88889 h 67.17171"
+         id="path3"
+         sodipodi:nodetypes="cc" />
+    </g>
+    <g
+       id="g3"
+       inkscape:label="Bemassung">
+      <g
+         id="g14"
+         transform="matrix(0,3.2828727,-3.2828727,0,320.11767,-33.014598)"
+         inkscape:label="DCBN-DCBX"
+         style="display:inline;mix-blend-mode:normal">
+		<polygon
+   fill-rule="evenodd"
+   clip-rule="evenodd"
+   points="32.235,47.138 35.921,47.987 32.235,48.839 "
+   id="polygon11"
+   style="fill:#383838;fill-opacity:1;stroke-width:1.00004;stroke-dasharray:none"
+   transform="translate(46.895785,24.247342)" />
+<path
+   id="path11"
+   style="display:inline;mix-blend-mode:normal;fill:none;stroke:#383838;stroke-width:0.304611;stroke-miterlimit:2.6131"
+   d="m 61.531079,72.241856 18.454082,0"
+   sodipodi:nodetypes="cc" />
+
+		<polygon
+   fill-rule="evenodd"
+   clip-rule="evenodd"
+   points="4.198,48.839 0.514,47.987 4.198,47.138 "
+   id="polygon12"
+   style="fill:#383838;fill-opacity:1;stroke-width:1.00004;stroke-dasharray:none"
+   transform="translate(28.085024,24.24784)" />
+<text
+   transform="matrix(0,-0.97024802,1.0306643,0,0,0)"
+   id="text12"
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:4.87379px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;display:inline;mix-blend-mode:normal;fill:#383838;fill-opacity:1;stroke-width:0.835606"
+   x="-81.106079"
+   y="51.281418"><tspan
+     sodipodi:role="line"
+     id="tspan12"
+     x="-81.106079"
+     y="51.281418">DCBN-</tspan><tspan
+     sodipodi:role="line"
+     x="-81.106079"
+     y="57.373653"
+     id="tspan15">DCBX</tspan></text>
+<path
+   id="path12"
+   style="display:inline;fill:none;stroke:#383838;stroke-width:0.304611"
+   d="M 28.380728,75.000227 V 65.011214"
+   sodipodi:nodetypes="cc" />
+<path
+   id="path13"
+   style="display:inline;fill:none;stroke:#383838;stroke-width:0.304611"
+   d="M 82.770493,74.987015 V 64.997998"
+   sodipodi:nodetypes="cc" />
+
+	<path
+   id="path14"
+   style="display:inline;mix-blend-mode:normal;fill:none;stroke:#383838;stroke-width:0.304611;stroke-miterlimit:2.6131"
+   d="m 31.506644,72.241856 15.843261,0"
+   sodipodi:nodetypes="cc" />
+</g>
+      <g
+         id="g33"
+         transform="matrix(0,3.2828727,3.2828727,0,-29.008128,-33.014598)"
+         inkscape:label="BD"
+         style="display:inline;mix-blend-mode:normal">
+		<polygon
+   fill-rule="evenodd"
+   clip-rule="evenodd"
+   points="32.235,47.138 35.921,47.987 32.235,48.839 "
+   id="polygon31"
+   style="fill:#383838;fill-opacity:1;stroke-width:1.00004;stroke-dasharray:none"
+   transform="translate(60.675115,24.247342)" />
+<path
+   id="path31"
+   style="display:inline;mix-blend-mode:normal;fill:none;stroke:#383838;stroke-width:0.304611;stroke-miterlimit:2.6131"
+   d="m 59.21035,72.241856 34.844232,0"
+   sodipodi:nodetypes="cc" />
+
+		<polygon
+   fill-rule="evenodd"
+   clip-rule="evenodd"
+   points="4.198,48.839 0.514,47.987 4.198,47.138 "
+   id="polygon32"
+   style="fill:#383838;fill-opacity:1;stroke-width:1.00004;stroke-dasharray:none"
+   transform="translate(14.450739,24.24784)" />
+<text
+   transform="matrix(0,0.97024802,1.0306643,0,0,0)"
+   id="text32"
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:4.87379px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;display:inline;mix-blend-mode:normal;fill:#383838;fill-opacity:1;stroke-width:0.835606"
+   x="70.784325"
+   y="54.096024"><tspan
+     sodipodi:role="line"
+     id="tspan34"
+     x="70.784325"
+     y="54.096024">BD</tspan></text>
+<path
+   id="line32"
+   style="display:inline;fill:none;stroke:#383838;stroke-width:0.304611"
+   d="M 14.746443,75.000227 V 65.011214"
+   sodipodi:nodetypes="cc" />
+<path
+   id="line33"
+   style="display:inline;fill:none;stroke:#383838;stroke-width:0.304611"
+   d="M 96.549823,74.987015 V 64.997998"
+   sodipodi:nodetypes="cc" />
+
+	<path
+   id="path4"
+   style="display:inline;mix-blend-mode:normal;fill:none;stroke:#383838;stroke-width:0.304611;stroke-miterlimit:2.6131"
+   d="m 16.85704,72.241856 33.103685,0"
+   sodipodi:nodetypes="cc" />
+</g>
+      <g
+         id="g33-1"
+         transform="matrix(3.2828727,0,0,-3.2828727,-23.737256,276.83228)"
+         inkscape:label="BL"
+         style="display:inline;mix-blend-mode:normal">
+		<polygon
+   fill-rule="evenodd"
+   clip-rule="evenodd"
+   points="32.235,48.839 32.235,47.138 35.921,47.987 "
+   id="polygon31-3"
+   style="fill:#383838;fill-opacity:1;stroke-width:1.00004;stroke-dasharray:none"
+   transform="translate(27.317975,35.558887)" />
+<path
+   id="path31-0"
+   style="display:inline;mix-blend-mode:normal;fill:none;stroke:#383838;stroke-width:0.304611;stroke-miterlimit:2.6131"
+   d="M 44.741277,83.549395 H 49.48814"
+   sodipodi:nodetypes="cc" />
+
+		<polygon
+   fill-rule="evenodd"
+   clip-rule="evenodd"
+   points="4.198,47.138 4.198,48.839 0.514,47.987 "
+   id="polygon32-8"
+   style="fill:#383838;fill-opacity:1;stroke-width:1.00004;stroke-dasharray:none"
+   transform="translate(42.088338,35.561395)" />
+<text
+   transform="scale(0.97024802,-1.0306643)"
+   id="text32-7"
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:4.87379px;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;display:inline;mix-blend-mode:normal;fill:#383838;fill-opacity:1;stroke-width:0.835606"
+   x="52.047108"
+   y="-79.426682"><tspan
+     sodipodi:role="line"
+     id="tspan34-2"
+     x="52.047108"
+     y="-79.426682">BL</tspan></text>
+<path
+   id="line32-1"
+   style="display:inline;fill:none;stroke:#383838;stroke-width:1.19439"
+   transform="matrix(0,-0.25503458,0.25503458,0,16.896822,80.902455)"
+   d="M -21.3578,100.90341 H 17.809489"
+   sodipodi:nodetypes="cc" />
+<path
+   id="line33-8"
+   style="display:inline;fill:none;stroke:#383838;stroke-width:0.304611"
+   d="M 63.245037,86.349434 V 76.360417"
+   sodipodi:nodetypes="cc" />
+
+	<path
+   id="path35"
+   style="display:inline;mix-blend-mode:normal;fill:none;stroke:#383838;stroke-width:0.304611;stroke-miterlimit:2.6131"
+   d="m 56.365222,83.549395 h 5.439412"
+   sodipodi:nodetypes="cc" />
+</g>
+    </g>
+  </g>
+</svg>

@@ -107,6 +107,14 @@ public class GroupMapping
     /// auf den realen Wert anpasst. Skip wenn ClampMe leer oder kein Match.
     [JsonPropertyName("clamp_me_overrides")]
     public Dictionary<string, ClampMeOverride>? ClampMeOverrides { get; set; }
+
+    /// Optionale Normalisierungstabelle für datengetriebene Connection-Codes
+    /// (siehe <see cref="ConnectionInterfaceTemplate.FromDb"/>). Der DB-String
+    /// (z.B. "PolyMill P20" mit Leerzeichen, gemischter Schreibweise) wird hier
+    /// auf einen GTC-konformen Code (z.B. "POLY-P20") gemappt. Wenn die
+    /// DB-Strings bereits GTC-konform sind, kann das Feld leer bleiben.
+    [JsonPropertyName("connection_aliases")]
+    public Dictionary<string, string>? ConnectionAliases { get; set; }
 }
 
 /// Tool-Varianten innerhalb derselben Group:Sub, unterschieden via
@@ -126,7 +134,20 @@ public class ClampMeOverride
 public class ConnectionInterfaceTemplate
 {
     [JsonPropertyName("side")]            public string Side { get; set; } = "machine";
+
+    /// Statischer Connection-Code-Default (z.B. "HSK-A63"). Wird genutzt, wenn
+    /// <see cref="FromDb"/> nicht gesetzt ist oder das DB-Feld leer ist.
     [JsonPropertyName("connection_code")] public string ConnectionCode { get; set; } = "";
+
+    /// Datengetriebene Connection-Code-Quelle pro Komponente — erlaubt N
+    /// verschiedene Schnittstellen innerhalb derselben Group:Sub ohne pro-Variante-
+    /// Override. Akzeptiert "ClampMe" (= ToolComp.ClampMe, typisch Maschinenseite)
+    /// und "ClampNext" (= ToolComp.ClampNext, typisch Werkstückseite). Ist ein
+    /// Wert in der DB gepflegt, wird er — ggf. via <see cref="GroupMapping.ConnectionAliases"/>
+    /// normalisiert — als Connection-Code emittiert. Ansonsten Fallback auf
+    /// <see cref="ConnectionCode"/>.
+    [JsonPropertyName("from_db")] public string? FromDb { get; set; }
+
     [JsonPropertyName("value_to_property")]
     public Dictionary<string, string> ValueToProperty { get; set; } = new();
 
@@ -196,4 +217,85 @@ public static class PropertyMappingLoader
 
     /// Assembly-Mapping — EIN Eintrag, gilt für ALLE Assemblies.
     public static GroupMapping? FindAssembly(this PropertyMappingFile f) => f.AssemblyMapping;
+}
+
+/// Pure-function-Resolver fuer datengetriebene Connection-Codes und die
+/// Sandvik-konforme Vendor-Class-ID-Komposition. Kein I/O, keine
+/// externe Abhaengigkeit ausser dem Mapping-Modell — damit testbar
+/// ohne DB-Setup.
+public static class ConnectionResolver
+{
+    /// Liefert den Connection-Code fuer ein <see cref="ConnectionInterfaceTemplate"/>
+    /// unter Beruecksichtigung der per-Komponente DB-Felder
+    /// <c>ToolComp.ClampMe</c>/<c>ToolComp.ClampNext</c> und einer optionalen
+    /// <see cref="GroupMapping.ConnectionAliases"/>-Normalisierung.
+    /// Reihenfolge:
+    ///  1. <see cref="ConnectionInterfaceTemplate.FromDb"/> = "ClampMe"|"ClampNext"
+    ///     → DB-Wert (getrimmed). Leerer Wert faellt durch zu Schritt 2.
+    ///  2. Static-Default <see cref="ConnectionInterfaceTemplate.ConnectionCode"/>.
+    ///  3. <c>null</c> wenn beides leer.
+    /// Aliases greifen NUR auf den DB-Pfad — Static-Defaults sind bereits
+    /// vom Autor GTC-konform gepflegt.
+    public static string? ResolveConnectionCode(
+        ConnectionInterfaceTemplate iface,
+        GroupMapping gm,
+        string? clampMe,
+        string? clampNext)
+    {
+        var raw = iface.FromDb switch
+        {
+            null => null,
+            _ when string.Equals(iface.FromDb, "ClampMe",   System.StringComparison.OrdinalIgnoreCase) => clampMe?.Trim(),
+            _ when string.Equals(iface.FromDb, "ClampNext", System.StringComparison.OrdinalIgnoreCase) => clampNext?.Trim(),
+            _ => null,
+        };
+        if (!string.IsNullOrEmpty(raw))
+        {
+            if (gm.ConnectionAliases is not null
+                && gm.ConnectionAliases.TryGetValue(raw, out var aliased)
+                && !string.IsNullOrEmpty(aliased))
+                return aliased;
+            return raw;
+        }
+        return string.IsNullOrWhiteSpace(iface.ConnectionCode) ? null : iface.ConnectionCode;
+    }
+
+    /// Substituiert <c>{ClampMe}</c> / <c>{ClampNext}</c>-Platzhalter im
+    /// Vendor-Class-ID-Template per Komponente. Reihenfolge:
+    /// <list type="number">
+    ///  <item>DB-Wert (<c>comp.ClampMe</c> bzw. <c>comp.ClampNext</c>) lesen
+    ///        und trimmen.</item>
+    ///  <item>Optional via <see cref="GroupMapping.ConnectionAliases"/>
+    ///        normalisieren (z.B. <c>"PolyMill P20" → "POLY-P20"</c>).</item>
+    ///  <item>Bindestriche entfernen (Sandvik-Konvention im Vendor-Token:
+    ///        <c>"POLY-P20" → "POLYP20"</c>, <c>"HSK-A63" → "HSKA63"</c>).</item>
+    /// </list>
+    /// Beispiel: Template <c>"ADPRS_M{ClampMe}_W{ClampNext}"</c> mit
+    /// <c>ClampMe="ZYLS16"</c> und Alias <c>"ZYLS16"→"ZYL-01"</c> sowie
+    /// <c>ClampNext="HORN-V06"</c> liefert <c>"ADPRS_MZYL01_WHORNV06"</c>.
+    /// Wenn ein DB-Feld leer ist, wird der Platzhalter durch den Leerstring
+    /// ersetzt — der Aufrufer sollte dann ggf. fehlerhafte Vendor-IDs
+    /// (z.B. doppelte Unterstriche) erkennen.
+    /// Enthaelt das Template keine Platzhalter, wird es unveraendert
+    /// zurueckgegeben (statisches Legacy-Verhalten).
+    public static string ResolveVendorClassIdTemplate(string template, GroupMapping gm,
+                                                      string? clampMe, string? clampNext)
+    {
+        if (!template.Contains('{')) return template;
+        var machineToken   = SanitizeToken(clampMe,   gm.ConnectionAliases);
+        var workpieceToken = SanitizeToken(clampNext, gm.ConnectionAliases);
+        return template
+            .Replace("{ClampMe}",   machineToken   ?? "")
+            .Replace("{ClampNext}", workpieceToken ?? "");
+
+        static string? SanitizeToken(string? raw, System.Collections.Generic.Dictionary<string, string>? aliases)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return null;
+            var s = raw.Trim();
+            if (aliases is not null && aliases.TryGetValue(s, out var aliased)
+                && !string.IsNullOrEmpty(aliased))
+                s = aliased;
+            return s.Replace("-", "");
+        }
+    }
 }

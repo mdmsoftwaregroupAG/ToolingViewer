@@ -115,6 +115,12 @@
                                    Icon="{StaticResource data-export-small}"
                                    LargeIcon="{StaticResource data-export-large}"
                                    ToolTip="Pro-Look HTML-Datenblatt für aktuelles CAM-Werkzeug (Baugruppe + T-Nr + Komponenten) nach OneDrive\Documents\MY MDM\TOOLING\&lt;asm&gt;"/>
+                    <Fluent:Button Header="Export GO2cam"
+                                   Command="{Binding Detail.ExportGo2CamCommand}"
+                                   Size="Large"
+                                   Icon="{StaticResource data-export-small}"
+                                   LargeIcon="{StaticResource data-export-large}"
+                                   ToolTip="Selektiertes Tool als GTC ins Transfer-Verzeichnis exportieren und GO2cam zur Konvertierung anstoßen"/>
                 </Fluent:RibbonGroupBox>
             </Fluent:RibbonTabItem>
 
@@ -280,13 +286,6 @@
                                    Icon="{StaticResource di_Undefined}"
                                    LargeIcon="{StaticResource di_Undefined}"/>
                 </Fluent:RibbonGroupBox>
-
-                <Fluent:RibbonGroupBox Header="Technologie">
-                    <Fluent:Button Header="Technologie" Size="Large"
-                                   Icon="{StaticResource di_TechnoData}"
-                                   LargeIcon="{StaticResource di_TechnoData}"
-                                   ToolTip="Technologie-Daten — Folgt"/>
-                </Fluent:RibbonGroupBox>
             </Fluent:RibbonTabItem>
 
             <!-- Bibliothek — Tool-Workspace. -->
@@ -294,9 +293,15 @@
                                   b:RibbonWorkspaceBinding.TabKey="browser"
                                   Visibility="{Binding ShowBrowserRibbonTab, Converter={StaticResource BoolToVis}}">
                 <Fluent:RibbonGroupBox Header="Assembly-Liste">
+                    <Fluent:Button Header="Zeige alle Werkzeuge"
+                                   Command="{Binding List.ShowAllToolsCommand}"
+                                   Size="Large"
+                                   Icon="{StaticResource close-small}"
+                                   LargeIcon="{StaticResource close-large}"
+                                   ToolTip="Alle Familien-/Untergruppen-Filter und die Suche zuruecksetzen — zeigt alle Werkzeuge"/>
                     <Fluent:Button Header="Neu laden"
                                    Command="{Binding List.LoadCommand}"
-                                   Size="Large"
+                                   Size="Middle"
                                    Icon="{StaticResource button-refresh-small}"
                                    LargeIcon="{StaticResource button-refresh-large}"
                                    ToolTip="Komplette Assembly-Liste neu aus DB laden"/>
@@ -320,6 +325,37 @@
                                    Icon="{StaticResource data-export-small}"
                                    LargeIcon="{StaticResource data-export-large}"
                                    ToolTip="Pro-Look HTML-Datenblatt nach OneDrive\Documents\MY MDM\TOOLING\&lt;asm&gt; exportieren"/>
+                </Fluent:RibbonGroupBox>
+
+                <!-- Werkzeug-Familienfilter — identisch zum Komponenten-Tab,
+                     aber gebunden an List.* (Baugruppen statt Komponenten).
+                     Baugruppen werden nach ihrer Schneidkomponente klassifiziert
+                     (siehe AssemblyClassifier). Sub-Items dynamisch aus der
+                     gemeinsamen ToolTaxonomy. -->
+                <Fluent:RibbonGroupBox Header="CAM-Werkzeuge">
+                    <Fluent:DropDownButton Header="Bohrgruppe" Size="Large"
+                                           Icon="{StaticResource di_Drill}"
+                                           LargeIcon="{StaticResource di_Drill}"
+                                           ItemsSource="{Binding List.SubsBohrgruppe}"
+                                           ItemTemplate="{StaticResource SubItemTemplate}"/>
+
+                    <Fluent:DropDownButton Header="Fräsgruppe" Size="Large"
+                                           Icon="{StaticResource di_EndMill}"
+                                           LargeIcon="{StaticResource di_EndMill}"
+                                           ItemsSource="{Binding List.SubsFraesgruppe}"
+                                           ItemTemplate="{StaticResource SubItemTemplate}"/>
+
+                    <Fluent:Button Header="Spezialgruppe" Size="Large"
+                                   Command="{Binding List.FilterByGroupCommand}"
+                                   CommandParameter="Spezialgruppe|"
+                                   Icon="{StaticResource di_Undefined}"
+                                   LargeIcon="{StaticResource di_Undefined}"/>
+
+                    <Fluent:DropDownButton Header="Drehgruppe" Size="Large"
+                                           Icon="{StaticResource di_TurnTool}"
+                                           LargeIcon="{StaticResource di_TurnTool}"
+                                           ItemsSource="{Binding List.SubsDrehgruppe}"
+                                           ItemTemplate="{StaticResource SubItemTemplate}"/>
                 </Fluent:RibbonGroupBox>
             </Fluent:RibbonTabItem>
 

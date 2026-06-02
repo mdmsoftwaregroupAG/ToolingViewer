@@ -43,6 +43,66 @@ public static class Visual3DHelpers
     public static void SetIsBodyRoot(DependencyObject d, bool value) =>
         d.SetValue(IsBodyRootProperty, value);
 
+    /// Markiert ein einzelnes Body-<see cref="ModelVisual3D"/> innerhalb
+    /// eines IsBodyRoot-Subtrees. Wird vom Body-Farb-Editor genutzt, um
+    /// ueber WalkUp-To-Body den getroffenen Body zu finden — granularer
+    /// als IsBodyRoot, das nur die ganze Komponente umfasst.
+    public static readonly DependencyProperty IsBodyProperty =
+        DependencyProperty.RegisterAttached("IsBody", typeof(bool),
+            typeof(Visual3DHelpers), new PropertyMetadata(false));
+    public static bool GetIsBody(DependencyObject d) => (bool)d.GetValue(IsBodyProperty);
+    public static void SetIsBody(DependencyObject d, bool value) => d.SetValue(IsBodyProperty, value);
+
+    /// Logische Klassifikation des Bodies (Schneide / Schaft / Halter /
+    /// Andere). Vom Farb-Editor als Status-Zeile angezeigt.
+    public static readonly DependencyProperty BodyKindProperty =
+        DependencyProperty.RegisterAttached("BodyKind", typeof(BodyKind),
+            typeof(Visual3DHelpers), new PropertyMetadata(BodyKind.Other));
+    public static BodyKind GetBodyKind(DependencyObject d) => (BodyKind)d.GetValue(BodyKindProperty);
+    public static void SetBodyKind(DependencyObject d, BodyKind value) => d.SetValue(BodyKindProperty, value);
+
+    /// Body-Name aus dem MdmPrt-Format (z.B. "Cutter", "Shank"). Frei
+    /// gewaehlt vom CAD-Tool das den Prt erstellt — leerer String falls
+    /// nicht gesetzt oder beim Mesh-Fallback (wo kein BodyData existiert).
+    public static readonly DependencyProperty BodyNameProperty =
+        DependencyProperty.RegisterAttached("BodyName", typeof(string),
+            typeof(Visual3DHelpers), new PropertyMetadata(""));
+    public static string GetBodyName(DependencyObject d) => (string)d.GetValue(BodyNameProperty);
+    public static void SetBodyName(DependencyObject d, string value) => d.SetValue(BodyNameProperty, value);
+
+    /// Persistenter Schluessel fuer das <see cref="BodyColorOverrides"/>-
+    /// Lookup. Wird beim Bauen via <c>BodyColorOverrides.MakeKey</c>
+    /// gesetzt, vom Color-Editor beim OK gelesen um den Eintrag in der
+    /// JSON-Datei zu schreiben.
+    public static readonly DependencyProperty BodyKeyProperty =
+        DependencyProperty.RegisterAttached("BodyKey", typeof(string),
+            typeof(Visual3DHelpers), new PropertyMetadata(""));
+    public static string GetBodyKey(DependencyObject d) => (string)d.GetValue(BodyKeyProperty);
+    public static void SetBodyKey(DependencyObject d, string value) => d.SetValue(BodyKeyProperty, value);
+
+    /// Referenz auf den <see cref="SolidColorBrush"/> des Diffuse-Materials.
+    /// Wird beim Bauen des Body-Visuals gesetzt, sodass der Farb-Editor
+    /// per <c>brush.Color = X</c> in Echtzeit umfaerben kann ohne den
+    /// Material-Tree zu rebuildden.
+    public static readonly DependencyProperty DiffuseBrushProperty =
+        DependencyProperty.RegisterAttached("DiffuseBrush", typeof(SolidColorBrush),
+            typeof(Visual3DHelpers), new PropertyMetadata(null));
+    public static SolidColorBrush? GetDiffuseBrush(DependencyObject d) =>
+        (SolidColorBrush?)d.GetValue(DiffuseBrushProperty);
+    public static void SetDiffuseBrush(DependencyObject d, SolidColorBrush? value) =>
+        d.SetValue(DiffuseBrushProperty, value);
+
+    /// Original-Diffuse-Farbe aus dem MdmPrt-File (Snapshot beim Bauen).
+    /// Erlaubt dem Farb-Editor das "Original"-Reset auf die unveraenderte
+    /// Werks-Farbe selbst nachdem der User mehrfach umgefaerbt hat.
+    public static readonly DependencyProperty OriginalDiffuseColorProperty =
+        DependencyProperty.RegisterAttached("OriginalDiffuseColor", typeof(Color),
+            typeof(Visual3DHelpers), new PropertyMetadata(Colors.Gray));
+    public static Color GetOriginalDiffuseColor(DependencyObject d) =>
+        (Color)d.GetValue(OriginalDiffuseColorProperty);
+    public static void SetOriginalDiffuseColor(DependencyObject d, Color value) =>
+        d.SetValue(OriginalDiffuseColorProperty, value);
+
     /// Baut eine WPF-MeshGeometry3D fuer einen achsen-ausgerichteten Quader (12 Triangles).
     /// Ersetzt den frueheren <c>MeshBuilder.AddBox</c>-Aufruf — vermeidet die
     /// Abhaengigkeit zum HelixToolkit-Geometry-Subpackage und damit die
@@ -122,9 +182,31 @@ public static class Visual3DHelpers
 
     /// Feature-Kanten-Schwellwert: Kante als "scharf" markieren wenn der Winkel
     /// zwischen den Face-Normalen der zwei angrenzenden Triangles diesen
-    /// Wert (in Grad) überschreitet. 20° fängt klar erkennbare CAD-Kanten ein
+    /// Wert (in Grad) überschreitet. 23° fängt klar erkennbare CAD-Kanten ein
     /// ohne Tessellations-Artefakte zu zeichnen.
-    private const double FeatureEdgeAngleDeg = 20.0;
+    private const double FeatureEdgeAngleDeg = 23.0;
+
+    // ---- Ridge-Detektor fuer tangentiale Nut-/Radius-Kanten ------------------
+    // Tangentenstetige Uebergaenge (gekruemmt↔gekruemmt) liegen UNTER der Crease-
+    // Schwelle und werden sonst nicht gezeichnet. Sie werden RELATIV erkannt: eine
+    // Kante wird zur Linie, wenn ihr Knickwinkel deutlich groesser ist als der der
+    // gleichgerichteten Nachbar-Facetten — so bleibt eine gleichmaessig gekruemmte
+    // Flaeche (Zylinder/Kegel) linienfrei, ein lokaler Kruemmungs-Sprung (Nut/
+    // Radius-Grenze) bekommt eine Linie. Alle Werte sind Stellschrauben:
+    //   Floor hoch  → weniger Linien (weniger Rauschen), feine Radien fehlen eher
+    //   Factor hoch → nur noch sehr deutliche Spruenge
+    private const double RidgeAbsFloorDeg      = 12.0;   // Mindest-Knickwinkel
+    private const double RidgeRelFactor        = 0.5;   // ≥ Faktor × Nachbar-Mittel
+    private const double RidgeParallelTolDeg   = 25.0;  // "gleichgerichtet"-Toleranz
+    private const double RidgeIsolatedFloorDeg = 12.0;  // Floor wenn keine Referenz-Nachbarn
+
+    /// Laengs-Filter: Kanten, die naeher als dieser Winkel an der Werkzeug-Achse
+    /// X liegen, werden NICHT gezeichnet — es bleiben nur Umfangs-/Durchmesser-
+    /// Kanten (Ringe quer zur Achse). Bei Dreh-/Rotationsteilen unterdrueckt das
+    /// die laengs verlaufenden Facetten-/Naht-Linien auf Zylindern/Kegeln, ohne
+    /// die echten Durchmesser-Stufen, Nuten und Radien zu verlieren. 0 = aus.
+    private const double AxisSuppressConeDeg = 45.0;
+
 
     /// Edge-Basisfarbe — Anthrazit statt Reinschwarz. Reduziert harte Kontrast-
     /// Kanten an gekruemmten Flaechen ohne den CAD-Look zu verlieren. Das
@@ -136,32 +218,64 @@ public static class Visual3DHelpers
     /// jeder Body als eigenes GeometryModel3D mit seiner Diffuse-Farbe + Specular-Highlights,
     /// PLUS pro Body eine schwarze Outline-Hülle (Inverted-Hull-Technik).
     /// Wenn keine Bodies vorhanden sind, fällt es auf das kombinierte Mesh + fallbackColor zurück.
-    public static Visual3D BuildBodiesVisual(MdmPrtDocument doc, Color fallbackColor)
+    ///
+    /// <paramref name="compId"/> wird als Schluessel-Praefix fuer das
+    /// <see cref="BodyColorOverrides"/>-Lookup genutzt — pro Body wird
+    /// gepruefte ob ein User-Override existiert; falls ja ueberschreibt
+    /// er die MdmPrt-Default-Farbe. Das Original (MdmPrt-Wert) bleibt in
+    /// der <see cref="OriginalDiffuseColorProperty"/>-Cache, damit der
+    /// "Original"-Reset im Editor weiterhin moeglich ist.
+    ///
+    /// <paramref name="isHolder"/> steuert die <see cref="BodyKind"/>-
+    /// Klassifikation pro Body — bei Haltern (tool_type "adaptive_item")
+    /// entfaellt die Schneide-/Schaft-Heuristik und alle Bodies bekommen
+    /// <see cref="BodyKind.Holder"/> als Label.
+    public static Visual3D BuildBodiesVisual(MdmPrtDocument doc, Color fallbackColor,
+                                              string compId = "", bool isHolder = false)
     {
         var root = new ModelVisual3D();
         SetIsBodyRoot(root, true);
         if (doc.Bodies != null && doc.Bodies.Count > 0)
         {
-            foreach (var body in doc.Bodies)
+            for (int i = 0; i < doc.Bodies.Count; i++)
             {
+                var body = doc.Bodies[i];
                 if (body.Mesh is null || body.Mesh.Positions.Length == 0) continue;
+                var kind = BodyKindExtensions.Classify(doc.BoundingBox, body.Bbox, isHolder);
+                var name = body.Name ?? "";
+                var key = BodyColorOverrides.MakeKey(compId, name, i);
+                var origDiffuse = body.DiffuseColor.ToWpfColor();
+                var renderDiffuse = BodyColorOverrides.Get(key) ?? origDiffuse;
                 AddBodyWithOutline(root, body.Mesh,
-                    body.DiffuseColor.ToWpfColor(),
+                    renderDiffuse,
                     body.SpecularColor.ToWpfColor(),
-                    body.Shininess);
+                    body.Shininess,
+                    name,
+                    kind,
+                    key,
+                    origDiffuse);
             }
             if (root.Children.Count > 0) return root;
         }
 
-        // Fallback: kombiniertes Mesh mit Hash-Farbe
+        // Fallback: kombiniertes Mesh mit Hash-Farbe — keine Body-Bbox
+        // verfuegbar, also nur "Other"-Klassifikation. Index 0 als
+        // Override-Schluessel-Suffix.
         if (doc.Mesh is { Decoded: true } combined && combined.Positions.Length > 0)
         {
-            AddBodyWithOutline(root, combined, fallbackColor, Colors.Gray, shininess: 0);
+            var key = BodyColorOverrides.MakeKey(compId, "", 0);
+            var renderDiffuse = BodyColorOverrides.Get(key) ?? fallbackColor;
+            AddBodyWithOutline(root, combined, renderDiffuse, Colors.Gray, shininess: 0,
+                bodyName: "", bodyKind: BodyKind.Other,
+                bodyKey: key, originalDiffuse: fallbackColor);
         }
         return root;
     }
 
-    private static void AddBodyWithOutline(ModelVisual3D root, MeshData mesh, Color diffuse, Color specular, double shininess)
+    private static void AddBodyWithOutline(ModelVisual3D root, MeshData mesh,
+                                           Color diffuse, Color specular, double shininess,
+                                           string bodyName, BodyKind bodyKind,
+                                           string bodyKey, Color originalDiffuse)
     {
         var diffuseBrush = new SolidColorBrush(diffuse);
         var matGroup = new MaterialGroup();
@@ -175,11 +289,15 @@ public static class Visual3DHelpers
             : 100.0;
         var specBrush = shininess > 0
             ? new SolidColorBrush(specular)
-            : new SolidColorBrush(Color.FromRgb(180, 180, 180));
+            : new SolidColorBrush(Color.FromRgb(120, 120, 120));
         matGroup.Children.Add(new SpecularMaterial(specBrush, specPower));
 
-        // Original-Mesh
-        root.Children.Add(new ModelVisual3D
+        // Original-Mesh — als eigene Variable damit wir die Marker setzen
+        // koennen (IsBody / BodyKind / BodyName / DiffuseBrush /
+        // OriginalDiffuseColor) bevor wir es ins Tree haengen. Der
+        // Right-Click-HitTest walkt von hier aus hoch und findet das
+        // erste IsBody=true.
+        var bodyVisual = new ModelVisual3D
         {
             Content = new GeometryModel3D
             {
@@ -187,7 +305,17 @@ public static class Visual3DHelpers
                 Material = matGroup,
                 BackMaterial = new DiffuseMaterial(diffuseBrush),
             }
-        });
+        };
+        SetIsBody(bodyVisual, true);
+        SetBodyKind(bodyVisual, bodyKind);
+        SetBodyName(bodyVisual, bodyName);
+        SetBodyKey(bodyVisual, bodyKey);
+        SetDiffuseBrush(bodyVisual, diffuseBrush);
+        // Original = MdmPrt-Default (NICHT der gerade gerenderte Wert —
+        // sonst koennte der "Original"-Reset im Editor nie wieder die
+        // wahre Werks-Farbe wiederherstellen wenn ein Override aktiv ist).
+        SetOriginalDiffuseColor(bodyVisual, originalDiffuse);
+        root.Children.Add(bodyVisual);
 
         // Feature-Kanten als echte 3D-Linien: Kanten zwischen zwei Dreiecken mit
         // scharfem Winkel (CAD-Kanten / Kreise) plus Boundary-Kanten. Liefert eine
@@ -206,8 +334,56 @@ public static class Visual3DHelpers
                 Points = edgePts,
             };
             SetIsMeshEdge(edges, true);
-            root.Children.Add(edges);
+            // Edges UNTER den Body parenten statt Geschwister vom root —
+            // damit die Body-spezifischen Edges fuer das Selektions-
+            // Highlight (gestrichelte Outline beim Farb-Editor) auffindbar
+            // sind. SceneVisualState's Edge-Walks (WalkEdges,
+            // CollectAndRemoveEdges, CutVisualTree) sind alle rekursiv,
+            // also funktioniert die neue Hierarchie ohne Regressionen.
+            bodyVisual.Children.Add(edges);
         }
+    }
+
+    /// Selektions-Highlight: Body-Mesh-Edges temporaer in der
+    /// CAD-Selektions-Farbe (kraeftiges Blau) und dicker zeichnen.
+    /// Wird vom <c>BodyColorEditorWindow</c> beim Oeffnen gerufen,
+    /// im <c>finally</c>-Block wieder zurueckgesetzt. Original-
+    /// Werte werden in einem statischen Dictionary gecached — beim
+    /// Restore aufgeraeumt, sodass kein Long-Term-Memory-Leak entsteht.
+    private static readonly Color SelectionEdgeColor = Color.FromRgb(0x00, 0x80, 0xD6);
+    private const double SelectionEdgeThicknessFactor = 1.8;
+    private static readonly Dictionary<LinesVisual3D, (Color Color, double Thickness)> _selectionEdgeOriginals = new();
+
+    public static void ApplySelectionHighlight(Visual3D body)
+    {
+        foreach (var lv in EnumerateBodyEdges(body))
+        {
+            if (!_selectionEdgeOriginals.ContainsKey(lv))
+                _selectionEdgeOriginals[lv] = (lv.Color, lv.Thickness);
+            lv.Color = SelectionEdgeColor;
+            lv.Thickness = _selectionEdgeOriginals[lv].Thickness * SelectionEdgeThicknessFactor;
+        }
+    }
+
+    public static void ClearSelectionHighlight(Visual3D body)
+    {
+        foreach (var lv in EnumerateBodyEdges(body))
+        {
+            if (_selectionEdgeOriginals.TryGetValue(lv, out var orig))
+            {
+                lv.Color = orig.Color;
+                lv.Thickness = orig.Thickness;
+                _selectionEdgeOriginals.Remove(lv);
+            }
+        }
+    }
+
+    private static IEnumerable<LinesVisual3D> EnumerateBodyEdges(Visual3D body)
+    {
+        if (body is not ModelVisual3D mv) yield break;
+        foreach (var child in mv.Children)
+            if (child is LinesVisual3D lv && GetIsMeshEdge(lv))
+                yield return lv;
     }
 
     /// Sammelt Feature-Kanten aus einer Triangle-Soup:
@@ -223,14 +399,26 @@ public static class Visual3DHelpers
         if (mesh.Positions.Length < 9 || mesh.Triangles.Length < 3) return (result, 0);
 
         int triCount = mesh.Triangles.Length / 3;
-        // Position-basierte Vertex-Deduplizierung (1 µm Raster).
-        var posIndex = new Dictionary<(int, int, int), int>(mesh.VertexCount);
+        // Position-basierte Vertex-Deduplizierung mit echtem 1-µm-Raster in
+        // double-Praezision. WICHTIG: frueher "* 1e6f" — das war (a) ein
+        // 1-NANOMETER-Raster (Koordinaten sind in mm) und (b) in float32
+        // gerechnet, sodass bei Koordinaten > ~10 mm die Praezision verloren
+        // ging. Beides verhinderte das Verschweissen deckungsgleicher Vertices
+        // benachbarter Faces → gemeinsame Kanten wurden als zwei Boundary-
+        // Kanten doppelt gezeichnet und echte Crease-Kanten gingen verloren
+        // (unsaubere/abgerissene Outlines). 1 µm ist fein genug, um echte
+        // Kanten zu erhalten, aber grob genug, um Tessellierungs-Toleranzen
+        // zu schlucken.
+        const double WeldScale = 1000.0; // x[mm] * 1000 → 1 µm Raster
+        var posIndex = new Dictionary<(long, long, long), int>(mesh.VertexCount);
         var canonicalPositions = new List<Point3D>(mesh.VertexCount);
         var localIds = new int[mesh.VertexCount];
         for (int i = 0; i < mesh.VertexCount; i++)
         {
             float x = mesh.Positions[i * 3], y = mesh.Positions[i * 3 + 1], z = mesh.Positions[i * 3 + 2];
-            var key = ((int)Math.Round(x * 1e6f), (int)Math.Round(y * 1e6f), (int)Math.Round(z * 1e6f));
+            var key = ((long)Math.Round((double)x * WeldScale),
+                       (long)Math.Round((double)y * WeldScale),
+                       (long)Math.Round((double)z * WeldScale));
             if (!posIndex.TryGetValue(key, out var id))
             {
                 id = canonicalPositions.Count;
@@ -301,6 +489,72 @@ public static class Visual3DHelpers
 
         double dotThreshold = Math.Cos(angleDeg * Math.PI / 180.0);
 
+        // Laengs-Filter: |dir.X| ueber diesem Cos = Kante laeuft entlang der
+        // X-Achse → unterdruecken. cos(coneDeg); bei coneDeg=0 → 1 (nie unterdrueckt).
+        double axisCos = AxisSuppressConeDeg > 0
+            ? Math.Cos(AxisSuppressConeDeg * Math.PI / 180.0)
+            : 2.0;
+
+        // ---- Ridge-Detektor: tangentiale Nut-/Radius-Kanten relativ erkennen ----
+        double creaseRad   = angleDeg * Math.PI / 180.0;
+        double ridgeFloor  = RidgeAbsFloorDeg * Math.PI / 180.0;
+        double isoFloor    = RidgeIsolatedFloorDeg * Math.PI / 180.0;
+        double parallelCos = Math.Cos(RidgeParallelTolDeg * Math.PI / 180.0);
+
+        // Pro innerer Kante: Knickwinkel + (normierte) Richtung; plus
+        // Vertex→Kanten-Adjazenz fuer die Nachbar-Suche.
+        var edgeAngle   = new Dictionary<(int, int), double>(edgeMap.Count);
+        var edgeDir     = new Dictionary<(int, int), Vector3D>(edgeMap.Count);
+        var vertexEdges = new Dictionary<int, List<(int, int)>>(canonicalPositions.Count);
+        foreach (var kv in edgeMap)
+        {
+            if (kv.Value.Count != 2) continue;
+            double dot = Math.Clamp(Vector3D.DotProduct(faceN[kv.Value[0]], faceN[kv.Value[1]]), -1.0, 1.0);
+            edgeAngle[kv.Key] = Math.Acos(dot);
+            var dir = canonicalPositions[kv.Key.Item2] - canonicalPositions[kv.Key.Item1];
+            if (dir.Length > 1e-9) dir.Normalize();
+            edgeDir[kv.Key] = dir;
+            if (!vertexEdges.TryGetValue(kv.Key.Item1, out var l1)) vertexEdges[kv.Key.Item1] = l1 = new List<(int, int)>(4);
+            l1.Add(kv.Key);
+            if (!vertexEdges.TryGetValue(kv.Key.Item2, out var l2)) vertexEdges[kv.Key.Item2] = l2 = new List<(int, int)>(4);
+            l2.Add(kv.Key);
+        }
+
+        var ridge = new HashSet<(int, int)>();
+        foreach (var kv in edgeAngle)
+        {
+            double ae = kv.Value;
+            if (ae < ridgeFloor || ae >= creaseRad) continue;   // unter Floor oder bereits Crease
+            var de = edgeDir[kv.Key];
+
+            // Mittlerer Knickwinkel der GLEICHGERICHTETEN Nachbar-Kanten an beiden
+            // Endpunkten — die Referenz fuer "wie stark kruemmt die Flaeche hier sonst".
+            double sum = 0; int cnt = 0;
+            for (int side = 0; side < 2; side++)
+            {
+                int vtx = side == 0 ? kv.Key.Item1 : kv.Key.Item2;
+                if (!vertexEdges.TryGetValue(vtx, out var lst)) continue;
+                foreach (var ne in lst)
+                {
+                    if (ne == kv.Key) continue;
+                    if (Math.Abs(Vector3D.DotProduct(edgeDir[ne], de)) < parallelCos) continue;
+                    sum += edgeAngle[ne]; cnt++;
+                }
+            }
+
+            bool isRidge;
+            if (cnt == 0)
+                isRidge = ae >= isoFloor;                       // keine Referenz → hoeherer Absolut-Floor
+            else
+            {
+                double beta = sum / cnt;
+                isRidge = beta < ridgeFloor
+                    ? ae >= ridgeFloor                           // Nachbarn ~flach → Flat↔Radius-Grenze
+                    : ae >= RidgeRelFactor * beta;               // Nachbarn gekruemmt → nur deutlicher Sprung
+            }
+            if (isRidge) ridge.Add(kv.Key);
+        }
+
         // Offset-Distanz: ~0.05% der Modell-Größe, mind. 0.05 mm. Klein genug um
         // visuell unsichtbar zu sein, groß genug um Z-Fighting zu vermeiden.
         double extent = 0;
@@ -322,6 +576,7 @@ public static class Visual3DHelpers
         foreach (var kv in edgeMap)
         {
             bool isFeature;
+            bool isRidgeOnly = false;
             var lst = kv.Value;
             if (lst.Count == 1)
             {
@@ -330,7 +585,10 @@ public static class Visual3DHelpers
             else if (lst.Count == 2)
             {
                 double dot = Vector3D.DotProduct(faceN[lst[0]], faceN[lst[1]]);
-                isFeature = dot < dotThreshold;
+                bool crease = dot < dotThreshold;        // scharfe Kante
+                bool isRdg  = ridge.Contains(kv.Key);    // tangentialer Kruemmungs-Sprung (Radius)
+                isFeature = crease || isRdg;
+                isRidgeOnly = isRdg && !crease;          // reine Radius-Kante
             }
             else
             {
@@ -340,6 +598,17 @@ public static class Visual3DHelpers
             if (isFeature)
             {
                 int idA = kv.Key.Item1, idB = kv.Key.Item2;
+
+                // Laengs-Filter NUR fuer Radius-/Ridge-Kanten: laengs der Werkzeug-
+                // Achse X laufende Radius-Kanten weglassen (nur Umfangs-Radien als
+                // Ringe rendern). Crease- und Boundary-Kanten bleiben unberuehrt.
+                if (isRidgeOnly)
+                {
+                    var dEdge = canonicalPositions[idB] - canonicalPositions[idA];
+                    double dlen = dEdge.Length;
+                    if (dlen > 1e-9 && Math.Abs(dEdge.X / dlen) > axisCos) continue;
+                }
+
                 var pA = canonicalPositions[idA] + canonicalNormals[idA] * offset;
                 var pB = canonicalPositions[idB] + canonicalNormals[idB] * offset;
                 result.Add(pA);
@@ -361,85 +630,95 @@ public static class Visual3DHelpers
     /// Toggleable als Overlay zur Lage-Orientierung. ±10000 mm Länge je
     /// Achse, sodass die Linien nie aus dem Bild herausragen.
     ///
-    /// Implementierung: drei Welt-Quad-Paare (zwei senkrecht aufeinander
-    /// stehende Quads pro Achse, "+"-Profil) gerendert mit einer
-    /// <c>MaterialGroup(DiffuseMaterial(Black) + EmissiveMaterial(grau))</c>.
-    /// Diffuse(Black) deckt das Pixel undurchsichtig ab und absorbiert alle
-    /// Beleuchtung — keine Helligkeits-Variation. Emissive(grau) faerbt das
-    /// Pixel konstant grau, unabhaengig vom Sichtwinkel oder Lichtrig.
+    /// Implementierung: drei <see cref="LinesVisual3D"/>, die HelixToolkit
+    /// in Screen-Space rendert — <c>Thickness</c> ist in Bildschirm-Pixeln,
+    /// nicht in Welt-mm. Damit haben die Achsen ueber ALLE Modellgroessen
+    /// dieselbe visuelle Dicke (CAD-high-end-Standard, wie Solidworks /
+    /// Inventor / AutoCAD ihre Konstruktionsachsen rendern). Frueher
+    /// Mesh-basiert mit fester Welt-Dicke 0.3 mm — bei kleinen Teilen
+    /// klobig (~60 px), bei grossen Halter kaum sichtbar (~0.6 px).
+    ///
     /// Der Root-Wrapper ist ein <see cref="OriginAxesVisual3D"/>, damit
     /// <c>Visual3DHelper.FindBounds</c> die ±10000mm-Welt ueberspringt
     /// (sonst dominiert sie ZoomExtents- und Section-Slider-Bounds).
     public static Visual3D BuildOriginAxes()
     {
         const double L = 10000.0;
-        const double r = 0.3; // halber Tube-Querschnitt in mm
-
-        var brush = new SolidColorBrush(Color.FromRgb(0x70, 0x70, 0x74));
-        brush.Freeze();
-        var matGroup = new MaterialGroup();
-        matGroup.Children.Add(new DiffuseMaterial(Brushes.Black));
-        matGroup.Children.Add(new EmissiveMaterial(brush));
-        matGroup.Freeze();
+        var color = Color.FromRgb(0x70, 0x70, 0x74);
 
         var root = new OriginAxesVisual3D();
-        AddSquareTube(root, new Vector3D(1, 0, 0), new Vector3D(0, 1, 0), new Vector3D(0, 0, 1), L, r, matGroup);
-        AddSquareTube(root, new Vector3D(0, 1, 0), new Vector3D(1, 0, 0), new Vector3D(0, 0, 1), L, r, matGroup);
-        AddSquareTube(root, new Vector3D(0, 0, 1), new Vector3D(1, 0, 0), new Vector3D(0, 1, 0), L, r, matGroup);
+        root.Children.Add(BuildAxisLine(new Point3D(-L, 0, 0), new Point3D(L, 0, 0), color));
+        root.Children.Add(BuildAxisLine(new Point3D(0, -L, 0), new Point3D(0, L, 0), color));
+        root.Children.Add(BuildAxisLine(new Point3D(0, 0, -L), new Point3D(0, 0, L), color));
         return root;
     }
 
-    /// Pro Achse ein duenner Square-Tube (4 Aussenflaechen, Quadrat-Querschnitt
-    /// 2r×2r). KEINE zwei Faces sind coplanar — kein Z-Fighting an der Achsen-
-    /// linie, kein additives Emissive zwischen ueberlagerten Quads. Damit ist
-    /// die Achsenfarbe konstant grau aus jeder Sichtrichtung. Frueher war es
-    /// ein "+"-Profil aus zwei gekreuzten Quads, die exakt entlang der
-    /// Achsenlinie coplanar trafen → Grau/Weiss-Wechsel.
-    private static void AddSquareTube(ModelVisual3D root, Vector3D axis,
-                                      Vector3D perp1, Vector3D perp2,
-                                      double L, double r, Material mat)
+    /// Pixel-Dicke der Origin-Achsen. 1.2 px ist ein typischer CAD-Wert —
+    /// fein genug um nicht zu dominieren, dick genug um auf High-DPI-
+    /// Displays ohne Anti-Aliasing-Loecher gerendert zu werden.
+    private const double OriginAxisThicknessPx = 1.2;
+
+    private static LinesVisual3D BuildAxisLine(Point3D a, Point3D b, Color color)
     {
-        root.Children.Add(BuildTubeFace(axis,  perp1, perp2, L, r, mat));
-        root.Children.Add(BuildTubeFace(axis, -perp1, perp2, L, r, mat));
-        root.Children.Add(BuildTubeFace(axis,  perp2, perp1, L, r, mat));
-        root.Children.Add(BuildTubeFace(axis, -perp2, perp1, L, r, mat));
+        return new LinesVisual3D
+        {
+            Color = color,
+            Thickness = OriginAxisThicknessPx,
+            Points = new Point3DCollection { a, b },
+        };
     }
 
-    private static ModelVisual3D BuildTubeFace(Vector3D axis, Vector3D faceNormal,
-                                                Vector3D side, double L, double r, Material mat)
+    /// CAD-Bemassungs-Stil: Linien + Pfeile in dezentem Mittelgrau
+    /// (gleicher RGB-Wert wie das Origin-Achsenkreuz), Linien-Dicke
+    /// pixel-konstant ueber alle Modellgroessen via
+    /// <see cref="LinesVisual3D"/>. Pfeile bleiben Welt-Geometrie
+    /// (<see cref="ArrowVisual3D"/>), aber ihre Groesse wird pro Mass
+    /// aus der Mass-Laenge abgeleitet — kleine Masse bekommen kleine
+    /// Pfeile, lange Masse groessere, immer in einem Pixel-vertraeg-
+    /// lichen Bereich.
+    public static readonly Color DimensionLineColor = Color.FromRgb(0x70, 0x70, 0x74);
+    public const double DimensionLineThicknessPx = 1.2;
+
+    /// Pfeil-Brush (frozen), wiederverwendet ueber alle Bemassungs-
+    /// Aufrufe. Gleiche Farbe wie die Linien — visuell ein Stueck.
+    private static readonly SolidColorBrush DimensionArrowBrush = CreateDimensionArrowBrush();
+
+    private static SolidColorBrush CreateDimensionArrowBrush()
     {
-        // Face liegt in der Ebene (axis-Linie verschoben um faceNormal*r),
-        // spannt ±L entlang axis und ±r entlang side.
-        var c = faceNormal * r;
-        var p1 = (Point3D)((-axis * L) + c - side * r);
-        var p2 = (Point3D)(( axis * L) + c - side * r);
-        var p3 = (Point3D)(( axis * L) + c + side * r);
-        var p4 = (Point3D)((-axis * L) + c + side * r);
+        var b = new SolidColorBrush(DimensionLineColor);
+        b.Freeze();
+        return b;
+    }
 
-        var positions = new Point3DCollection { p1, p2, p3, p4 };
-        var indices = new System.Windows.Media.Int32Collection { 0, 1, 2, 0, 2, 3 };
-        var mesh = new MeshGeometry3D { Positions = positions, TriangleIndices = indices };
-        mesh.Freeze();
-
-        return new ModelVisual3D
-        {
-            Content = new GeometryModel3D
-            {
-                Geometry = mesh,
-                Material = mat,
-                BackMaterial = mat,
-            }
-        };
+    /// Pfeil-Geometrie aus der Bauteil-Skala (= OAL/Diagonale) abgeleitet,
+    /// dann auf die Mass-Laenge gecapped.
+    ///
+    /// Logik: Beim ZoomExtents wird jedes Bauteil — egal ob 5 mm oder 1 m
+    /// gross — auf den ganzen Viewport gefittet. Eine Pfeil-Groesse in
+    /// Prozent der Bauteil-Skala ist damit in der Default-Ansicht
+    /// praktisch pixel-konstant (ein 5mm-Bauteil mit 2.5%-Pfeil = 0.125mm
+    /// Welt = etwa derselbe Bildschirm-Pixel-Anteil wie ein 1000mm-Bauteil
+    /// mit 25mm-Pfeil). Der Cap auf 40% der Mass-Laenge verhindert dass
+    /// ein kleines Detail-Mass (z.B. 5mm RE auf einem 200mm-Halter) einen
+    /// uebergrossen Pfeil bekommt der die Mass-Laenge ueberlaeuft.
+    private static (double Len, double Diam) ArrowSize(double measureLength, double modelScale)
+    {
+        double byModel   = Math.Max(modelScale * 0.025, 0.5);
+        double byMeasure = Math.Abs(measureLength) * 0.4;
+        double len = byMeasure > 0 ? Math.Min(byModel, byMeasure) : byModel;
+        return (len, len * 0.35);
     }
 
     /// CAD-Maßlinie entlang +X mit Pfeilspitzen + Hilfslinien + Billboard-Label.
     /// Bemassung liegt in der XY-Welt-Ebene (Z=0) — passt zur U-Ansicht der
     /// Viewports und zur DXF-Plane. Der Parameter <paramref name="z"/> ist
     /// historisch — er bezeichnet den senkrechten Offset zur Werkzeug-Achse,
-    /// landet jetzt auf der Y-Komponente.
-    public static void AddAxialDim(ModelVisual3D root, double xStart, double xEnd, double z,
-                                    string label, double arrowLen, double arrowDiam)
+    /// landet jetzt auf der Y-Komponente. <paramref name="modelScale"/> ist
+    /// die Bauteil-/Baugruppen-Diagonale (typisch OAL) — die Pfeile werden
+    /// daraus skaliert und auf die Mass-Laenge gecapped.
+    public static void AddAxialDim(ModelVisual3D root, double xStart, double xEnd, double z, string label, double modelScale)
     {
+        var (arrowLen, arrowDiam) = ArrowSize(xEnd - xStart, modelScale);
         double extOver = arrowLen * 0.5;
         var pts = new Point3DCollection
         {
@@ -447,18 +726,23 @@ public static class Visual3DHelpers
             new Point3D(xStart, 0, 0),  new Point3D(xStart, z + extOver, 0),
             new Point3D(xEnd,   0, 0),  new Point3D(xEnd,   z + extOver, 0),
         };
-        root.Children.Add(new LinesVisual3D { Color = Colors.Black, Thickness = 1.4, Points = pts });
+        root.Children.Add(new LinesVisual3D
+        {
+            Color = DimensionLineColor,
+            Thickness = DimensionLineThicknessPx,
+            Points = pts,
+        });
         root.Children.Add(new ArrowVisual3D
         {
             Point1 = new Point3D(xStart + arrowLen, z, 0),
             Point2 = new Point3D(xStart, z, 0),
-            Diameter = arrowDiam, Fill = Brushes.Black,
+            Diameter = arrowDiam, Fill = DimensionArrowBrush,
         });
         root.Children.Add(new ArrowVisual3D
         {
             Point1 = new Point3D(xEnd - arrowLen, z, 0),
             Point2 = new Point3D(xEnd, z, 0),
-            Diameter = arrowDiam, Fill = Brushes.Black,
+            Diameter = arrowDiam, Fill = DimensionArrowBrush,
         });
         root.Children.Add(new BillboardTextVisual3D
         {
@@ -472,26 +756,31 @@ public static class Visual3DHelpers
     /// xPos. Span = dcSpan; Label-Text frei waehlbar (z.B. "Ø13.00 mm" oder
     /// "Ø1.00 – 13.00 mm" fuer Min-Max-Bereich). Bemassung liegt in der XY-
     /// Welt-Ebene (Z=0).
-    public static void AddDiameterDim(ModelVisual3D root, double xPos, double dcSpan, string label,
-                                       double arrowLen, double arrowDiam)
+    public static void AddDiameterDim(ModelVisual3D root, double xPos, double dcSpan, string label, double modelScale)
     {
+        var (arrowLen, arrowDiam) = ArrowSize(dcSpan, modelScale);
         double r = dcSpan / 2.0;
         var pts = new Point3DCollection
         {
             new Point3D(xPos, -r, 0), new Point3D(xPos, +r, 0),
         };
-        root.Children.Add(new LinesVisual3D { Color = Colors.Black, Thickness = 1.4, Points = pts });
+        root.Children.Add(new LinesVisual3D
+        {
+            Color = DimensionLineColor,
+            Thickness = DimensionLineThicknessPx,
+            Points = pts,
+        });
         root.Children.Add(new ArrowVisual3D
         {
             Point1 = new Point3D(xPos, -r + arrowLen, 0),
             Point2 = new Point3D(xPos, -r, 0),
-            Diameter = arrowDiam, Fill = Brushes.Black,
+            Diameter = arrowDiam, Fill = DimensionArrowBrush,
         });
         root.Children.Add(new ArrowVisual3D
         {
             Point1 = new Point3D(xPos, +r - arrowLen, 0),
             Point2 = new Point3D(xPos, +r, 0),
-            Diameter = arrowDiam, Fill = Brushes.Black,
+            Diameter = arrowDiam, Fill = DimensionArrowBrush,
         });
         root.Children.Add(new BillboardTextVisual3D
         {
