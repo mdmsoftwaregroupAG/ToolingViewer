@@ -26,7 +26,12 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
+    <!-- WinExe (Windows-Subsystem) statt Exe (Konsolen-Subsystem): der Prozess
+         bekommt KEIN Konsolenfenster — kein Aufblitzen, wenn die CLI aus anderer
+         Software oder per Doppelklick gestartet wird. Alle Ausgaben gehen ohnehin
+         ins Datei-Log (%LOCALAPPDATA%\MdmTooling\logs). Der Aufrufer kann weiter
+         auf das Prozessende warten und den Exit-Code auswerten. -->
+    <OutputType>WinExe</OutputType>
     <!-- net9.0-windows (ohne WPF): das Tool ist Windows-only (Registry NET_PATH +
          native mdm_gtcparser.dll). Deklariert die Windows-Plattform, damit der
          Registry-Zugriff ohne CA1416-Warnung sauber ist. -->

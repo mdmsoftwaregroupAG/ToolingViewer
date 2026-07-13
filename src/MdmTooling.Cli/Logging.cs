@@ -10,6 +10,14 @@ namespace MdmTooling.Cli;
 /// nachvollziehbar.
 internal static class RunLog
 {
+    /// Obergrenze pro Logdatei. Läuft die Tagesdatei darüber, wird sie einmalig
+    /// zur .1-Sicherung rotiert und frisch begonnen (⇒ max. ~2×5 MB pro Tag).
+    private const long MaxBytes = 5L * 1024 * 1024; // 5 MB
+
+    /// Aufbewahrung: Tageslogs älter als so viele Tage werden beim Start gelöscht,
+    /// damit die Platte über die Zeit nicht durch alte Dateien vollläuft.
+    private const int RetentionDays = 30;
+
     private static StreamWriter? _file;
 
     /// Pfad der aktuell geschriebenen Logdatei (null, wenn kein Log angelegt
@@ -27,6 +35,12 @@ internal static class RunLog
             Directory.CreateDirectory(dir);
             // Eine Datei pro Tag; jeder Aufruf wird angehängt (append).
             var path = Path.Combine(dir, $"cli-{DateTime.Now:yyyyMMdd}.log");
+
+            // Vor dem Öffnen: 5-MB-Grenze prüfen (ggf. rotieren) und alte Logs
+            // aufräumen. Best-effort — schlägt eins fehl, läuft das Logging weiter.
+            RollIfTooBig(path);
+            PruneOldLogs(dir);
+
             _file = new StreamWriter(path, append: true, Encoding.UTF8) { AutoFlush = true };
             LogPath = path;
 
@@ -61,6 +75,47 @@ internal static class RunLog
     {
         try { _file?.WriteLine($"----- Ende, Exit-Code {exitCode} -----"); }
         catch { /* best-effort */ }
+    }
+
+    /// Rotiert die Logdatei, wenn sie die 5-MB-Grenze erreicht hat: die aktuelle
+    /// Datei wird zur einmaligen .1-Sicherung (eine ältere .1 wird überschrieben),
+    /// danach beginnt der Aufruf mit einer frischen Datei. Da die CLI je Aufruf nur
+    /// wenige Zeilen schreibt, genügt die Prüfung beim Start.
+    private static void RollIfTooBig(string path)
+    {
+        try
+        {
+            var fi = new FileInfo(path);
+            if (!fi.Exists || fi.Length < MaxBytes) return;
+
+            var backup = Path.ChangeExtension(path, ".1.log"); // cli-<datum>.1.log
+            if (File.Exists(backup)) File.Delete(backup);
+            File.Move(path, backup);
+        }
+        catch
+        {
+            // Rotation fehlgeschlagen (z.B. Datei gesperrt) — im Zweifel weiter
+            // anhängen, lieber ein zu großes Log als gar keins.
+        }
+    }
+
+    /// Löscht Tageslogs (inkl. .1-Sicherungen), die älter als <see cref="RetentionDays"/>
+    /// sind — verhindert, dass sich die Logs über Monate unbegrenzt ansammeln.
+    private static void PruneOldLogs(string dir)
+    {
+        try
+        {
+            var cutoff = DateTime.Now.AddDays(-RetentionDays);
+            foreach (var f in Directory.EnumerateFiles(dir, "cli-*.log"))
+            {
+                try { if (File.GetLastWriteTime(f) < cutoff) File.Delete(f); }
+                catch { /* einzelne Datei überspringen */ }
+            }
+        }
+        catch
+        {
+            // Verzeichnis nicht lesbar o.ä. — best-effort.
+        }
     }
 
     private static string LogDir()
