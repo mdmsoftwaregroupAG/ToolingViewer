@@ -59,7 +59,7 @@
       "auto_detected": false
     },
     "101:0": {
-      "description": "Zylindrischer Fräser (NX / SX / MFC) — ER-Spannzangen-Werkzeug. Val7 < 0 = Fase (CHW), Val7 > 0 = Eckenradius (RE)",
+      "description": "Zylindrischer Fräser (NX / SX / MFC) — ER-Spannzangen-Werkzeug. Val7 < 0 = Fase (CHW), Val7 > 0 = Eckenradius (RE). Freischnitt: nur Val21=DN (Neck Diameter) gemappt (DB: 11 Komponenten, z.B. 7.5 bei DC=8). Freischnitt als Body-Taper-Einzelsegment: Val18→BHTA (Hals-Konuswinkel), Val19→LB (Hals-/Body-Länge), Val21→DN;BD (Hals-/Body-Durchmesser). Falsche Codes RAR/RAL/LN/PL entfernt. Hinweis: Referenzpaket nutzt 2 Segmente (zylindrisch + konisch); BHTA ggf. /2 (MDM-Voll- vs ISO-Halbwinkel) — in Mastercam verifizieren.",
       "gtc_generic_class_id": "MILSQS",
       "gtc_vendor_class_id": "MILSQS_MZYL01",
       "tool_type": "tool_item",
@@ -77,7 +77,198 @@
         "Val12": "RPMX",
         "Val13": "ZEFF",
         "Val14": "CEDC",
-        "Val15": "NOI"
+        "Val15": "NOI",
+        "Val18": "BHTA",
+        "Val19": "LB",
+        "Val21": "DN;BD"
+      },
+      "conditional_value_to_property": {
+        "Val7": { "positive": "RE", "negative": "CHW" }
+      },
+      "static_properties": {
+        "HAND": "R",
+        "BMC": "H",
+        "MTP": "S"
+      },
+      "oal_val": "Val5",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "ZYL-01",
+          "value_to_property": {
+            "Val1": "DCON",
+            "Val11": "LSC"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "102:0": {
+      "description": "Schaftfräser-Variante (100-Serie, MILSQS) — Mapping 1:1 von 101:0 übernommen (gleiches Val1-15-Profil in der DB verifiziert: 569 Komponenten). Basis-Val-Semantik analog Schaftfräser ANGENOMMEN, nicht einzeln verifiziert. Val7 < 0 = Fase (CHW), Val7 > 0 = Eckenradius (RE). Freischnitt: nur Val21=DN (Neck Diameter) gemappt. Freischnitt als Body-Taper-Einzelsegment: Val18→BHTA (Hals-Konuswinkel), Val19→LB (Hals-/Body-Länge), Val21→DN;BD (Hals-/Body-Durchmesser). Falsche Codes RAR/RAL/LN/PL entfernt. Hinweis: Referenzpaket nutzt 2 Segmente (zylindrisch + konisch); BHTA ggf. /2 (MDM-Voll- vs ISO-Halbwinkel) — in Mastercam verifizieren. In DB bisher KEINE Freischnitt-Werte (Val16-21 leer) — Mapping greift erst bei zukünftigen Daten.",
+      "gtc_generic_class_id": "MILSQS",
+      "gtc_vendor_class_id": "MILSQS_MZYL01",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1": "DC",
+        "Val2": "APMX",
+        "Val3": "LU",
+        "Val4": "GAMF",
+        "Val5": "OAL",
+        "Val6": "ZEFP",
+        "Val8": "DMM",
+        "Val9": "LF",
+        "Val10": "WT",
+        "Val11": "LS",
+        "Val12": "RPMX",
+        "Val13": "ZEFF",
+        "Val14": "CEDC",
+        "Val15": "NOI",
+        "Val18": "BHTA",
+        "Val19": "LB",
+        "Val21": "DN;BD"
+      },
+      "conditional_value_to_property": {
+        "Val7": { "positive": "RE", "negative": "CHW" }
+      },
+      "static_properties": {
+        "HAND": "R",
+        "BMC": "H",
+        "MTP": "S"
+      },
+      "oal_val": "Val5",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "ZYL-01",
+          "value_to_property": {
+            "Val1": "DCON",
+            "Val11": "LSC"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "103:0": {
+      "description": "Schaftfräser-Variante (100-Serie, MILSQS) — Mapping 1:1 von 101:0 übernommen (gleiches Val1-15-Profil in der DB verifiziert: 52 Komponenten). Basis-Val-Semantik analog Schaftfräser ANGENOMMEN, nicht einzeln verifiziert. Val7 < 0 = Fase (CHW), Val7 > 0 = Eckenradius (RE). Freischnitt: nur Val21=DN (Neck Diameter) gemappt. Freischnitt als Body-Taper-Einzelsegment: Val18→BHTA (Hals-Konuswinkel), Val19→LB (Hals-/Body-Länge), Val21→DN;BD (Hals-/Body-Durchmesser). Falsche Codes RAR/RAL/LN/PL entfernt. Hinweis: Referenzpaket nutzt 2 Segmente (zylindrisch + konisch); BHTA ggf. /2 (MDM-Voll- vs ISO-Halbwinkel) — in Mastercam verifizieren. In DB bisher nur DN/Val21 befüllt (7 Komponenten).",
+      "gtc_generic_class_id": "MILSQS",
+      "gtc_vendor_class_id": "MILSQS_MZYL01",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1": "DC",
+        "Val2": "APMX",
+        "Val3": "LU",
+        "Val4": "GAMF",
+        "Val5": "OAL",
+        "Val6": "ZEFP",
+        "Val8": "DMM",
+        "Val9": "LF",
+        "Val10": "WT",
+        "Val11": "LS",
+        "Val12": "RPMX",
+        "Val13": "ZEFF",
+        "Val14": "CEDC",
+        "Val15": "NOI",
+        "Val18": "BHTA",
+        "Val19": "LB",
+        "Val21": "DN;BD"
+      },
+      "conditional_value_to_property": {
+        "Val7": { "positive": "RE", "negative": "CHW" }
+      },
+      "static_properties": {
+        "HAND": "R",
+        "BMC": "H",
+        "MTP": "S"
+      },
+      "oal_val": "Val5",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "ZYL-01",
+          "value_to_property": {
+            "Val1": "DCON",
+            "Val11": "LSC"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "104:0": {
+      "description": "Schaftfräser-Variante (100-Serie, MILSQS) — Mapping 1:1 von 101:0 übernommen (gleiches Val1-15-Profil in der DB verifiziert: 10 Komponenten). Basis-Val-Semantik analog Schaftfräser ANGENOMMEN, nicht einzeln verifiziert. Val7 < 0 = Fase (CHW), Val7 > 0 = Eckenradius (RE). Freischnitt: nur Val21=DN (Neck Diameter) gemappt. Freischnitt als Body-Taper-Einzelsegment: Val18→BHTA (Hals-Konuswinkel), Val19→LB (Hals-/Body-Länge), Val21→DN;BD (Hals-/Body-Durchmesser). Falsche Codes RAR/RAL/LN/PL entfernt. Hinweis: Referenzpaket nutzt 2 Segmente (zylindrisch + konisch); BHTA ggf. /2 (MDM-Voll- vs ISO-Halbwinkel) — in Mastercam verifizieren. In DB bisher KEINE Freischnitt-Werte (Val16-21 leer).",
+      "gtc_generic_class_id": "MILSQS",
+      "gtc_vendor_class_id": "MILSQS_MZYL01",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1": "DC",
+        "Val2": "APMX",
+        "Val3": "LU",
+        "Val4": "GAMF",
+        "Val5": "OAL",
+        "Val6": "ZEFP",
+        "Val8": "DMM",
+        "Val9": "LF",
+        "Val10": "WT",
+        "Val11": "LS",
+        "Val12": "RPMX",
+        "Val13": "ZEFF",
+        "Val14": "CEDC",
+        "Val15": "NOI",
+        "Val18": "BHTA",
+        "Val19": "LB",
+        "Val21": "DN;BD"
+      },
+      "conditional_value_to_property": {
+        "Val7": { "positive": "RE", "negative": "CHW" }
+      },
+      "static_properties": {
+        "HAND": "R",
+        "BMC": "H",
+        "MTP": "S"
+      },
+      "oal_val": "Val5",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "connection_code": "ZYL-01",
+          "value_to_property": {
+            "Val1": "DCON",
+            "Val11": "LSC"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "105:0": {
+      "description": "Schaftfräser-Variante (100-Serie, MILSQS) — Mapping 1:1 von 101:0 übernommen (gleiches Val1-15-Profil in der DB verifiziert: 8 Komponenten). Basis-Val-Semantik analog Schaftfräser ANGENOMMEN, nicht einzeln verifiziert. Val7 < 0 = Fase (CHW), Val7 > 0 = Eckenradius (RE). Freischnitt: nur Val21=DN (Neck Diameter) gemappt. Freischnitt als Body-Taper-Einzelsegment: Val18→BHTA (Hals-Konuswinkel), Val19→LB (Hals-/Body-Länge), Val21→DN;BD (Hals-/Body-Durchmesser). Falsche Codes RAR/RAL/LN/PL entfernt. Hinweis: Referenzpaket nutzt 2 Segmente (zylindrisch + konisch); BHTA ggf. /2 (MDM-Voll- vs ISO-Halbwinkel) — in Mastercam verifizieren. In DB bisher KEINE Freischnitt-Werte (Val16-21 leer).",
+      "gtc_generic_class_id": "MILSQS",
+      "gtc_vendor_class_id": "MILSQS_MZYL01",
+      "tool_type": "tool_item",
+      "value_to_property": {
+        "Val1": "DC",
+        "Val2": "APMX",
+        "Val3": "LU",
+        "Val4": "GAMF",
+        "Val5": "OAL",
+        "Val6": "ZEFP",
+        "Val8": "DMM",
+        "Val9": "LF",
+        "Val10": "WT",
+        "Val11": "LS",
+        "Val12": "RPMX",
+        "Val13": "ZEFF",
+        "Val14": "CEDC",
+        "Val15": "NOI",
+        "Val18": "BHTA",
+        "Val19": "LB",
+        "Val21": "DN;BD"
       },
       "conditional_value_to_property": {
         "Val7": { "positive": "RE", "negative": "CHW" }
@@ -103,7 +294,7 @@
       "auto_detected": false
     },
     "30:0": {
-      "description": "Spiralbohrer HSS/E DIN1897 (Vollbohrer). Erweitertes Form-Set verifiziert via Sample 113020 6,7: Val1=DC=6.7, Val2=LU=27.15 (Mastercam 'Cutting length'), Val3=APMX;LCF=56 (Form-Label 'Max. Tiefe(LCF)' — APMX=depth-of-cut-max UND LCF=length-chip-flute beide emittieren, da CAM-Systeme unterschiedlich lesen), Val4=SIG=135 (Spitzenwinkel/point angle), Val5=OAL=70, Val6=NOF=2 (Anzahl Schneiden, nicht im Form-UI), Val7=FHA=38 (Spiralwinkel/flute helix angle), Val10=DMM/DCON=6.7 (Schaftdurchmesser). Erweiterte Form-Felder (ab Val16): Val16=Hals Typ (kategorisch 1/2/3, KEIN ISO13399-Code, daher unmapped), Val17=Winkel Rechts→RAR=60, Val18=Winkel Links→RAL=61, Val19=Länge Freischnitt→LN (neck length, relief-Grinding-Länge)=53, Val20=Vorspannlänge→LAS;LPR;OVHX=56 (LAS=tool assembly length ist DAS Property das Mastercam als 'Shoulder length' anzeigt — ohne LAS fällt Mastercam auf LU zurueck und zeigt fälschlich 'Shoulder length=Cutting length'; Sandvik 8652399 emittiert LAS=43+OVHX=43, daher beide Codes für maximale CAM-Kompatibilität), Val21=Halsdurchmesser→DN=6.6.",
+      "description": "Spiralbohrer HSS/E DIN1897 (Vollbohrer). Erweitertes Form-Set verifiziert via Sample 113020 6,7: Val1=DC=6.7, Val2=LU=27.15 (Mastercam 'Cutting length'), Val3=APMX;LCF=56 (Form-Label 'Max. Tiefe(LCF)' — APMX=depth-of-cut-max UND LCF=length-chip-flute beide emittieren, da CAM-Systeme unterschiedlich lesen), Val4=SIG=135 (Spitzenwinkel/point angle), Val5=OAL=70, Val6=NOF=2 (Anzahl Schneiden, nicht im Form-UI), Val7=FHA=38 (Spiralwinkel/flute helix angle), Val10=DMM/DCON=6.7 (Schaftdurchmesser). Freischnitt/Neck-Felder (Val16-21) werden für Bohrer bewusst NICHT gemappt: die MDM-Neck-Geometrie mit Freischnitt-Winkeln ist auf Spiralbohrer nicht anwendbar (User-Feedback 2026-06). Val20 (Tip Length) bleibt unmapped; bei Bedarf kann die frühere Vorspannlänge→LAS;LPR;OVHX wieder eingetragen werden.",
       "gtc_generic_class_id": "DRLFIS",
       "gtc_vendor_class_id": "DRLFIS_MZYLA",
       "tool_type": "tool_item",
@@ -115,12 +306,7 @@
         "Val5":  "OAL",
         "Val6":  "NOF",
         "Val7":  "FHA",
-        "Val10": "DMM;DCON",
-        "Val17": "RAR",
-        "Val18": "RAL",
-        "Val19": "LN",
-        "Val20": "LAS;LPR;OVHX",
-        "Val21": "DN"
+        "Val10": "DMM;DCON"
       },
       "oal_val": "Val5",
       "dc_val": "Val1",
@@ -207,7 +393,7 @@
       "auto_detected": false
     },
     "100:0": {
-      "description": "Schaftfräser (VHM / HSS) — Val7 < 0 = Fase (CHW), Val7 > 0 = Eckenradius (RE)",
+      "description": "Schaftfräser (VHM / HSS) — Val7 < 0 = Fase (CHW), Val7 > 0 = Eckenradius (RE). Freischnitt (Sample 203207 16, DC=16): NUR Val21=DN (Neck Diameter=15.5) wird gemappt — das entspricht dem flachen 'neck diameter' im GO2cam/Sandvik-Referenzpaket. Die Codes RAR/RAL/LN/PL waren falsch (kommen im Referenz-p21 nicht vor) und sind entfernt. Stattdessen Body-Taper-Einzelsegment: Val18→BHTA (Hals-Konuswinkel), Val19→LB (Hals-/Body-Länge), Val21→DN;BD (Hals-/Body-Durchmesser) — die native DLL emittiert diese flachen Codes als Body-Taper-Property (verifiziert). Hinweis: Referenzpaket nutzt 2 Segmente (zylindrisch 0° + konisch 30°), wir aktuell 1; BHTA ggf. /2 (MDM-Voll- vs ISO-Halbwinkel) — in Mastercam verifizieren. Früheres scoped Val20=KAPR ebenfalls entfernt.",
       "gtc_generic_class_id": "MILSQS",
       "gtc_vendor_class_id": "MILSQS_MZYL01",
       "tool_type": "tool_item",
@@ -225,13 +411,13 @@
         "Val12": "RPMX",
         "Val13": "ZEFF",
         "Val14": "CEDC",
-        "Val15": "NOI"
+        "Val15": "NOI",
+        "Val18": "BHTA",
+        "Val19": "LB",
+        "Val21": "DN;BD"
       },
       "conditional_value_to_property": {
         "Val7": { "positive": "RE", "negative": "CHW" }
-      },
-      "scoped_properties": {
-        "Val20": { "code": "KAPR", "name_scope": "titp" }
       },
       "static_properties": {
         "HAND": "R",
@@ -255,7 +441,7 @@
       "auto_detected": false
     },
     "110:0": {
-      "description": "Kugelfräser / Ball-Nose-Schaftfräser (Sandvik MILBNSS-Konvention, 1:1 nachgebaut aus gtc-package Hydro Kugel 8560629). MDM-Form-Felder → DB-Val-Belegung verifiziert via Sample 227000.1300: Val1=DC=6, Val2=APMX=7, Val3=LU=15, Val4=FHA=30 (Spiralwinkel), Val5=LF/OAL=80, Val6=ZEFP=2, Val7=NULL, **Val8=Rampenwinkel=4° (Helix-max-Zustellung in Grad — KEIN ISO13399-Code, daher unmaped)**, Val9=NULL. Schaftdurchmesser (Form=6) und Halsdurchmesser (Form=5) sind in der DB-Val-Tabelle für diesen Tool-Typ NICHT gepflegt. Schaft-Ø wird im GTC-Catalog ueber den ApplyConnectionInterfaces-Empty-Properties-Fallback (DCON = dc_val = Val1 = DC = 6) gesetzt, im Viewer via DeriveShankDiameter aus der Mesh-Geometrie.",
+      "description": "Kugelfräser / Ball-Nose-Schaftfräser (Sandvik MILBNSS-Konvention, 1:1 nachgebaut aus gtc-package Hydro Kugel 8560629). MDM-Form-Felder → DB-Val-Belegung verifiziert via Sample 227000.1300: Val1=DC=6, Val2=APMX=7, Val3=LU=15, Val4=FHA=30 (Spiralwinkel), Val5=LF/OAL=80, Val6=ZEFP=2, Val7=NULL, **Val8=Rampenwinkel=4° (Helix-max-Zustellung in Grad — KEIN ISO13399-Code, daher unmaped)**, Val9=NULL. Schaftdurchmesser (Form=6) und Halsdurchmesser (Form=5) sind in der DB-Val-Tabelle für diesen Tool-Typ NICHT gepflegt. Schaft-Ø wird im GTC-Catalog ueber den ApplyConnectionInterfaces-Empty-Properties-Fallback (DCON = dc_val = Val1 = DC = 6) gesetzt, im Viewer via DeriveShankDiameter aus der Mesh-Geometrie. Freischnitt: nur Val21=DN (Neck Diameter) gemappt (DB: 5 Komponenten). Freischnitt als Body-Taper-Einzelsegment: Val18→BHTA (Hals-Konuswinkel), Val19→LB (Hals-/Body-Länge), Val21→DN;BD (Hals-/Body-Durchmesser). Falsche Codes RAR/RAL/LN/PL entfernt. Hinweis: Referenzpaket nutzt 2 Segmente (zylindrisch + konisch); BHTA ggf. /2 (MDM-Voll- vs ISO-Halbwinkel) — in Mastercam verifizieren.",
       "gtc_generic_class_id": "MILBNSS",
       "gtc_vendor_class_id": "MILBNSS_MZYL01",
       "tool_type": "tool_item",
@@ -265,7 +451,10 @@
         "Val3":  "LU",
         "Val4":  "FHA",
         "Val5":  "LF;OAL",
-        "Val6":  "ZEFP;ZEFF"
+        "Val6":  "ZEFP;ZEFF",
+        "Val18": "BHTA",
+        "Val19": "LB",
+        "Val21": "DN;BD"
       },
       "static_properties": {
         "HAND": "R",
@@ -312,6 +501,40 @@
           "connection_code": "ZYL-01",
           "value_to_property": {
             "Val9": "DCON"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "1:15": {
+      "description": "Bohrstangenhalter / Aufsteckhalter (HSK/SK → ZYL/ABS). Datengetrieben (ClampMe=Maschine, ClampNext=Werkstück), 37 Komponenten in der Gruppe. Form-Felder (Eigenschaften-Tab) → Vals verifiziert via HA6.B32.K01.090 (ClampMe=HSKA63, ClampNext=ZYLS32): Val1=Durchmesser(DCON)=32, Val2=Minimale Einspannlänge(LSCMN)=0, Val3=Nominal Länge(LF)=90, Val4=Spannlänge(LB)=66, Val5=Aussendurchmesser(BD)=56, Val6=Gesamtlänge(OAL)=121.9, Val7=Kollisions Ø(DCX)=63. Vendor-Class via Template ADPRS_M{ClampMe}_W{ClampNext}.",
+      "gtc_generic_class_id": "ADPRS",
+      "gtc_vendor_class_id": "ADPRS_M{ClampMe}_W{ClampNext}",
+      "tool_type": "adaptive_item",
+      "value_to_property": {
+        "Val1": "DCON",
+        "Val2": "LSCMN",
+        "Val3": "LF",
+        "Val4": "LB",
+        "Val5": "BD",
+        "Val6": "OAL",
+        "Val7": "DCX"
+      },
+      "oal_val": "Val6",
+      "lf_val": "Val3",
+      "dc_val": "Val1",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "from_db": "ClampMe",
+          "value_to_property": {}
+        },
+        {
+          "side": "workpiece",
+          "from_db": "ClampNext",
+          "value_to_property": {
+            "Val1": "DCON"
           }
         }
       ],
@@ -808,6 +1031,15 @@
           "value_to_property": { "Val5": "DCON" }
         }
       ],
+      "variants": [
+        {
+          "match_clamp_next": "HIP",
+          "connection_interfaces": [
+            { "side": "machine",   "from_db": "ClampMe",   "value_to_property": { "Val5": "DCON" } },
+            { "side": "workpiece", "from_db": "ClampNext", "value_to_property": { "Val1": "DCON" } }
+          ]
+        }
+      ],
       "auto_detected": false
     },
     "140:0": {
@@ -1056,7 +1288,7 @@
       "auto_detected": false
     },
     "35:0": {
-      "description": "Wendeplattenbohrer (Indexable Insert Drill, Sandvik-Klasse DRLFIA). Beispiele: DM53 Kaiser-Style 336.653 (Val1=DC=53, Val2=NOI=3 inserts, Val3=LU=160, Val4=KAPR=180, Val5=OAL=252, Val7=DCONMS=25, Val8=BLN=106). CoroDrill 880 (880-D1700L20-03): Val1=17, Val2=6, Val3=72, Val4=180, Val5=119, Val7=0 (Weldon-flat), Val8=54.",
+      "description": "Wendeplattenbohrer / Bohrspitze (Indexable Insert Drill, Sandvik-Klasse DRLFIA). Val4=SIG (Spitzenwinkel/point angle, NICHT KAPR — verifiziert via WP-Bohrer 231630 24,5 SIG=135, Bohrspitze 152A SIG=132, Kaiser 336.653 'flach' SIG=180). ACHTUNG HETEROGENE SAMMELGRUPPE: 35:0 enthält strukturell unterschiedliche Bohrer-Subtypen mit ABWEICHENDEN Val-Layouts (Val2 mal NOI/insert-count [Kaiser], mal Schneidenlänge [Garant WP-Bohrer], mal 0; Val6 mal DCX [231630], mal Schneidenzahl=2 [231600 HiPer-Wechselkopf]). Das aktuelle Mapping (Val1=DC;DCX, Val2=NOI, Val3=LU;LCF, Val5=OAL;LF, Val6=DCX, Val7=DCONMS, Val8=BLN) ist NUR für den Kaiser-/CoroDrill-Typ verifiziert; für Garant-WP-Bohrer (231630) sind Val2/Val6 abweichend. Vollständige Korrektheit erfordert per-Variante-Unterscheidung (z.B. nach ClampMe/Hersteller) — derzeit nicht im Mapping-Mechanismus.",
       "gtc_generic_class_id": "DRLFIA",
       "gtc_vendor_class_id": "DRLFIA_MZYL01",
       "tool_type": "tool_item",
@@ -1064,7 +1296,7 @@
         "Val1": "DC;DCX",
         "Val2": "NOI",
         "Val3": "LU;LCF",
-        "Val4": "KAPR",
+        "Val4": "SIG",
         "Val5": "OAL;LF",
         "Val6": "DCX",
         "Val7": "DCONMS",
@@ -1075,6 +1307,24 @@
       "axis": "X",
       "connection_interfaces": [
         { "side": "machine", "connection_code": "ZYL-01", "value_to_property": { "Val7": "DCON" } }
+      ],
+      "variants": [
+        {
+          "match_clamp_me": "HIP",
+          "gtc_generic_class_id": "DRLFIS",
+          "gtc_vendor_class_id": "DRLFIS_M{ClampMe}",
+          "value_to_property": {
+            "Val1": "DC;DCX",
+            "Val2": "APMX;LCF",
+            "Val3": "LU",
+            "Val4": "SIG",
+            "Val5": "OAL;LF",
+            "Val6": "DCX"
+          },
+          "connection_interfaces": [
+            { "side": "machine", "from_db": "ClampMe", "value_to_property": {} }
+          ]
+        }
       ],
       "auto_detected": false
     },
@@ -1148,6 +1398,140 @@
           "value_to_property": { "Val1": "DCON" }
         }
       ],
+      "auto_detected": false
+    },
+    "300:0": {
+      "description": "Drehstahl / Wendeplatten-Drehhalter aussen (ISO 5608, z.B. Hoffmann ECO SCLCR2525X09 = 260002 25/09). Group 300 = externe Klemmhalter, 516 Komponenten, ALLE Plattenformen (C/D/V/S/T/W/R) und BEIDE Schneidrichtungen (R/L) im selben Group:Sub-Key. GTC-Klasse TRNGEI (External turning tool - indexable; aus GTC_generic_hierarchy_V1R10_Rev12: TRN>TRNG>TRNGE>TRNGEI). STAND 2026-06: NUR GEOMETRIE gemappt — gegen die beiden MDM-Form-Images UND die Sandvik-Referenz Drehstahl.p21 (QS-SCLCR 2525 09C) verifiziert, ISO-Codes per BSU-ID gegengeprueft. Val1=L (SchneidenlaengeL=9.67), Val2=HBL (Auskraglaenge LH=24.5; Sandvik head-bottom-offset=24), Val3=WF (Kopfbreite=19.5), Val4=OAL;LF (Gesamtlaenge=96), Val5=RE (Eckenradius=0.8; Sandvik 0.794), Val6=EPSR (Keilwinkel/insert included angle: C=80/D=55/V=35/S=90/T=60/W=80 — datengetrieben korrekt), Val24=H;B (Schaft quadratisch 16/20/25). Statik BMC=S (Material Stahl), FMT=EXT (TRNGEI ist per Definition external). Vendor-Class datengetrieben: TRNGEI_W{ClampNext=Wendeplattenkennung}_M{ClampMe=Schaft-/Klemmhalter-Interface, z.B. KH25}. NOCH NICHT GEMAPPT (folgt; Werte sind im ISO-5608-Code SCLCR2525X09 codiert, brauchen Engine-Erweiterung zum Code-Parsing): KAPR (Einstellwinkel — Val7 ist ein OPAKER Code 190/215/142/180, NICHT Grad; echte KAPR haengt vom Halterstil ab: SCLC/PCLN/PWLN/DCLN=95, SDJC/PDJN/DDJN=93, PSSN=45), HAND (R/L — Direction-Spalte ist NULL fuer alle 516, Hand steht nur im Haltercode-Buchstaben), SC (Plattenform C/D/V/S/W — liegt in der Design-String-Spalte, kein Val-Slot), CEATC, sowie Freiwinkel(->AN, Val8)/Neigungswinkel(->LAMS, Val9) (in DB aktuell 0). Kein dc_val (Drehwerkzeug hat keinen rotierenden Schneid-Ø); OAL via Val4 fuer den Stacker.",
+      "gtc_generic_class_id": "TRNGEI",
+      "gtc_vendor_class_id": "TRNGEI_W{ClampNext}_M{ClampMe}",
+      "tool_type": "tool_item",
+      "column_to_property": {
+        "Direction": "HAND"
+      },
+      "value_to_property": {
+        "Val1": "L",
+        "Val2": "HBL",
+        "Val3": "WF",
+        "Val4": "OAL;LF",
+        "Val5": "RE",
+        "Val6": "EPSR",
+        "Val24": "H;B"
+      },
+      "static_properties": {
+        "BMC": "S",
+        "FMT": "EXT"
+      },
+      "oal_val": "Val4",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "from_db": "ClampMe",
+          "value_to_property": {
+            "Val24": "H;B"
+          }
+        }
+      ],
+      "auto_detected": false
+    },
+    "350:0": {
+      "description": "Gewindedreh-Halter aussen (MDM-Gruppe 350 'Gewindedrehen Aussen', z.B. Sandvik QS-266-RFA2525-16C = DB-ID000003). Form-Layout IDENTISCH zu Gruppe 300 (Drehstahl) — via MDM-Form-Screenshots verifiziert: Val1=SchneidenlaengeL=10, Val2=Auskraglaenge(LH)=30 (Sandvik head-bottom-offset=30 ✓), Val3=Kopfbreite(WF)=13.35, Val4=Gesamtlaenge(LF)=112.675 (Sandvik OAL=114). GTC-Klasse TRNTHEI (External thread turning - indexable; aus Sandvik-Vorlage package_assortment). Familien-PLIB-Klasse 71E01A05104CF (= TRNGEI, via tool_family_registry). Statik BMC=S (Stahl), FMT=EXT. Vendor-Class datengetrieben TRNTHEI_W{ClampNext=Wendeplatte, z.B. 2*RG-16*}_M{ClampMe=Schaft, z.B. KH25} — Sandvik nutzt TRNTHEI_WSV$$TC_MVKT01 (andere Tokens; diese stehen NICHT in der DB). NICHT in DB vorhanden (daher nicht gemappt, wie bei 300:0): KAPR/HAND/Spanwinkel/Coolant-Details/Schaft (Val24 leer). Scope laut User: Struktur + Nullpunkte + vorhandene DB-Daten.",
+      "gtc_generic_class_id": "TRNTHEI",
+      "gtc_vendor_class_id": "TRNTHEI_W{ClampNext}_M{ClampMe}",
+      "connection_aliases": {
+        "2*RG-16*": "RG16"
+      },
+      "tool_type": "tool_item",
+      "column_to_property": {
+        "Direction": "HAND"
+      },
+      "designation_parser": {
+        "source": "designation",
+        "pattern": "(?<sys>\\d{3})-(?<hand>[RL])(?<style>[A-Z]+?)(?<shank>\\d{4})-(?<seat>\\d+)",
+        "groups": { "seat": "SSC" }
+      },
+      "value_to_property": {
+        "Val1": "L",
+        "Val2": "HBL",
+        "Val3": "WF",
+        "Val4": "OAL;LF",
+        "Val5": "RE",
+        "Val6": "EPSR",
+        "Val24": "H;B"
+      },
+      "static_properties": {
+        "BMC": "S",
+        "FMT": "EXT"
+      },
+      "oal_val": "Val4",
+      "axis": "X",
+      "connection_interfaces": [
+        {
+          "side": "machine",
+          "from_db": "ClampMe",
+          "value_to_property": {
+            "Val24": "H;B"
+          }
+        },
+        {
+          "side": "workpiece",
+          "connection_code": "RG-16",
+          "static_properties": {
+            "IIC": "RG-16",
+            "MTP": "S",
+            "SC": "T"
+          },
+          "value_to_property": {}
+        }
+      ],
+      "auto_detected": false
+    },
+    "1000:12": {
+      "description": "Gewinde-/Einstech-Wendeplatte (Sandvik 254RG-16CC01-110, GTC-Klasse INSCPRFG) als SEPARATES GTC-Produkt. Override der Wildcard 1000:* (die alle Inserts als ITINSRT mit include_in_catalog=false aus dem Katalog filtert, weil Fraes-Inserts pre-merged in die Cutter-STP eingebacken werden). Fuer Dreh-/Gewindewerkzeuge emittiert Sandvik die Platte als eigenstaendiges INSCPRFG-Item, das in der Assembly an der Halter-{CSW} sitzt (Identitaets-Transform). MDM-Form 'Wendeplatten Einstechen' (Screenshot verifiziert) → Sandvik-INSCPRFG-Codes: Val1=Schneidenlaenge(L)=1.3→CDX (Sandvik cutting depth max=1.3 ✓), Val2=Breite(L/IC)=1.2→CW (cutting width; Sandvik 1.1), Val3=Innerdurchmesser(IC)=4→IC (Sandvik 9.525), Val4=Dicke(S)=3.96→S (insert thickness; Sandvik 3.969), Val5=Radius=0.08→RE (Sandvik 0.08 ✓), Val6=Winkel=90→EPSR (Sandvik insert included angle=60), Val7=Steigung→TP. include_in_catalog=true + Klasse != ITINSRT verhindert den ITINSRT-Chain-Filter im CatalogBuilder/Assembly. Vendor-Class Sandvik=INSCPRFG_MSV$$TC (Token nicht in DB) → Fallback INSCPRFG_DEFAULT.",
+      "gtc_generic_class_id": "INSCPRFG",
+      "gtc_vendor_class_id": "INSCPRFG_MSV$$TC",
+      "assembly_class": "TRNPEI",
+      "tool_type": "cutting_insert",
+      "include_in_catalog": true,
+      "column_to_property": {
+        "Direction": "HAND"
+      },
+      "designation_parser": {
+        "source": "designation",
+        "pattern": "^(?<sys>\\d+)(?<type>[A-Z]+)-(?<seat>\\d+)",
+        "groups": { "seat": "SSC", "type": "SC" },
+        "value_maps": { "type": { "RG": "T" } }
+      },
+      "static_properties": {
+        "CECC": "E",
+        "TSYC": "254R/LG",
+        "IIC": "SV$$TC16T3$$8$BA$$$"
+      },
+      "property_classes": {
+        "SC": "71DDA089C8D1E#003",
+        "SSC": "71DDA089C8D1E#003",
+        "EPSR": "71DDA089C8D1E#003",
+        "S": "71DDA089C8D1E#003",
+        "HAND": "71DDA089C8D1E#003",
+        "TSYC": "71DDA089C8D1E#003",
+        "IIC": "71DDA089C8D1E#003",
+        "CECC": "71DD6C8C4F46C#001",
+        "IC": "71DD7032B51CD#001",
+        "CDX": "71DD700BFD9B9#003",
+        "CW": "71DD700BFD9B9#003",
+        "RE": "71DD700BFD9B9#003"
+      },
+      "value_to_property": {
+        "Val1": "CDX",
+        "Val2": "CW",
+        "Val3": "IC",
+        "Val4": "S",
+        "Val5": "RE",
+        "Val6": "EPSR",
+        "Val7": "TP"
+      },
+      "dc_val": "Val3",
+      "axis": "X",
       "auto_detected": false
     }
   }

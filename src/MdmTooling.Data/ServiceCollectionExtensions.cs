@@ -8,7 +8,8 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddMdmData(this IServiceCollection services, string connectionString)
     {
-        services.AddDbContext<MdmDbContext>(opt => opt.UseSqlServer(connectionString));
+        services.AddDbContext<MdmDbContext>(opt =>
+            opt.UseSqlServer(connectionString, o => o.UseCompatibilityLevel(120)));
         services.AddScoped<AssemblyRepository>();
         return services;
     }

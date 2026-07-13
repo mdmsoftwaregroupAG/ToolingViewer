@@ -96,6 +96,33 @@ public class AssemblyRepository
         )).ToList();
     }
 
+    /// Löst die CAM-/Maschinen-Werkzeugnummer (<c>Tool_NcLists.T_NO</c>) einer
+    /// Baugruppe in einer MDM-Operation auf — die GO2cam-„specific number".
+    /// Match-Achse: <c>Tool_NcLists.ToolAsm_ID</c> (getrimmt) == <paramref name="manufactId"/>
+    /// (getrimmt) bei <c>MDM_OP_NO == opNo</c>. Liefert die erste T_NO in
+    /// CAM-Reihenfolge (T_NO, dann IndexNo); <c>ToolNo == null</c>, wenn die
+    /// Baugruppe in der OP nicht vorkommt oder keine T_NO gepflegt ist.
+    /// <c>MatchCount</c> = Anzahl Zeilen der Baugruppe in der OP (&gt;1 ⇒ mehrdeutig,
+    /// der Aufrufer kann warnen). Das Trimmen läuft in-memory, weil ToolAsm_ID
+    /// (nvarchar) und Manufact_ID (nchar-gepadded) sonst nicht sicher matchen.
+    public async Task<(int? ToolNo, int MatchCount)> ResolveToolNoAsync(
+        string manufactId, int opNo, CancellationToken ct = default)
+    {
+        var target = manufactId.Trim();
+        var rows = await _db.ToolNcLists.AsNoTracking()
+            .Where(x => x.MDM_OP_NO == opNo)
+            .ToListAsync(ct);
+
+        var matches = rows
+            .Where(x => string.Equals(x.ToolAsm_ID.Trim(), target, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(x => x.T_NO ?? int.MaxValue)
+            .ThenBy(x => x.IndexNo)
+            .ToList();
+
+        var toolNo = matches.Select(m => m.T_NO).FirstOrDefault(t => t.HasValue);
+        return (toolNo, matches.Count);
+    }
+
     public async Task<AssemblyWithChildren?> LoadAsync(string manufactId, CancellationToken ct = default)
     {
         var asm = await _db.ToolAssemblies.AsNoTracking()

@@ -22,7 +22,7 @@ public static class ExportGtcCommand
     /// <paramref name="signalGo2Cam"/> (CLI: --go2cam) stößt die CLI GO2cam selbst an
     /// (siehe <see cref="Go2CamSignal"/>) — dafür muss <paramref name="outputDir"/>
     /// GO2cams Transfer-Verzeichnis (ZZPDMGTC) sein.
-    public static async Task<int> RunAsync(string manufactId, string outputDir, bool signalGo2Cam = false)
+    public static async Task<int> RunAsync(string manufactId, string outputDir, bool signalGo2Cam = false, int? mdmOpNo = null)
     {
         var netPath = MdmEnvironment.ReadNetPath();
         if (string.IsNullOrEmpty(netPath))
@@ -65,6 +65,31 @@ public static class ExportGtcCommand
         Console.Error.WriteLine($"[mdm] PropertyMap : {paths.PropertyMappingPath}");
         Console.Error.WriteLine($"[mdm] GtcDllDir   : {paths.GtcDllDir}");
 
+        // GO2cam-„specific number": wenn eine MDM-OP übergeben wurde, die CAM-/
+        // Maschinen-Werkzeugnummer (Tool_NcLists.T_NO) für diese Baugruppe auflösen.
+        // Sie landet als specific_number im Katalog → ALIAS_IDENTIFICATION
+        // „GO2SpecificNumber". Ohne --mdm-op bleibt das Feld leer (kein Alias).
+        string? specificNumber = null;
+        if (mdmOpNo is { } opNo)
+        {
+            var (toolNo, matchCount) = await repo.ResolveToolNoAsync(manufactId, opNo);
+            if (toolNo is { } tno)
+            {
+                specificNumber = tno.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                Console.Error.WriteLine($"[mdm] SpecificNo : T_NO {specificNumber} (MDM-OP {opNo}, Tool_NcLists)");
+                if (matchCount > 1)
+                    Console.Error.WriteLine(
+                        $"[mdm] Warnung: Baugruppe kommt in MDM-OP {opNo} {matchCount}× vor — " +
+                        $"erste T_NO in CAM-Reihenfolge ({specificNumber}) verwendet.");
+            }
+            else
+            {
+                Console.Error.WriteLine(
+                    $"[mdm] Warnung: keine T_NO für '{manufactId}' in MDM-OP {opNo} gefunden " +
+                    "(Baugruppe nicht in der OP oder T_NO leer) — specific number bleibt leer.");
+            }
+        }
+
         // property_mapping.json ist Pflicht: ohne sie liefert der Loader still ein
         // leeres Mapping und der GTC-Build liefe ohne jede Val→Property-Übersetzung
         // (leere/falsche Produkte) durch. Deshalb hier hart abbrechen statt schweigen.
@@ -100,7 +125,7 @@ public static class ExportGtcCommand
         try
         {
             Directory.CreateDirectory(tempRoot);
-            var result = await new GtcBuildService().BuildAsync(asm, mapping, paths, tempRoot);
+            var result = await new GtcBuildService().BuildAsync(asm, mapping, paths, tempRoot, specificNumber);
 
             Console.WriteLine($"Status         : {result.Status}");
             if (result.Ok && result.ZipPath is not null && File.Exists(result.ZipPath))
@@ -142,7 +167,9 @@ public static class ExportGtcCommand
 
     private static MdmDbContext NewContext(string cs)
     {
-        var opt = new DbContextOptionsBuilder<MdmDbContext>().UseSqlServer(cs).Options;
+        var opt = new DbContextOptionsBuilder<MdmDbContext>()
+            .UseSqlServer(cs, o => o.UseCompatibilityLevel(120))
+            .Options;
         return new MdmDbContext(opt);
     }
 }

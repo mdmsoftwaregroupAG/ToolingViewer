@@ -36,6 +36,16 @@ public class GroupMapping
     /// composed from the generic class id + connection codes per GTC norm.
     [JsonPropertyName("gtc_vendor_class_id")] public string? GtcVendorClassId { get; set; }
 
+    /// Override für die GTC-Klasse der GESAMT-Assembly (nicht dieses Bauteils).
+    /// Normalerweise erbt die Assembly ihre Klasse vom Schneid-Werkzeug-Kind
+    /// (z.B. Halter TRNTHEI). Manche Werkzeuge werden aber nach der OPERATION
+    /// klassifiziert: eine Einstech-/Stech-Platte (INSCPRFG, "Wendeplatten
+    /// Einstechen") macht die Assembly zu TRNPEI (External parting and grooving
+    /// tool), unabhängig von der Halter-Klasse. Setzt ein beliebiges Child-Mapping
+    /// dieses Feld, gewinnt es für die Assembly-Klasse. Sandvik-konform
+    /// (Vorlage.p21: Assembly = TRNPEI, Halter = TRNTHEI).
+    [JsonPropertyName("assembly_class")] public string? AssemblyClass { get; set; }
+
     /// "tool_item" | "adaptive_item" | "assembly"
     [JsonPropertyName("tool_type")] public string ToolType { get; set; } = "tool_item";
 
@@ -47,6 +57,38 @@ public class GroupMapping
     /// Values may be string, int, or float — emitted verbatim into the product JSON.
     [JsonPropertyName("static_properties")]
     public Dictionary<string, object>? StaticProperties { get; set; }
+
+    /// Parser, der ISO-13399-Code-Properties aus dem BEZEICHNUNGS-String der
+    /// Komponente (oder der Manufact_ID) extrahiert — die ISO-5608-/Sandvik-Codes
+    /// stecken im Namen (z.B. "254RG-16CC01-110", "QS-266-RFA2525-16C",
+    /// "ECO SCLCR2525X09"), NICHT in Val-Slots. Jede benannte Regex-Gruppe wird
+    /// auf einen Property-Code abgebildet; eine optionale value_maps-Tabelle
+    /// uebersetzt das gefangene Token in seinen ISO-Wert (z.B. Plattentyp-Token
+    /// "RG" → insert shape code "T").
+    [JsonPropertyName("designation_parser")]
+    public DesignationParser? DesignationParser { get; set; }
+
+    /// Erzwingt für einzelne ISO-Property-Codes eine bestimmte PLIB-Klasse (BSU)
+    /// in der p21 — Override der `parent_class_bsu` aus der Property-Registry.
+    /// Nötig, weil derselbe Code je nach Kontext zu unterschiedlichen Klassen
+    /// gehört: z.B. die Identitäts-Properties einer Wendeplatte (insert shape/seat/
+    /// interface) liegen bei Sandvik unter der Insert-Klasse 71DDA089C8D1E, am
+    /// Halter aber dieselben Codes als Sitz-Beschreibung unter 71D0808DA853B.
+    /// GO2cam liest den Insert-TYP aus dieser Klasse — ohne korrekte Bindung wird
+    /// die Platte als falscher Typ erkannt. Map: Property-Code → PLIB-BSU. Wird im
+    /// Catalog-JSON als {"value":.., "class_bsu":".."} emittiert (vom gtcparser
+    /// ausgewertet).
+    [JsonPropertyName("property_classes")]
+    public Dictionary<string, string>? PropertyClasses { get; set; }
+
+    /// Map from a ToolComp DB COLUMN (not a Val slot) to an ISO-13399 property,
+    /// e.g. {"Direction":"HAND","User4":"OMG"}. Some tool attributes live in
+    /// dedicated columns rather than Val1..Val25 — most importantly HAND in the
+    /// coded <c>Direction</c> column (0 = R / right, 1 = L / left, NULL = unset).
+    /// Supported columns: Direction (→ "R"/"L"), User1..User4, Design, KeyWord,
+    /// Weight. Empty/NULL columns emit nothing. Multiple codes per column via ';'.
+    [JsonPropertyName("column_to_property")]
+    public Dictionary<string, string>? ColumnToProperty { get; set; }
 
     /// Map from "Val1".."Val25" to a ISO-13399 property with a name_scope, e.g.
     ///   "Val5": {"code":"KAPR","name_scope":"titp"}
@@ -115,6 +157,52 @@ public class GroupMapping
     /// DB-Strings bereits GTC-konform sind, kann das Feld leer bleiben.
     [JsonPropertyName("connection_aliases")]
     public Dictionary<string, string>? ConnectionAliases { get; set; }
+
+    /// Welcher Val-Slot bestimmt die CSW-Distanz (Werkstück-Connection-Position
+    /// entlang der Tool-Achse) bei adaptive_items? Default: LF (sonst OAL, sonst
+    /// Mesh-Länge). Nötig wenn der nächste Komponenten-Sitz NICHT bei LF liegt —
+    /// z.B. modulare Bohrkörper, deren WP-Spitze an der Front (OAL) sitzt, nicht
+    /// bei der Funktionslänge.
+    [JsonPropertyName("csw_val")] public string? CswVal { get; set; }
+
+    /// Wenn true: PCS-Origin = vom Stacker berechnete Position (TranslateX),
+    /// statt [0,0,0]. Nötig für Komponenten, die NICHT über die Connection-Kette
+    /// platziert werden können (z.B. modularer Bohrkörper: sein Nullpunkt muss an
+    /// der Halter-Nominallänge liegen — exakt die Stacker-Cumulative-Position).
+    /// CSW folgt dann auf die Mesh-Front (TranslateX + bbox.MaxX).
+    [JsonPropertyName("pcs_from_stack")] public bool PcsFromStack { get; set; }
+
+    /// Per-Varianten-Overrides innerhalb derselben Group:Sub. Sammelgruppen (z.B.
+    /// 35:0, 2:71) enthalten strukturell unterschiedliche Werkzeuge mit
+    /// abweichenden Val-Layouts/Klassen/Connections. Eine Variante matcht über
+    /// <c>ToolComp.ClampMe</c>/<c>ClampNext</c> (Substring, case-insensitive) und
+    /// überschreibt die angegebenen Felder; nicht gesetzte Felder erben vom Basis-
+    /// Mapping. Die ERSTE matchende Variante gewinnt.
+    [JsonPropertyName("variants")] public List<GroupVariant>? Variants { get; set; }
+}
+
+/// Per-Komponente-Override innerhalb einer <see cref="GroupMapping"/>, ausgewählt
+/// über einen Substring-Match auf ClampMe/ClampNext. Nur gesetzte (non-null)
+/// Felder überschreiben das Basis-Mapping.
+public class GroupVariant
+{
+    /// Substring der in <c>ToolComp.ClampMe</c> vorkommen muss (case-insensitive).
+    /// Leer/null = keine ClampMe-Bedingung.
+    [JsonPropertyName("match_clamp_me")]   public string? MatchClampMe { get; set; }
+    /// Substring der in <c>ToolComp.ClampNext</c> vorkommen muss (case-insensitive).
+    [JsonPropertyName("match_clamp_next")] public string? MatchClampNext { get; set; }
+
+    [JsonPropertyName("gtc_generic_class_id")] public string? GtcGenericClassId { get; set; }
+    [JsonPropertyName("gtc_vendor_class_id")]  public string? GtcVendorClassId { get; set; }
+    [JsonPropertyName("value_to_property")]    public Dictionary<string, string>? ValueToProperty { get; set; }
+    [JsonPropertyName("static_properties")]    public Dictionary<string, object>? StaticProperties { get; set; }
+    [JsonPropertyName("conditional_value_to_property")] public Dictionary<string, ConditionalProperty>? ConditionalValueToProperty { get; set; }
+    [JsonPropertyName("connection_interfaces")] public List<ConnectionInterfaceTemplate>? ConnectionInterfaces { get; set; }
+    [JsonPropertyName("oal_val")] public string? OalVal { get; set; }
+    [JsonPropertyName("lf_val")]  public string? LfVal { get; set; }
+    [JsonPropertyName("csw_val")] public string? CswVal { get; set; }
+    [JsonPropertyName("dc_val")]  public string? DcVal { get; set; }
+    [JsonPropertyName("pcs_from_stack")] public bool? PcsFromStack { get; set; }
 }
 
 /// Tool-Varianten innerhalb derselben Group:Sub, unterschieden via
@@ -156,6 +244,26 @@ public class ConnectionInterfaceTemplate
     public Dictionary<string, object>? StaticProperties { get; set; }
 }
 
+/// Regex-getriebener Bezeichnungs-Parser (siehe <see cref="GroupMapping.DesignationParser"/>).
+public class DesignationParser
+{
+    /// Quelle des Strings: "designation" (= ToolComp.Description, Default) oder
+    /// "id" (= ToolComp.Manufact_ID).
+    [JsonPropertyName("source")] public string Source { get; set; } = "designation";
+
+    /// .NET-Regex mit benannten Gruppen, gematcht gegen den Quell-String.
+    [JsonPropertyName("pattern")] public string Pattern { get; set; } = "";
+
+    /// Map Regex-Gruppenname → ISO-Property-Code(s) (';'-getrennt). Der gefangene
+    /// (ggf. via <see cref="ValueMaps"/> uebersetzte) STRING wird emittiert.
+    [JsonPropertyName("groups")] public Dictionary<string, string> Groups { get; set; } = new();
+
+    /// Optionale Pro-Gruppe-Uebersetzung des gefangenen Tokens auf den emittierten
+    /// Wert (z.B. {"shape":{"RG":"T"}}). Nicht gemappte Captures werden verbatim
+    /// emittiert.
+    [JsonPropertyName("value_maps")] public Dictionary<string, Dictionary<string, string>>? ValueMaps { get; set; }
+}
+
 public class ScopedPropertyTemplate
 {
     [JsonPropertyName("code")]       public string Code { get; set; } = "";
@@ -176,6 +284,16 @@ public class ScopedValue
 {
     [JsonPropertyName("value")]      public object? Value { get; set; }
     [JsonPropertyName("name_scope")] public string NameScope { get; set; } = "";
+}
+
+/// Wrapper emitted into the catalog as `{ "value": <v>, "class_bsu": "<bsu>" }`.
+/// Forces a property under a specific PLIB class in the P21 (see
+/// <see cref="GroupMapping.PropertyClasses"/>).
+public class ClassedValue
+{
+    [JsonPropertyName("value")]         public object? Value { get; set; }
+    [JsonPropertyName("class_bsu")]     public string ClassBsu { get; set; } = "";
+    [JsonPropertyName("class_version")] public string? ClassVersion { get; set; }
 }
 
 public static class PropertyMappingLoader
@@ -201,19 +319,38 @@ public static class PropertyMappingLoader
         File.WriteAllText(path, JsonSerializer.Serialize(file, Options));
     }
 
-    public static GroupMapping? Find(this PropertyMappingFile f, int? mGroup, int? sGroup)
+    /// Nur exakter Match "MGroup:SGroup" (kein Wildcard-Fallback).
+    public static GroupMapping? FindExact(this PropertyMappingFile f, int? mGroup, int? sGroup)
     {
         if (mGroup is null) return null;
-        // 1. Exakter Match: "MGroup:SGroup"
-        var exactKey = $"{mGroup}:{sGroup ?? 0}";
-        if (f.Groups.TryGetValue(exactKey, out var exact)) return exact;
-        // 2. Wildcard-Fallback: "MGroup:*" matcht jeden Sub-Group derselben Hauptgruppe.
-        //    Damit kann man "alle 130er gleich behandeln" ohne 130:0, 130:1, 130:2,...
-        //    einzeln zu pflegen.
-        var wildcardKey = $"{mGroup}:*";
-        if (f.Groups.TryGetValue(wildcardKey, out var wc)) return wc;
-        return null;
+        return f.Groups.TryGetValue($"{mGroup}:{sGroup ?? 0}", out var exact) ? exact : null;
     }
+
+    /// Nur Wildcard-Match "MGroup:*" (matcht jeden Sub-Group derselben Hauptgruppe).
+    public static GroupMapping? FindWildcard(this PropertyMappingFile f, int? mGroup)
+    {
+        if (mGroup is null) return null;
+        return f.Groups.TryGetValue($"{mGroup}:*", out var wc) ? wc : null;
+    }
+
+    public static GroupMapping? Find(this PropertyMappingFile f, int? mGroup, int? sGroup)
+        // 1. Exakter Match "MGroup:SGroup". 2. Wildcard-Fallback "MGroup:*".
+        => f.FindExact(mGroup, sGroup) ?? f.FindWildcard(mGroup);
+
+    /// Mapping-Auflösung für eine Assembly-Komponente: bevorzugt einen EXAKTEN
+    /// Treffer auf der maßgeblichen ToolComps-Gruppe der Komponente vor einem
+    /// WILDCARD-Treffer auf der Assembly-seitigen ToolAsmComps-Gruppe. Behebt den
+    /// Fall, dass ToolAsmComps eine weniger spezifische/veraltete Sub-Group führt
+    /// (z.B. 1000:0), deren Wildcard (1000:*) sonst die echte exakte Komponenten-
+    /// Klasse (z.B. 1000:12) verdeckt. Reihenfolge:
+    ///   exact(child) → exact(comp) → wildcard(child) → wildcard(comp).
+    /// Ist child==comp, verhält es sich identisch zu <see cref="Find"/>.
+    public static GroupMapping? FindForComponent(this PropertyMappingFile f,
+        int? childMGroup, int? childSGroup, int? compMGroup, int? compSGroup)
+        => f.FindExact(childMGroup, childSGroup)
+           ?? f.FindExact(compMGroup, compSGroup)
+           ?? f.FindWildcard(childMGroup)
+           ?? f.FindWildcard(compMGroup);
 
     /// Assembly-Mapping — EIN Eintrag, gilt für ALLE Assemblies.
     public static GroupMapping? FindAssembly(this PropertyMappingFile f) => f.AssemblyMapping;

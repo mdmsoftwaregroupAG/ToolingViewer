@@ -13,7 +13,7 @@ public class Catalog
 
 public class Vendor
 {
-    [JsonPropertyName("name")]            public string Name { get; set; } = "MDM Tooling GmbH";
+    [JsonPropertyName("name")]            public string Name { get; set; } = "mdm software group AG";
     [JsonPropertyName("acronym")]         public string Acronym { get; set; } = "SV";
     [JsonPropertyName("website")]         public string Website { get; set; } = "www.mdmtooling.com";
     [JsonPropertyName("system_version")]  public string SystemVersion { get; set; } = "2.0";
@@ -41,6 +41,11 @@ public class Product
     [JsonPropertyName("product_id")]           public string ProductId { get; set; } = "";
     [JsonPropertyName("order_code")]           public string? OrderCode { get; set; }
     [JsonPropertyName("designation")]          public string? Designation { get; set; }
+    /// GO2cam/Mastercam „specific number" — die Maschinen-/CAM-Werkzeugnummer
+    /// (MDM Tool_NcLists.T_NO für die gewählte MDM-OP). Der native Converter
+    /// emittiert daraus ein ALIAS_IDENTIFICATION mit Label „GO2SpecificNumber".
+    /// null/leer → kein Alias (z.B. Export ohne OP-Kontext).
+    [JsonPropertyName("specific_number")]      public string? SpecificNumber { get; set; }
     /// Hersteller-Name pro Produkt (entspricht Sandvik p21 ORGANIZATION mit
     /// Rolle „id owner"). Wird aus ToolVendor.VendorName via Manuf_Code aufgeloest.
     [JsonPropertyName("manufacturer")]         public string? Manufacturer { get; set; }

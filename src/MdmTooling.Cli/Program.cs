@@ -3,11 +3,26 @@ using System.CommandLine.Builder;
 using System.CommandLine.Help;
 using System.CommandLine.Invocation;
 using System.CommandLine.Parsing;
+using System.Runtime.InteropServices;
+using MdmTooling.Cli;
 using MdmTooling.Cli.Commands;
 
 // Konsole auf UTF-8, damit Umlaute/Sonderzeichen in der Hilfe nicht zerschossen
 // werden (Default-Codepage von cmd.exe mappt z.B. '—' falsch). Best-effort.
 try { Console.OutputEncoding = System.Text.Encoding.UTF8; } catch { /* z.B. bei Redirect */ }
+
+// Datei-Logging einrichten, BEVOR irgendetwas ausgegeben wird. Die CLI wird aus
+// anderer Software gestartet und das Konsolenfenster schließt beim Prozessende
+// sofort — ohne Log wären Fehler nicht nachvollziehbar. Ab hier landet jede
+// Konsolenausgabe zusätzlich in %LOCALAPPDATA%\MdmTooling\logs\cli-<datum>.log.
+RunLog.Init();
+
+// Absolutes Sicherheitsnetz: auch Ausnahmen aus Hintergrund-Threads/Finalizern
+// (die System.CommandLine NICHT abfängt) mit vollem Stacktrace protokollieren.
+AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+{
+    if (e.ExceptionObject is Exception ex) RunLog.Exception(ex);
+};
 
 // ---------------------------------------------------------------------------
 // Argument & Optionen
@@ -25,6 +40,15 @@ var outDirOpt = new Option<string>("--output", () => Directory.GetCurrentDirecto
     "Default: aktuelles Arbeitsverzeichnis.");
 outDirOpt.AddAlias("-o");
 
+var mdmOpOpt = new Option<int?>("--mdm-op",
+    "MDM-Operationsnummer (MDM_OP_NO). Wird sie gesetzt, ermittelt die CLI aus\n" +
+    "Tool_NcLists die CAM-/Maschinen-Werkzeugnummer (T_NO) dieser Baugruppe in der\n" +
+    "OP und schreibt sie als GO2cam 'specific number' in den Katalog (im p21 als\n" +
+    "ALIAS_IDENTIFICATION 'GO2SpecificNumber'). Ohne --mdm-op bleibt das Feld leer.\n" +
+    "Kommt die Baugruppe in der OP mehrfach vor, wird die erste T_NO in CAM-\n" +
+    "Reihenfolge verwendet (Hinweis in der Ausgabe).");
+mdmOpOpt.AddAlias("--op");
+
 var go2camOpt = new Option<bool>("--go2cam",
     "Nach dem Export GO2cam zur Konvertierung anstoßen (wie 'Export GO2cam' im Viewer).\n" +
     "Liest das GO2cam-Fensterhandle aus HKCU\\Software\\MDM\\Go2CAMWnd und sendet die\n" +
@@ -38,7 +62,7 @@ var go2camOpt = new Option<bool>("--go2cam",
 var exportGtc = new Command("export-gtc",
     "Baut das GTC-Paket (.zip) einer Baugruppe — identischer Build-Kern wie der Viewer.")
 {
-    idArg, outDirOpt, go2camOpt,
+    idArg, outDirOpt, go2camOpt, mdmOpOpt,
 };
 
 // Langtext NICHT als Description setzen (die nutzt System.CommandLine auch in der
@@ -110,7 +134,8 @@ exportGtc.SetHandler(async (InvocationContext ctx) =>
     ctx.ExitCode = await ExportGtcCommand.RunAsync(
         ctx.ParseResult.GetValueForArgument(idArg),
         ctx.ParseResult.GetValueForOption(outDirOpt)!,
-        ctx.ParseResult.GetValueForOption(go2camOpt));
+        ctx.ParseResult.GetValueForOption(go2camOpt),
+        ctx.ParseResult.GetValueForOption(mdmOpOpt));
 });
 
 // ---------------------------------------------------------------------------
@@ -128,6 +153,15 @@ var root = new RootCommand(
 // kurzer Verweis bei Root-'--help'.
 var parser = new CommandLineBuilder(root)
     .UseDefaults()
+    // Eigener Exception-Handler NACH UseDefaults (liegt dadurch außen und fängt
+    // zuerst): protokolliert unbehandelte Ausnahmen mit VOLLEM Stacktrace ins Log,
+    // statt wie der Default nur die Kurzmeldung. Exit-Code 70 (EX_SOFTWARE) grenzt
+    // einen Absturz klar von den fachlichen Codes 1/2/3 ab.
+    .UseExceptionHandler((ex, ctx) =>
+    {
+        RunLog.Exception(ex);
+        ctx.ExitCode = 70;
+    })
     .UseHelp(helpCtx =>
     {
         helpCtx.HelpBuilder.CustomizeLayout(_ =>
@@ -142,4 +176,37 @@ var parser = new CommandLineBuilder(root)
     })
     .Build();
 
-return await parser.InvokeAsync(args);
+var exitCode = await parser.InvokeAsync(args);
+
+RunLog.Footer(exitCode);
+if (RunLog.LogPath is not null)
+    Console.Error.WriteLine($"[log] {RunLog.LogPath}");
+
+// Nur beim ARGUMENTLOSEN Doppelklick (eigenes Fenster) auf Enter warten, damit die
+// Hilfe lesbar bleibt. Bei einem echten Aufruf MIT Argumenten wird NIE gewartet —
+// sonst würde die aufrufende Software, die auf das Prozessende wartet, blockieren.
+// Für diesen Fall ist das Datei-Log der Weg, Fehler nachzulesen.
+if (args.Length == 0 && LaunchedInOwnWindow())
+{
+    Console.Error.WriteLine();
+    Console.Error.WriteLine($"[Exit-Code {exitCode}] — Enter drücken zum Schließen …");
+    try { Console.ReadLine(); } catch { /* kein interaktives stdin, z.B. bei Redirect */ }
+}
+
+return exitCode;
+
+// Prüft, ob dieser Prozess der einzige an der Konsole ist. Trifft zu, wenn die EXE
+// per Doppelklick in einem frisch geöffneten Fenster läuft (nur dieser Prozess ist
+// angehängt). Aus einer bestehenden Shell hängen mind. Shell + EXE an der Konsole.
+static bool LaunchedInOwnWindow()
+{
+    try
+    {
+        var pids = new uint[8];
+        return GetConsoleProcessList(pids, (uint)pids.Length) == 1;
+    }
+    catch { return false; } // im Zweifel nicht warten (kein Blockieren von Skripten)
+}
+
+[DllImport("kernel32.dll", SetLastError = true)]
+static extern uint GetConsoleProcessList(uint[] lpdwProcessList, uint dwProcessCount);

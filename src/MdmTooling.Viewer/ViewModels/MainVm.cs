@@ -205,7 +205,7 @@ public partial class MainVm : ObservableObject
         MdmDbContext DbFactory()
         {
             var opt = new DbContextOptionsBuilder<MdmDbContext>()
-                .UseSqlServer(Paths.ConnectionString)
+                .UseSqlServer(Paths.ConnectionString, o => o.UseCompatibilityLevel(120))
                 .Options;
             return new MdmDbContext(opt);
         }

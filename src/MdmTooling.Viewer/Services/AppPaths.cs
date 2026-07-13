@@ -148,7 +148,7 @@ public class AppPaths
         // GTC-Transfer-Verzeichnis (GO2cam-Export). Default entspricht dem
         // ueblichen GO2cam-ZZPDMGTC-Pfad; via appsettings ueberschreibbar.
         if (string.IsNullOrEmpty(GtcTransferDir))
-            GtcTransferDir = @"D:\temp\gtc";
+            GtcTransferDir = @"C:\temp\gtc";
     }
 
     /// Bevorzugt <c>{ToolingRoot}\fileName</c>. Wenn die Datei dort noch nicht

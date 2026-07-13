@@ -32,6 +32,12 @@ public class CatalogBuilder
 
     public DocumentResolver Resolver => _docs;
 
+    /// GO2cam/Mastercam „specific number" für das Assembly-Produkt — gesetzt vom
+    /// <see cref="GtcBuildService"/> aus der aufgelösten Tool_NcLists.T_NO (MDM-OP).
+    /// Landet als <c>specific_number</c> am Assembly-Produkt und wird vom nativen
+    /// Converter als ALIAS_IDENTIFICATION „GO2SpecificNumber" emittiert.
+    public string? AssemblySpecificNumber { get; set; }
+
     public CatalogBuilder(PropertyMappingFile mapping, DocumentResolver documentResolver)
     {
         _mapping = mapping;
@@ -60,18 +66,20 @@ public class CatalogBuilder
                 .Where(c => c.Component is not null)
                 .Select(c => new
                 {
-                    Mapping = _mapping.Find(c.GroupNo, c.SubGroup)
-                           ?? _mapping.Find(c.Component!.GroupId, c.Component.SubGroup),
+                    Mapping = ApplyVariant(
+                        _mapping.FindForComponent(c.GroupNo, c.SubGroup, c.Component!.GroupId, c.Component.SubGroup),
+                        c.Component),
                 })
                 .FirstOrDefault(x => x.Mapping is not null
                                   && string.Equals(x.Mapping!.ToolType, "tool_item",
                                                    StringComparison.OrdinalIgnoreCase)
-                                  // Wendeplatten/Inserts (ITINSRT) sind keine Werkzeug-
-                                  // Hauptklasse — sie sind AM Werkzeug montiert. Skip,
+                                  // Wendeplatten/Inserts (ITINSRT = Fräs-/ISO-Platte,
+                                  // INSC* = Dreh-/Gewinde-/Stech-Inserts) sind keine
+                                  // Werkzeug-Hauptklasse — sie sitzen AM Werkzeug. Skip,
                                   // sonst erbt eine Eckfräser-Assembly fälschlich ITINSRT
-                                  // statt MILSQI vom Hauptkörper.
-                                  && !string.Equals(x.Mapping.GtcGenericClassId, "ITINSRT",
-                                                    StringComparison.OrdinalIgnoreCase));
+                                  // statt MILSQI, bzw. ein Gewinde-Drehhalter fälschlich
+                                  // INSCPRFG (von der Platte) statt TRNTHEI (vom Halter).
+                                  && !IsCuttingInsertClass(x.Mapping.GtcGenericClassId));
             if (toolChild?.Mapping is { } inherited)
             {
                 // Ein leeres asmGroup mit nur den vererbten class-ids überschreibt
@@ -95,6 +103,35 @@ public class CatalogBuilder
                     DcVal             = asmGroup?.DcVal,
                 };
             }
+        }
+
+        // Assembly-Klassen-Override: ein beliebiges Child-Mapping kann die GTC-
+        // Klasse der GESAMT-Assembly explizit setzen (assembly_class), unabhängig
+        // von der vom Schneid-Werkzeug-Kind geerbten Klasse. Beispiel: eine
+        // Einstech-/Stech-Platte (1000:12, INSCPRFG) macht die Assembly zu TRNPEI
+        // (parting/grooving), obwohl der Halter TRNTHEI ist — exakt wie Sandvik
+        // (Vorlage.p21). Erstes Child mit gesetztem assembly_class gewinnt.
+        var asmClassOverride = input.Children
+            .Where(c => c.Component is not null)
+            .Select(c => ApplyVariant(
+                _mapping.FindForComponent(c.GroupNo, c.SubGroup, c.Component!.GroupId, c.Component.SubGroup),
+                c.Component)?.AssemblyClass)
+            .FirstOrDefault(ac => !string.IsNullOrEmpty(ac));
+        if (!string.IsNullOrEmpty(asmClassOverride))
+        {
+            asmGroup = new GroupMapping
+            {
+                Description       = asmGroup?.Description,
+                ToolType          = "assembly",
+                GtcGenericClassId = asmClassOverride,
+                GtcVendorClassId  = asmGroup?.GtcVendorClassId,
+                ValueToProperty   = asmGroup?.ValueToProperty ?? new(),
+                StaticProperties  = asmGroup?.StaticProperties,
+                ScopedProperties  = asmGroup?.ScopedProperties,
+                OalVal            = asmGroup?.OalVal,
+                LfVal             = asmGroup?.LfVal,
+                DcVal             = asmGroup?.DcVal,
+            };
         }
 
         var catalog = new Catalog
@@ -128,16 +165,14 @@ public class CatalogBuilder
         var spannzangeChild = input.Children.FirstOrDefault(c =>
             c.Component != null && c.GroupNo == 3 && c.SubGroup == 50);
         var spannzangeMapping = spannzangeChild != null
-            ? _mapping.Find(spannzangeChild.GroupNo, spannzangeChild.SubGroup)
-              ?? _mapping.Find(spannzangeChild.Component!.GroupId, spannzangeChild.Component.SubGroup)
+            ? _mapping.FindForComponent(spannzangeChild.GroupNo, spannzangeChild.SubGroup, spannzangeChild.Component!.GroupId, spannzangeChild.Component.SubGroup)
             : null;
         bool erHalterAbsorbed = spannzangeMapping is { IncludeInCatalog: false };
 
         foreach (var child in input.Children.OrderByDescending(c => c.PosIndex))
         {
             if (child.Component is null) continue;
-            var childMapping = _mapping.Find(child.GroupNo, child.SubGroup)
-                            ?? _mapping.Find(child.Component.GroupId, child.Component.SubGroup);
+            var childMapping = _mapping.FindForComponent(child.GroupNo, child.SubGroup, child.Component.GroupId, child.Component.SubGroup);
             if (childMapping is { IncludeInCatalog: false }) continue;
 
             var p = BuildComponentProduct(child.Component, child, stack, input.Vendors);
@@ -161,12 +196,12 @@ public class CatalogBuilder
                 var toolMachineCode = input.Children
                     .Where(c => c.Component is not null)
                     .Select(c => new {
-                        Map  = _mapping.Find(c.GroupNo, c.SubGroup) ?? _mapping.Find(c.Component!.GroupId, c.Component.SubGroup),
+                        Map  = _mapping.FindForComponent(c.GroupNo, c.SubGroup, c.Component!.GroupId, c.Component.SubGroup),
                         Comp = c.Component!,
                     })
                     .Where(x => x.Map is not null
                              && string.Equals(x.Map.ToolType, "tool_item", StringComparison.OrdinalIgnoreCase)
-                             && !string.Equals(x.Map.GtcGenericClassId, "ITINSRT", StringComparison.OrdinalIgnoreCase))
+                             && !IsCuttingInsertClass(x.Map.GtcGenericClassId))
                     .SelectMany(x => (x.Map!.ConnectionInterfaces ?? new())
                         .Where(ci => string.Equals(ci.Side, "machine", StringComparison.OrdinalIgnoreCase))
                         .Select(ci => ConnectionResolver.ResolveConnectionCode(ci, x.Map!, x.Comp.ClampMe, x.Comp.ClampNext)))
@@ -247,8 +282,8 @@ public class CatalogBuilder
         // tool itself), but ToolComps.GroupId/SubGroup is the authoritative
         // group classification of the part — fall back to that when the
         // assembly-side row has no group info.
-        var groupMapping = _mapping.Find(child.GroupNo, child.SubGroup)
-                       ?? _mapping.Find(comp.GroupId, comp.SubGroup);
+        var groupMapping = _mapping.FindForComponent(child.GroupNo, child.SubGroup, comp.GroupId, comp.SubGroup);
+        groupMapping = ApplyVariant(groupMapping, comp);
         var compId = comp.Manufact_ID.Trim();
         var p = new Product
         {
@@ -276,8 +311,11 @@ public class CatalogBuilder
         ApplyConditionalValueMapping(p.Properties, groupMapping, comp.GetVal);
         ApplyScopedProperties(p.Properties, groupMapping, comp.GetVal);
         ApplyStaticProperties(p.Properties, groupMapping?.StaticProperties);
+        ApplyColumnMapping(p.Properties, groupMapping, comp);
+        ApplyDesignationParser(p.Properties, groupMapping, comp);
+        ApplyPropertyClasses(p.Properties, groupMapping);
         ApplyConnectionInterfaces(p, groupMapping, comp.GetVal, clampOverride, comp);
-        p.AxisPlacements = BuildComponentAxisPlacements(compId, p.ToolType, p.GtcGenericClassId, stack, p.Properties);
+        p.AxisPlacements = BuildComponentAxisPlacements(compId, p.ToolType, p.GtcGenericClassId, stack, p.Properties, groupMapping, comp);
 
         return p;
     }
@@ -286,10 +324,25 @@ public class CatalogBuilder
                                          IReadOnlyDictionary<int, string> vendors)
     {
         var asmId = asm.Manufact_ID.Trim();
+        // GO2cam zeigt in der Werkzeugliste die product_id (aus package_assortment.xml)
+        // als Werkzeugname an — NICHT die designation. Die designation landet nur im
+        // p21 als STRING_WITH_LANGUAGE und wird in der Liste ignoriert; verifiziert am
+        // Sandvik-Referenzpaket, dessen Assembly mit product_id "Test" in GO2cam als
+        // "Test" erscheint, obwohl die designation "CoroDrill Dura 462 …" lautet.
+        // Damit der sprechende Name (z.B. "SL-Fräser-Ø16-AL" aus asm.Description) statt
+        // der technischen Auto-ID "ASM …;1" (= Manufact_ID) erscheint, wird die
+        // product_id aus der Description gebildet (Fallback: Manufact_ID, falls leer).
+        // Bleibt konsistent: der AssemblyAssortment-Subset liest dasselbe ProductId-Feld,
+        // assembly_children referenzieren die Kind-CompIds, und Asset-/Bild-Auflösung
+        // läuft unverändert über asmId (Manufact_ID).
+        var asmName = string.IsNullOrWhiteSpace(asm.Description) ? asmId : asm.Description.Trim();
         var p = new Product
         {
-            ProductId   = asmId,
-            Designation = (asm.Description ?? asmId).Trim(),
+            ProductId   = asmName,
+            Designation = asmName,
+            // Maschinen-/CAM-Werkzeugnummer (Tool_NcLists.T_NO) als GO2cam-„specific
+            // number". Nur setzen, wenn eine MDM-OP übergeben wurde, sonst kein Alias.
+            SpecificNumber = string.IsNullOrWhiteSpace(AssemblySpecificNumber) ? null : AssemblySpecificNumber.Trim(),
             Manufacturer = ResolveVendorName(asm.Manuf_Code, vendors),
             ToolType    = "assembly",
             GtcGenericClassId = mapping?.GtcGenericClassId,
@@ -322,8 +375,7 @@ public class CatalogBuilder
                 .Where(c => c.Component != null)
                 .Where(c =>
                 {
-                    var m = _mapping.Find(c.GroupNo, c.SubGroup)
-                         ?? _mapping.Find(c.Component!.GroupId, c.Component.SubGroup);
+                    var m = _mapping.FindForComponent(c.GroupNo, c.SubGroup, c.Component!.GroupId, c.Component.SubGroup);
                     if (m is null) return true;
                     if (!m.IncludeInCatalog) return false;
                     if (string.Equals(m.GtcGenericClassId, "ITINSRT", StringComparison.OrdinalIgnoreCase)) return false;
@@ -331,8 +383,7 @@ public class CatalogBuilder
                 })
                 .Select(c =>
                 {
-                    var m = _mapping.Find(c.GroupNo, c.SubGroup)
-                         ?? _mapping.Find(c.Component!.GroupId, c.Component.SubGroup);
+                    var m = _mapping.FindForComponent(c.GroupNo, c.SubGroup, c.Component!.GroupId, c.Component.SubGroup);
                     bool isCoax = m is not null && (
                         string.Equals(m.GtcGenericClassId, "ADCNUT", StringComparison.OrdinalIgnoreCase) ||
                         string.Equals(m.GtcGenericClassId, "ADSEAL", StringComparison.OrdinalIgnoreCase) ||
@@ -398,7 +449,36 @@ public class CatalogBuilder
                 var projection = Clean(oal - holderLf);
                 p.Properties["LF"]   = projection;
                 p.Properties["LGTA"] = projection;
+                // KEIN LU = projection: LU (usable length / 71EBB33490FDA) ist die
+                // Schneid-/Plattenlänge, NICHT die Auskraglänge. LU=projection (236)
+                // ließ GO2cam das Schneidwerkzeug 236 statt ~22 lang zeichnen → Platte
+                // 214 zu weit (236−22). Auskraglänge bleibt LF/LGTA. LU siehe unten.
             }
+        }
+
+        // LU (usable length) der Assembly = OAL des Schneid-Cutters (= Plattenlänge),
+        // NICHT die Auskraglänge. GO2cam zeichnet das Schneidwerkzeug sonst um
+        // (LU − Plattenlänge) zu lang (236 statt 22 → 214 zu weit). User-Feedback 2026-06.
+        if (!p.Properties.ContainsKey("LU"))
+        {
+            double cutterLen = ResolveCutterOal(children);
+            if (cutterLen > 0) p.Properties["LU"] = Clean(cutterLen);
+        }
+
+        // Wendeplattenbohrer mit Bohrkörper als Schaft (Gruppe-35-Platte +
+        // Gruppe-2-Körper): LF/LGTA = LU = Plattenlänge (Cutter-OAL), NICHT die
+        // Auskraglänge. GO2cam zeichnet das Schneidwerkzeug sonst um (Projektion −
+        // Plattenlänge) zu lang (236 statt 22). Eng begrenzt auf diese modulare
+        // Struktur, damit Schaftfräser/Kaiser-Bohrer (Projektion) unberührt bleiben.
+        bool hasGroup35Cutter = children.Any(c => c.Component != null
+            && (c.GroupNo == 35 || c.Component.GroupId == 35));
+        bool hasGroup2Body = children.Any(c => c.Component != null
+            && (c.GroupNo == 2 || c.Component.GroupId == 2));
+        if (hasGroup35Cutter && hasGroup2Body
+            && p.Properties.TryGetValue("LU", out var luForLf))
+        {
+            var lu = ToDouble(luForLf, 0);
+            if (lu > 0) { p.Properties["LF"] = Clean(lu); p.Properties["LGTA"] = Clean(lu); }
         }
 
         // No axis_placements on assembly — per GTC example/axis_test convention,
@@ -415,8 +495,7 @@ public class CatalogBuilder
         {
             if (c.Component is null) continue;
             if (c.GroupNo != 3 || c.SubGroup != 61) continue;
-            var smMapping = _mapping.Find(c.GroupNo, c.SubGroup)
-                         ?? _mapping.Find(c.Component.GroupId, c.Component.SubGroup);
+            var smMapping = _mapping.FindForComponent(c.GroupNo, c.SubGroup, c.Component.GroupId, c.Component.SubGroup);
             if (smMapping is null) continue;
             foreach (var (valKey, propCode) in smMapping.ValueToProperty)
             {
@@ -441,12 +520,30 @@ public class CatalogBuilder
         {
             if (child.Component is null) continue;
             if (child.GroupNo == 1000 || child.Component.GroupId == 1000) continue;
-            var cm = _mapping.Find(child.GroupNo, child.SubGroup)
-                  ?? _mapping.Find(child.Component.GroupId, child.Component.SubGroup);
+            var cm = _mapping.FindForComponent(child.GroupNo, child.SubGroup, child.Component.GroupId, child.Component.SubGroup);
             if (cm is null) continue;
             if (!string.Equals(cm.ToolType, "tool_item", StringComparison.OrdinalIgnoreCase)) continue;
             var dc = ResolveValSlotValue(cm.DcVal, child.Component.GetVal);
             var asDouble = ToDouble(dc, 0);
+            if (asDouble > 0) return asDouble;
+        }
+        return 0;
+    }
+
+    /// OAL (= Länge) des Schneid-Cutters (tool_item, Group≠1000). Wird als Assembly-LU
+    /// (usable length / Plattenlänge) genutzt — NICHT die Auskraglänge.
+    private double ResolveCutterOal(IReadOnlyList<AssemblyChildRow> children)
+    {
+        foreach (var child in children)
+        {
+            if (child.Component is null) continue;
+            if (child.GroupNo == 1000 || child.Component.GroupId == 1000) continue;
+            var cm = _mapping.FindForComponent(child.GroupNo, child.SubGroup, child.Component.GroupId, child.Component.SubGroup);
+            cm = ApplyVariant(cm, child.Component);
+            if (cm is null) continue;
+            if (!string.Equals(cm.ToolType, "tool_item", StringComparison.OrdinalIgnoreCase)) continue;
+            var oal = ResolveValSlotValue(cm.OalVal, child.Component.GetVal);
+            var asDouble = ToDouble(oal, 0);
             if (asDouble > 0) return asDouble;
         }
         return 0;
@@ -466,7 +563,7 @@ public class CatalogBuilder
             .Select(c => new
             {
                 Row = c,
-                Mapping = _mapping.Find(c.GroupNo, c.SubGroup) ?? _mapping.Find(c.Component!.GroupId, c.Component.SubGroup),
+                Mapping = _mapping.FindForComponent(c.GroupNo, c.SubGroup, c.Component!.GroupId, c.Component.SubGroup),
             })
             .Where(x => x.Mapping != null
                      && string.Equals(x.Mapping!.ToolType, "adaptive_item", StringComparison.OrdinalIgnoreCase)
@@ -519,8 +616,7 @@ public class CatalogBuilder
         {
             if (c.Component is null) continue;
             if (c.GroupNo != groupId || c.SubGroup != subGroup) continue;
-            var m = _mapping.Find(c.GroupNo, c.SubGroup)
-                 ?? _mapping.Find(c.Component.GroupId, c.Component.SubGroup);
+            var m = _mapping.FindForComponent(c.GroupNo, c.SubGroup, c.Component.GroupId, c.Component.SubGroup);
             if (m is null) continue;
             foreach (var (valKey, code) in m.ValueToProperty)
             {
@@ -554,11 +650,18 @@ public class CatalogBuilder
     /// MCS wird in keinem Fall emittiert.
     private static AxisPlacements? BuildComponentAxisPlacements(
         string compId, string toolType, string? gtcClassId, StackerOutput? stack,
-        Dictionary<string, object> properties)
+        Dictionary<string, object> properties, GroupMapping? gm = null, ToolComp? comp = null)
     {
         if (stack is null) return null;
         if (!stack.Bboxes.TryGetValue(compId, out var bb)) return null;
         if (bb.IsEmpty) return null;
+
+        // pcs_from_stack: PCS-Origin = Stacker-Cumulative-Position statt [0,0,0].
+        // Für Komponenten, deren Nullpunkt an einer definierten Stack-Position
+        // sitzen muss (z.B. Bohrkörper-Nullpunkt an Halter-Nominallänge).
+        double pcsX = 0;
+        if (gm?.PcsFromStack == true && stack.Placements.TryGetValue(compId, out var stackPl))
+            pcsX = stackPl.TranslateX;
 
         // MDM-Source-STPs sind in WORLD-X ausgerichtet. axis_z zeigt von Schneide
         // zur Maschinenseite (-X), axis_x bleibt auf +Z (radial).
@@ -576,7 +679,7 @@ public class CatalogBuilder
             // Schraube am Assembly-Origin landen, weil der Chain-Anker fehlt.
             var pcs = new AxisOrigin
             {
-                Origin = new double[] { 0, 0, 0 },
+                Origin = new double[] { Clean(pcsX), 0, 0 },
                 AxisZ  = axisZ,
                 AxisX  = axisX,
             };
@@ -594,7 +697,22 @@ public class CatalogBuilder
                     };
                 }
             }
-            return new AxisPlacements { Pcs = pcs, Csw = csw };
+            // Schneidwerkzeug ohne ZPSC: CSW am Schneidpunkt (vorderes Mesh-Extrem
+            // bbox.MaxX in +X). Eric Livres Importer platziert über MCS + CSW — ohne
+            // CSW schwebt das Tool (z.B. die WP-Spitze eines modularen Bohrers).
+            // Analog zu adaptive_items, die immer ein CSW emittieren.
+            csw ??= new AxisOrigin
+            {
+                Origin = new double[] { Clean(bb.MaxX), 0, 0 },
+                AxisZ  = axisZ,
+                AxisX  = axisX,
+            };
+            return new AxisPlacements
+            {
+                Pcs = pcs,
+                Mcs = new AxisOrigin { Origin = new double[] { 0, 0, 0 }, AxisZ = axisZ, AxisX = axisX },
+                Csw = csw,
+            };
         }
 
         // adaptive_item — PCS am Origin, CSW am Tip (LF-Distanz in +X).
@@ -603,6 +721,15 @@ public class CatalogBuilder
             refDist = ToDouble(lfObj, refDist);
         else if (properties.TryGetValue("OAL", out var oalObj))
             refDist = ToDouble(oalObj, refDist);
+
+        // csw_val (Mapping/Variante): expliziter Val-Slot für die CSW-Distanz —
+        // überschreibt LF/OAL. Nötig wenn der nächste Komponenten-Sitz NICHT bei
+        // LF liegt (z.B. modularer Bohrkörper: WP-Spitze sitzt an der Front/OAL).
+        if (gm?.CswVal is { Length: > 0 } cswKey
+            && cswKey.StartsWith("Val", StringComparison.OrdinalIgnoreCase)
+            && int.TryParse(cswKey.AsSpan(3), out var cswIdx)
+            && comp?.GetVal(cswIdx) is { } cswVal && cswVal >= 0)
+            refDist = cswVal;
 
         // ADCNUT (Spannmutter), ADSEAL (Dichtscheibe), ADPCL (Spannzange) sind alle
         // koaxial im ER-Spannsystem — sie sitzen konzentrisch um/in der Werkzeug-
@@ -617,17 +744,31 @@ public class CatalogBuilder
             string.Equals(gtcClassId, "ADPCL",  StringComparison.OrdinalIgnoreCase);
         if (isCoaxialAccessory) refDist = 0;
 
+        // CSW (Werkstück-Connection / nächster Komponentensitz): bei pcs_from_stack
+        // auf die Mesh-Front (Stacker-Pos + bbox.MaxX), sonst klassisch bei refDist.
+        double cswX = gm?.PcsFromStack == true ? pcsX + bb.MaxX : refDist;
+
         return new AxisPlacements
         {
             Pcs = new AxisOrigin
             {
-                Origin = new double[] { 0, 0, 0 },
+                Origin = new double[] { Clean(pcsX), 0, 0 },
+                AxisZ  = axisZ,
+                AxisX  = axisX,
+            },
+            // MCS (Maschinen-Connection) am Bauteil-Ursprung: der Consumer legt die
+            // Kind-MCS auf die Eltern-CSW → der Bauteil-Nullpunkt landet exakt an der
+            // Eltern-Werkstückfläche (stabile, GTC-native Connection-Verkettung für
+            // beliebige Tiefe, statt (0,0,0)-Transform am Assembly-Ursprung).
+            Mcs = new AxisOrigin
+            {
+                Origin = new double[] { Clean(pcsX), 0, 0 },
                 AxisZ  = axisZ,
                 AxisX  = axisX,
             },
             Csw = new AxisOrigin
             {
-                Origin = new double[] { Clean(refDist), 0, 0 },
+                Origin = new double[] { Clean(cswX), 0, 0 },
                 AxisZ  = axisZ,
                 AxisX  = axisX,
             },
@@ -641,6 +782,17 @@ public class CatalogBuilder
         // Nur Bild behalten — 3D-Modell und 2D-Zeichnung weglassen.
         return new Documents { Picture = full.Picture };
     }
+
+    /// True für Schneidplatten-/Insert-Klassen: ITINSRT (Fräs-/ISO-Wendeplatte)
+    /// und INSC* (Dreh-/Gewinde-/Stech-Inserts, z.B. INSCPRFG/INSCTRN). Solche
+    /// Items sitzen AM Werkzeug und sind nie die Werkzeug-Hauptklasse — die
+    /// Assembly darf ihre Klasse nicht von ihnen erben und die Cutter-Connection-
+    /// Suche muss sie überspringen. (Die Chain-Mitgliedschaft regelt separat nur
+    /// ITINSRT aus — Dreh-Inserts bleiben als {CSW}-Item in der Kette, wie bei Sandvik.)
+    private static bool IsCuttingInsertClass(string? gtcClassId)
+        => !string.IsNullOrEmpty(gtcClassId)
+           && (string.Equals(gtcClassId, "ITINSRT", StringComparison.OrdinalIgnoreCase)
+               || gtcClassId.StartsWith("INSC", StringComparison.OrdinalIgnoreCase));
 
     private static double ToDouble(object? v, double fallback)
         => v switch
@@ -659,6 +811,53 @@ public class CatalogBuilder
     {
         if (Math.Abs(v) < 1e-4) return 0.0;
         return Math.Round(v, 4);
+    }
+
+    /// Per-Varianten-Override: liefert ein effektives GroupMapping, bei dem die
+    /// erste über ClampMe/ClampNext (Substring, case-insensitive) matchende
+    /// Variante ihre gesetzten Felder über das Basis-Mapping legt. Ohne Treffer
+    /// (oder ohne Variants) wird das Basis-Mapping unverändert zurückgegeben.
+    /// Nötig für Sammelgruppen (35:0, 2:71), die strukturell unterschiedliche
+    /// Werkzeuge mit abweichenden Val-Layouts/Klassen/Connections enthalten.
+    private static GroupMapping? ApplyVariant(GroupMapping? gm, ToolComp? comp)
+    {
+        if (gm?.Variants is null || gm.Variants.Count == 0 || comp is null) return gm;
+        var cm = comp.ClampMe?.Trim() ?? "";
+        var cn = comp.ClampNext?.Trim() ?? "";
+        foreach (var v in gm.Variants)
+        {
+            bool hasCond = !string.IsNullOrEmpty(v.MatchClampMe) || !string.IsNullOrEmpty(v.MatchClampNext);
+            if (!hasCond) continue;
+            bool meOk = string.IsNullOrEmpty(v.MatchClampMe)
+                || cm.Contains(v.MatchClampMe!, StringComparison.OrdinalIgnoreCase);
+            bool nextOk = string.IsNullOrEmpty(v.MatchClampNext)
+                || cn.Contains(v.MatchClampNext!, StringComparison.OrdinalIgnoreCase);
+            if (!(meOk && nextOk)) continue;
+
+            return new GroupMapping
+            {
+                Description                = gm.Description,
+                GtcGenericClassId          = v.GtcGenericClassId ?? gm.GtcGenericClassId,
+                GtcVendorClassId           = v.GtcVendorClassId  ?? gm.GtcVendorClassId,
+                ToolType                   = gm.ToolType,
+                ValueToProperty            = v.ValueToProperty            ?? gm.ValueToProperty,
+                StaticProperties           = v.StaticProperties           ?? gm.StaticProperties,
+                ScopedProperties           = gm.ScopedProperties,
+                ConditionalValueToProperty = v.ConditionalValueToProperty ?? gm.ConditionalValueToProperty,
+                ConnectionInterfaces       = v.ConnectionInterfaces       ?? gm.ConnectionInterfaces,
+                OalVal                     = v.OalVal ?? gm.OalVal,
+                LfVal                      = v.LfVal  ?? gm.LfVal,
+                CswVal                     = v.CswVal ?? gm.CswVal,
+                DcVal                      = v.DcVal  ?? gm.DcVal,
+                PcsFromStack               = v.PcsFromStack ?? gm.PcsFromStack,
+                Axis                       = gm.Axis,
+                IncludeInCatalog           = gm.IncludeInCatalog,
+                ClampMeOverrides           = gm.ClampMeOverrides,
+                ConnectionAliases          = gm.ConnectionAliases,
+                AutoDetected               = gm.AutoDetected,
+            };
+        }
+        return gm;
     }
 
     /// ClampMe-basierter Override-Lookup: liefert den passenden Override-Block
@@ -800,6 +999,101 @@ public class CatalogBuilder
         {
             if (v is null) continue;
             dest[k] = v;
+        }
+    }
+
+    /// Emits properties sourced from ToolComp DB COLUMNS (not Val slots), per the
+    /// mapping's column_to_property table. Most importantly HAND from the coded
+    /// Direction column: 1 = L (left); 0 OR NULL = R (right). NULL defaults to R
+    /// because the overwhelming majority of turning tools are right-hand (e.g.
+    /// RFA/SCLCR holders) — confirmed by the user. Other supported columns pass
+    /// their trimmed string value (or Weight) through. Multiple codes per column
+    /// via ';'.
+    private static void ApplyColumnMapping(Dictionary<string, object> dest, GroupMapping? mapping, ToolComp comp)
+    {
+        if (mapping?.ColumnToProperty is null) return;
+        foreach (var (column, propCode) in mapping.ColumnToProperty)
+        {
+            object? value = column switch
+            {
+                "Direction" => comp.Direction == 1 ? "L" : "R", // 1 = L; 0 or NULL = R
+                "User1"     => Trim(comp.User1),
+                "User2"     => Trim(comp.User2),
+                "User3"     => Trim(comp.User3),
+                "User4"     => Trim(comp.User4),
+                "Design"    => Trim(comp.Design),
+                "KeyWord"   => Trim(comp.KeyWord),
+                "Weight"    => comp.Weight,
+                _           => null,
+            };
+            if (value is null) continue;
+            if (value is string s && s.Length == 0) continue;
+            foreach (var code in propCode.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                dest[code] = value;
+        }
+
+        static string? Trim(string? v) => string.IsNullOrWhiteSpace(v) ? null : v.Trim();
+    }
+
+    /// Extrahiert ISO-13399-Code-Properties aus dem Bezeichnungs-String (oder der
+    /// Manufact_ID) per Regex mit benannten Gruppen — die Codes (Plattenform,
+    /// Sitzgroesse, Hand, Einstellwinkel ...) stecken im Namen wie SCLCR2525X09
+    /// oder 254RG-16CC01-110, nicht in Val-Slots. Jede benannte Gruppe → Property;
+    /// optionale value_maps uebersetzen das Token (z.B. "RG" → "T"). Emittiert als
+    /// String (ISO-Code-Properties sind Strings). Keine Treffer/leerer Pattern → no-op.
+    private static void ApplyDesignationParser(Dictionary<string, object> dest, GroupMapping? mapping, ToolComp comp)
+    {
+        var dp = mapping?.DesignationParser;
+        if (dp is null || string.IsNullOrWhiteSpace(dp.Pattern)) return;
+        var text = (string.Equals(dp.Source, "id", StringComparison.OrdinalIgnoreCase)
+                    ? comp.Manufact_ID : comp.Description)?.Trim();
+        if (string.IsNullOrEmpty(text)) return;
+
+        System.Text.RegularExpressions.Match m;
+        try
+        {
+            m = System.Text.RegularExpressions.Regex.Match(text, dp.Pattern,
+                System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+        }
+        catch { return; } // ungueltiges Pattern → still ignorieren
+        if (!m.Success) return;
+
+        foreach (var (groupName, propCode) in dp.Groups)
+        {
+            var grp = m.Groups[groupName];
+            if (!grp.Success) continue;
+            var val = grp.Value?.Trim();
+            if (string.IsNullOrEmpty(val)) continue;
+            if (dp.ValueMaps is not null
+                && dp.ValueMaps.TryGetValue(groupName, out var vm)
+                && vm.TryGetValue(val, out var mapped))
+                val = mapped;
+            if (string.IsNullOrEmpty(val)) continue;
+            foreach (var code in propCode.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                dest[code] = val;
+        }
+    }
+
+    /// Wraps top-level properties named in <c>property_classes</c> into a
+    /// <see cref="ClassedValue"/> so the gtcparser binds them under the given PLIB
+    /// class instead of the registry default. Run AFTER all property emitters so
+    /// every emitted value (Val/static/column/designation) can be re-classed. Only
+    /// touches already-present scalar properties; skips ScopedValue/ClassedValue.
+    private static void ApplyPropertyClasses(Dictionary<string, object> dest, GroupMapping? mapping)
+    {
+        if (mapping?.PropertyClasses is null) return;
+        foreach (var (code, spec) in mapping.PropertyClasses)
+        {
+            if (string.IsNullOrEmpty(spec)) continue;
+            if (!dest.TryGetValue(code, out var existing)) continue;
+            if (existing is ClassedValue or ScopedValue) continue;
+            // Spec format "BSU" (version defaults to 001) or "BSU#version"
+            // (e.g. "71DDA089C8D1E#003") — PLIB classes carry a version that GTC
+            // consumers validate; the insert-identity/cutting classes are '003'.
+            var hash = spec.IndexOf('#');
+            var bsu = hash > 0 ? spec[..hash] : spec;
+            var ver = hash > 0 ? spec[(hash + 1)..] : null;
+            dest[code] = new ClassedValue { Value = existing, ClassBsu = bsu, ClassVersion = ver };
         }
     }
 

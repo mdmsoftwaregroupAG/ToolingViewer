@@ -39,7 +39,8 @@ public sealed class GtcBuildService
     /// und ruft den <see cref="GtcExporter"/>. Liefert <see cref="GtcBuildResult"/>
     /// mit dem erzeugten ZIP-Pfad im Temp, den der Caller an sein Ziel verschiebt.
     public async Task<GtcBuildResult> BuildAsync(
-        AssemblyWithChildren loaded, PropertyMappingFile mapping, GtcBuildPaths paths, string tempRoot)
+        AssemblyWithChildren loaded, PropertyMappingFile mapping, GtcBuildPaths paths, string tempRoot,
+        string? specificNumber = null)
     {
         // Schaft-Ø Patch: Drills wie A3389DPL haben Val10 (=DMM/DCON) in der DB
         // nicht gepflegt; ohne Patch faellt CatalogBuilder auf DcVal (=DC) zurueck.
@@ -54,7 +55,12 @@ public sealed class GtcBuildService
             PictureDir = paths.PictureDir,
             DrawingDir = paths.DrawingDir,
         };
-        var builder = new CatalogBuilder(mapping, docResolver);
+        var builder = new CatalogBuilder(mapping, docResolver)
+        {
+            // GO2cam-„specific number" (Tool_NcLists.T_NO der MDM-OP) durchreichen;
+            // landet als specific_number am Assembly-Produkt.
+            AssemblySpecificNumber = specificNumber,
+        };
         var exporter = new GtcExporter(builder);
 
         var stack = await Task.Run(() => BuildStackerOutput(loaded, mapping, paths));
@@ -94,8 +100,7 @@ public sealed class GtcBuildService
         foreach (var child in loaded.Children)
         {
             if (child.Component is null) continue;
-            var compGm = mapping.Find(child.GroupNo, child.SubGroup)
-                      ?? mapping.Find(child.Component.GroupId, child.Component.SubGroup);
+            var compGm = mapping.FindForComponent(child.GroupNo, child.SubGroup, child.Component.GroupId, child.Component.SubGroup);
             if (compGm is null) continue;
 
             int? slotIdx = FindValSlotForProperty(compGm, "DMM")
@@ -148,8 +153,7 @@ public sealed class GtcBuildService
             var reValue = insertChild.Component.GetVal(insertReSlot.Value);
             if (!reValue.HasValue || reValue.Value <= 0) continue;
 
-            var hostGm = mapping.Find(hostChild.GroupNo, hostChild.SubGroup)
-                      ?? mapping.Find(hostChild.Component.GroupId, hostChild.Component.SubGroup);
+            var hostGm = mapping.FindForComponent(hostChild.GroupNo, hostChild.SubGroup, hostChild.Component.GroupId, hostChild.Component.SubGroup);
             if (hostGm is null) continue;
             int? hostReSlot = FindValSlotForProperty(hostGm, "RE");
             if (hostReSlot is null) continue;
@@ -460,7 +464,7 @@ public sealed class GtcBuildService
                          && c.GroupNo != 3 && c.GroupNo != 4 && c.GroupNo != 1000)
                 .Select(c =>
                 {
-                    var m = mapping.Find(c.GroupNo, c.SubGroup) ?? mapping.Find(c.Component!.GroupId, c.Component.SubGroup);
+                    var m = mapping.FindForComponent(c.GroupNo, c.SubGroup, c.Component!.GroupId, c.Component.SubGroup);
                     return new { Row = c, Mapping = m };
                 })
                 .Where(x => x.Mapping is not null
